@@ -96,41 +96,7 @@ jobs:
         working-directory: frontend
         run: pnpm test
 
-  lint-mobile:
-    runs-on: ubuntu-latest
-    container: node:22-alpine
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: mobile/expo-boilerplate/node_modules
-          key: yarn-mobile-${{ hashFiles('mobile/expo-boilerplate/yarn.lock') }}
-      - name: Install
-        working-directory: mobile/expo-boilerplate
-        run: |
-          corepack enable
-          yarn install --immutable
-      - name: Lint
-        working-directory: mobile/expo-boilerplate
-        run: yarn lint
 
-  test-mobile:
-    runs-on: ubuntu-latest
-    container: node:22-alpine
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: mobile/expo-boilerplate/node_modules
-          key: yarn-mobile-${{ hashFiles('mobile/expo-boilerplate/yarn.lock') }}
-      - name: Install
-        working-directory: mobile/expo-boilerplate
-        run: |
-          corepack enable
-          yarn install --immutable
-      - name: Test
-        working-directory: mobile/expo-boilerplate
-        run: yarn test:ci
 
   lint-dockerfile:
     runs-on: ubuntu-latest
@@ -217,17 +183,6 @@ jobs:
           pnpm install --no-frozen-lockfile --ignore-scripts
           pnpm dlx license-checker-rseidelsohn --summary
 
-  license-check-mobile:
-    runs-on: ubuntu-latest
-    container: node:22-alpine
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install & check licenses
-        working-directory: mobile/expo-boilerplate
-        run: |
-          corepack enable
-          yarn install --immutable
-          npx license-checker-rseidelsohn --summary
 
   knip-backend:
     runs-on: ubuntu-latest

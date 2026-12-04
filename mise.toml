@@ -33,7 +33,7 @@ jq = "latest"                                # used by the iaac/ and .github/ sc
 "npm:typescript-language-server" = "latest"  # backs the `typescript-lsp` code-intelligence plugin
 "npm:playwright" = "latest"                  # browser CLI for runtime-smoke screenshots + design-parity comparison
 # IaC toolchain — pinned so build-check's `mise exec -- terragrunt validate/plan -lock=false`
-# resolves on a clean machine (same toolchain-pinning failure class as the mobile expo root cause).
+# resolves on a clean machine (toolchain-pinning failure class).
 # terraform matches the CI image alpine/terragrunt:tf1.14.5 (.gitlab/ci/iaac.gitlab-ci.yml).
 terraform = "1.14.5"
 terragrunt = "0.99.2"
@@ -69,8 +69,8 @@ TF_PLUGIN_CACHE_DIR = "{{env.HOME}}/.terraform.d/plugin-cache"
 #──────────────────────────────────────────────────────────────────────────────
 [hooks]
 # Enable corepack after tools install so the pinned pnpm (9.15.0) activates
-# instead of whatever pnpm is on PATH. This is the guardrail that prevents the
-# pnpm-10 mis-install which broke the mobile Metro bundle in earlier test runs.
+# instead of whatever pnpm is on PATH. This is the guardrail that prevents a
+# pnpm-10 mis-install.
 postinstall = "corepack enable"
 
 #──────────────────────────────────────────────────────────────────────────────
@@ -88,7 +88,6 @@ run = [
   "corepack enable",
   "pnpm -C backend install",
   "pnpm -C frontend install",
-  "pnpm -C mobile/expo-boilerplate install",
   "pnpm -C .agentic/scripts install",
   "mise exec -- playwright install chromium",
   "bash scripts/setup-claude.sh",

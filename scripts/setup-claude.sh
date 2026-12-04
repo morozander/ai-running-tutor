@@ -112,7 +112,7 @@ setup_figma_auth() {
 setup_app_env_files() {
   step "Per-app .env files"
 
-  for app in backend frontend mobile/expo-boilerplate; do
+  for app in backend frontend; do
     local example="$REPO_ROOT/$app/.env.example"
     local target="$REPO_ROOT/$app/.env"
 

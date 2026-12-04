@@ -44,13 +44,12 @@ Pass the breadth explicitly in the prompt: "Search breadth: medium."
 The Explore agent returns a structured map of files + relevance notes. Present them with markdown links so the dev can click through:
 
 ```
-Found 3 places where token refresh happens:
+Found 2 places where token refresh happens:
 
 - [frontend/src/graphql/links/auth-link.ts:42](frontend/src/graphql/links/auth-link.ts#L42) — proactive refresh in SetContextLink
 - [frontend/src/graphql/links/error-link.ts:18](frontend/src/graphql/links/error-link.ts#L18) — reactive refresh on UNAUTHENTICATED
-- [mobile/expo-boilerplate/src/api/client.ts:52](mobile/expo-boilerplate/src/api/client.ts#L52) — same pattern, separate impl
 
-The two FE/mobile impls are very similar — candidate for a shared `_shared/apollo-link-chain.md` rule (or a small shared package).
+Both sit in the same link chain — candidate for consolidating into one `auth-link.ts`.
 ```
 
 ### 4. Offer next steps

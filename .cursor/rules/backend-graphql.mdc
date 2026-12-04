@@ -106,32 +106,6 @@ export class UserResolver {
 }
 ```
 
-## Avoid N+1 in field resolvers (required)
-
-A `@ResolveField` that queries per parent object fires one query **per row** in a list —
-the classic GraphQL N+1. Batch these with a **request-scoped DataLoader**.
-
-```typescript
-// ❌ BANNED - runs once per user in the list (N+1)
-@ResolveField(() => [Task])
-async assignedTasks(@Parent() user: User): Promise<Task[]> {
-  return this.em.find(Task, { assignee: user.id }); // one query per parent
-}
-
-// ✅ DataLoader batches all parent ids into a single `WHERE assignee_id IN (...)`
-@ResolveField(() => [Task])
-async assignedTasks(@Parent() user: User): Promise<Task[]> {
-  return this.tasksByUserLoader.load(user.id);
-}
-```
-
-- One DataLoader per relation, created **per request** (never shared across requests — it caches).
-- The batch function must issue a **single** `{ <fk>: { $in: keys } }` query and map results back to keys.
-- Alternatively, `populate` the relation in the root query when it's always requested.
-
-Full query-performance gates (pagination, projection, indexes, batching) live in
-`.cursor/rules/sql-performance.mdc`.
-
 ## Rules
 
 - One file = one resolver class
