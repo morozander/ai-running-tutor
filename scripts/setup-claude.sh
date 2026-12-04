@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
-# setup-claude.sh — One-shot local onboarding (env file, Jira PAT, plugins, MCP).
+# setup-claude.sh — One-shot local onboarding (toolchain, per-app .env files, plugins, MCP).
 #
 # What it does:
 #   1. Verifies prerequisites (node, pnpm, claude CLI)
-#   2. Optionally clones + builds internal-jira-mcp
-#   3. Configures Jira PAT (saved to OS keychain via `security` on macOS)
-#   4. Prompts to authenticate Figma MCP
-#   5. Writes a .claude/.env file with paths used by .mcp.json
-#   6. Prints next-steps for the dev to do inside Claude Code
+#   2. Activates the pinned toolchain and installs .agentic/scripts deps
+#   3. Explains Figma MCP auth
+#   4. Copies per-app .env.example files
+#   5. Prints next-steps for the dev to do inside Claude Code
 #
 # Idempotent — re-run any time. Steps that are already done are skipped.
 
 set -euo pipefail
 
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly CLAUDE_DIR="$REPO_ROOT/.claude"
-readonly ENV_FILE="$CLAUDE_DIR/.env"
-readonly DEFAULT_MCP_DIR="$HOME/code/internal-jira-mcp"
 
 # ─── pretty output ─────────────────────────────────────────────────────────
 
@@ -30,8 +26,6 @@ step()    { echo "${BOLD}==> $*${RESET}"; }
 ok()      { echo "  ${GREEN}✓${RESET} $*"; }
 warn()    { echo "  ${YELLOW}!${RESET} $*"; }
 fail()    { echo "  ${RED}✗${RESET} $*" >&2; }
-ask()     { local prompt="$1" default="${2:-}" reply; read -rp "  ${BOLD}?${RESET} $prompt${default:+ [$default]}: " reply; echo "${reply:-$default}"; }
-confirm() { local prompt="$1" reply; read -rp "  ${BOLD}?${RESET} $prompt [Y/n]: " reply; reply="${reply:-Y}"; [[ "$reply" =~ ^[Yy]$ ]]; }
 
 # ─── prereqs ───────────────────────────────────────────────────────────────
 
@@ -63,15 +57,9 @@ check_prereqs() {
   fi
 
   if ! command -v jq >/dev/null 2>&1; then
-    warn "jq not found — required by the project tooling. 'mise install' provides it (declared in mise.toml)."
+    warn "jq not found — required by the infra scripts. 'mise install' provides it (declared in mise.toml)."
   else
     ok "jq present"
-  fi
-
-  if ! command -v direnv >/dev/null 2>&1; then
-    warn "direnv not found — loads .claude/.env into your shell. 'mise install' provides it; you still add the shell hook (see next steps)."
-  else
-    ok "direnv present"
   fi
 
   if (( missing )); then
@@ -86,13 +74,13 @@ activate_toolchain() {
   step "Pinned toolchain (mise)"
 
   if ! command -v mise >/dev/null 2>&1; then
-    warn "mise not found. Install it (https://mise.run) and re-run — it pins Node 22.22.0 + pnpm 9.15.0 and provides jq/direnv/typescript-language-server."
+    warn "mise not found. Install it (https://mise.run) and re-run — it pins Node 22.22.0 + pnpm 9.15.0 and provides jq/typescript-language-server."
     return
   fi
 
   mise trust >/dev/null 2>&1 || true
   if mise install; then
-    ok "Toolchain installed (node, pnpm, jq, direnv, typescript-language-server)"
+    ok "Toolchain installed (node, pnpm, jq, typescript-language-server)"
   else
     warn "mise install reported issues — review the output above."
   fi
@@ -107,120 +95,6 @@ activate_toolchain() {
   if [[ "$nv" != v22.22.* || "$pv" != 9.15.* ]]; then
     warn "Your shell may not be using mise. Add the activation hook: eval \"\$(mise activate zsh)\"  (or bash)"
   fi
-}
-
-# ─── env file ──────────────────────────────────────────────────────────────
-
-load_env() {
-  mkdir -p "$CLAUDE_DIR"
-  if [[ -f "$ENV_FILE" ]]; then
-    # shellcheck disable=SC1090
-    set -a; source "$ENV_FILE"; set +a
-  fi
-}
-
-set_env() {
-  local key="$1" value="$2"
-  local tmp
-  tmp=$(mktemp)
-  if [[ -f "$ENV_FILE" ]]; then
-    grep -v "^${key}=" "$ENV_FILE" > "$tmp" || true
-  fi
-  printf '%s=%s\n' "$key" "$value" >> "$tmp"
-  mv "$tmp" "$ENV_FILE"
-  chmod 600 "$ENV_FILE"
-  export "$key=$value"
-}
-
-# ─── internal-jira-mcp ─────────────────────────────────────────────────────
-
-setup_internal_jira_mcp() {
-  step "internal-jira-mcp (Jira data source)"
-
-  local mcp_path="${INTERNAL_JIRA_MCP_PATH:-}"
-
-  if [[ -z "$mcp_path" ]]; then
-    mcp_path=$(ask "Path to internal-jira-mcp repo" "$DEFAULT_MCP_DIR")
-  fi
-
-  if [[ ! -d "$mcp_path" ]]; then
-    warn "Not found at $mcp_path"
-    if confirm "Clone it now?"; then
-      local remote
-      remote=$(ask "Git remote URL" "git@gitlab.geniusee.com:y.demkovych/internal-jira-mcp.git")
-      mkdir -p "$(dirname "$mcp_path")"
-      git clone "$remote" "$mcp_path"
-    else
-      warn "Skipping. The internal-jira MCP server will be unavailable until internal-jira-mcp is set up."
-      return
-    fi
-  fi
-
-  if [[ ! -f "$mcp_path/dist/server.js" ]]; then
-    step "Building internal-jira-mcp"
-    (cd "$mcp_path" && pnpm install && pnpm run build)
-  fi
-
-  ok "internal-jira-mcp built at $mcp_path"
-  set_env "INTERNAL_JIRA_MCP_PATH" "$mcp_path"
-}
-
-# ─── Jira auth ─────────────────────────────────────────────────────────────
-
-setup_jira_auth() {
-  step "Jira authentication"
-
-  local type="${JIRA_TYPE:-}"
-  if [[ -z "$type" ]]; then
-    type=$(ask "Jira deployment type (server|cloud)" "server")
-  fi
-  set_env "JIRA_TYPE" "$type"
-
-  case "$type" in
-    server)
-      local base="${JIRA_BASE_URL:-}"
-      if [[ -z "$base" ]]; then
-        base=$(ask "Jira base URL" "https://tracker.geniusee.tk")
-      fi
-      set_env "JIRA_BASE_URL" "$base"
-
-      if [[ -z "${JIRA_PAT:-}" ]]; then
-        warn "Personal Access Token required."
-        warn "Create one at: $base/secure/ViewProfile.jspa → Personal Access Tokens"
-        warn "Recommended: 365-day expiry, name 'mcp-local'."
-        local pat
-        pat=$(ask "Paste your PAT (input hidden won't echo, but we store in $ENV_FILE 600)" "")
-        if [[ -n "$pat" ]]; then
-          set_env "JIRA_PAT" "$pat"
-          ok "PAT saved to $ENV_FILE"
-        else
-          warn "Skipped. /start skill won't work without it."
-        fi
-      else
-        ok "JIRA_PAT already configured"
-      fi
-      ;;
-    cloud)
-      local base="${JIRA_BASE_URL:-}"
-      if [[ -z "$base" ]]; then
-        base=$(ask "Jira Cloud base URL" "https://yourcompany.atlassian.net")
-      fi
-      set_env "JIRA_BASE_URL" "$base"
-
-      if [[ -z "${JIRA_EMAIL:-}" ]]; then
-        set_env "JIRA_EMAIL" "$(ask 'Your Atlassian account email' "")"
-      fi
-      if [[ -z "${JIRA_API_TOKEN:-}" ]]; then
-        warn "API token required: https://id.atlassian.com/manage-profile/security/api-tokens"
-        set_env "JIRA_API_TOKEN" "$(ask 'Paste API token' '')"
-      else
-        ok "JIRA_API_TOKEN already configured"
-      fi
-      ;;
-    *)
-      fail "Unknown JIRA_TYPE: $type"
-      ;;
-  esac
 }
 
 # ─── Figma ─────────────────────────────────────────────────────────────────
@@ -263,22 +137,6 @@ setup_agentic_scripts() {
   ok "sync.ts ready (run from .agentic/scripts: pnpm sync)"
 }
 
-# ─── direnv ──────────────────────────────────────────────────────────────────
-
-allow_direnv() {
-  step "Allowing direnv (.envrc → .claude/.env)"
-  if ! command -v direnv >/dev/null 2>&1; then
-    warn "direnv missing — skipping. Install via mise/brew, add the shell hook, then run 'direnv allow' here."
-    return
-  fi
-  if (cd "$REPO_ROOT" && direnv allow) 2>/dev/null; then
-    ok "direnv allowed — new shells opened in this repo auto-load .claude/.env."
-    warn "If 'echo \$JIRA_PAT' is empty in your CURRENT shell, the direnv shell hook isn't installed yet — see next steps."
-  else
-    warn "Could not run 'direnv allow' automatically — run it manually: direnv allow"
-  fi
-}
-
 # ─── final ─────────────────────────────────────────────────────────────────
 
 print_next_steps() {
@@ -286,35 +144,18 @@ print_next_steps() {
 
   cat <<EOF
 
-  1. Load env vars into your shell via direnv:
-       direnv allow
-     Verify:
-       echo \$JIRA_PAT      (should print your token)
-
-     If direnv hook isn't in your shell yet:
-       echo 'eval "\$(direnv hook zsh)"' >> ~/.zshrc   # or ~/.bashrc
-       exec zsh
-
-  2. Launch Claude Code (or Cursor) **from this shell** so it inherits the env:
-       code .    # or: cursor .
-     IDEs launched from Finder/Spotlight will NOT see the env vars.
-
-  3. In Claude Code:
+  1. In Claude Code:
      - Trust the workspace
      - Trust the 'claude-plugins-official' marketplace when prompted
      - Install the project plugins when prompted (or run explicitly), then /reload-plugins:
          /plugin install superpowers@claude-plugins-official
          /plugin install typescript-lsp@claude-plugins-official       # LSP code-intelligence
          /plugin install security-guidance@claude-plugins-official    # in-session security review
-     - /mcp  → internal-jira + figma are already enabled in committed settings.json:
-         internal-jira ✓ connected
+     - /mcp  → figma is already enabled in committed settings.json:
          figma  → OAuth prompt in browser on first use (no token needed here)
 
-  4. Try it:
+  2. Try it:
        /ask-matt
-
-  Per-dev .env (loaded into shell via direnv from .envrc → .claude/.env):
-      $ENV_FILE
 
   To re-run setup any time:
       ./scripts/setup-claude.sh
@@ -329,15 +170,11 @@ main() {
   step "Claude setup"
   echo
 
-  load_env
   check_prereqs
   activate_toolchain
   setup_agentic_scripts
-  setup_internal_jira_mcp
-  setup_jira_auth
   setup_figma_auth
   setup_app_env_files
-  allow_direnv
   print_next_steps
 
   echo

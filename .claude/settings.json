@@ -48,7 +48,6 @@
   },
   "_comment": "Committed Claude Code settings for this monorepo. See settings.local.json for per-dev overrides. enabledMcpjsonServers is project-scoped here so a fresh clone gets the servers enabled (still subject to the per-server trust prompt).",
   "enabledMcpjsonServers": [
-    "internal-jira",
     "figma-desktop",
     "figma"
   ],

@@ -120,7 +120,7 @@ If a secret slips through:
 GitLab CI variables used for deployments:
 
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` — **masked** and **protected** (visible only on protected branches)
-- `JIRA_PAT`, `GITLAB_PAT` — masked
+- `GITLAB_PAT` — masked
 - Environment-specific URLs / IDs — not masked (not secrets)
 
 See [iaac/docs/GITLAB_VARIABLES.md](../../../iaac/docs/GITLAB_VARIABLES.md) for the full list.

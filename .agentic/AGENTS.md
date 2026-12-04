@@ -77,8 +77,8 @@ Commit the regenerated outputs alongside the source changes — `.cursor/rules/`
 
 ```bash
 git clone <repo> && cd <repo>
-mise install                     # pinned toolchain: node 22.22, pnpm 9.15, jq, direnv, typescript-language-server
-mise run bootstrap               # corepack + per-app deps + setup-claude.sh (Jira PAT) + direnv allow
+mise install                     # pinned toolchain: node 22.22, pnpm 9.15, jq, typescript-language-server
+mise run bootstrap               # corepack + per-app deps + setup-claude.sh
 code . / cursor .                # IDE launched from a shell that has the env
 
 # Claude Code (plugins are declared in .claude/settings.json — accept the prompts, or):
@@ -86,7 +86,7 @@ code . / cursor .                # IDE launched from a shell that has the env
 #   /plugin install typescript-lsp@claude-plugins-official       # LSP code-intelligence (less context-search)
 #   /plugin install security-guidance@claude-plugins-official    # in-session security review
 #   /reload-plugins
-#   /mcp                         # internal-jira + figma (pre-enabled in settings.json)
+#   /mcp                         # figma (pre-enabled in settings.json)
 #   /ask-matt
 
 # Cursor (skills/agents/rules/hooks load automatically — see .cursor/README.md):

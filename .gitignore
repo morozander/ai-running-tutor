@@ -13,7 +13,6 @@ build/
 
 # Environment
 .env
-.claude/.env
 .env.local
 .env.*.local
 !.env.example

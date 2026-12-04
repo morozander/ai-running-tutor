@@ -17,7 +17,7 @@ Our workflow is based on a **Scaled Trunk-Based Development** model. The `main` 
 | Branch Type    | Naming Convention                      | Base Branch | Target Branch |
 | :------------- | :------------------------------------- | :---------- | :------------ |
 | **Trunk**      | `main`                                 | -           | -             |
-| **Feature/Fix** | `feat/JIRA-123-desc` or `fix/...`     | `main`      | `main`        |
+| **Feature/Fix** | `feat/short-name` or `fix/...`     | `main`      | `main`        |
 | **Release**    | `release/vX.Y.Z`                       | `main`      | -             |
 
 ---
