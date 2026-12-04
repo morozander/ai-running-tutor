@@ -65,7 +65,7 @@ Sanitize before logging — extract host/port only, never the credential portion
 
 ## Local `.env` files
 
-Each app (`backend/`, `frontend/`, `mobile/`) has an `.env.example` showing required variables with placeholder values. Developers copy to `.env` and fill from the team password manager.
+Each app (`backend/`, `frontend/`) has an `.env.example` (mobile: `.env.example.json`) showing required variables with placeholder values. Developers copy to `.env` and fill from the team password manager.
 
 ```bash
 # .env.example (committed)

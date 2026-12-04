@@ -48,38 +48,33 @@ Record the choice in the issue file under a `## Foundation` heading.
 A **branded design system** is a foundation primitive, NOT feature-scope work. It is NOT just "tokens + fonts + primitives" — it includes the full branded design **SURFACE**. The general rule: the design system must reflect the **confirmed design** (its tokens, fonts, primitives, and brand surfaces), not the framework's generated defaults/stubs. What counts as "branded vs stub" is **derived from that confirmed design** — never from a fixed hex, font name, or component name. The pieces:
 
 - **Tokens + fonts + primitives** — the design's confirmed brand tokens (color/spacing/typography/radius) replacing the framework's default/stub palette, the design's brand fonts wired into the typography tokens, and shared themed primitives consuming those tokens. Per-stack shape: mobile theme tokens + brand fonts + icon assets + shared themed primitives; frontend `@theme inline` tokens + `shared/ui` primitives.
-- **Brand background/pattern surface** — the brand's background treatment (gradients/textures/imagery, e.g. an auth screen's named gradient like a lavender 'Bg pattern'), wrapped in a reusable themed surface. Wire whatever the design needs (e.g. `expo-linear-gradient` / `react-native-svg` on mobile, a CSS gradient or SVG on web).
+- **Brand background/pattern surface** — the brand's background treatment (gradients/textures/imagery, e.g. an auth screen's named gradient like a lavender 'Bg pattern'), wrapped in a reusable themed surface. Wire whatever the design needs (e.g. `DecoratedBox` + `LinearGradient` or `flutter_svg` on mobile, a CSS gradient or SVG on web).
 - **Branded splash/launch screen** — the brand's launch surface (logo + brand background), not the generator's default white/blank splash.
 - **Logo / wordmark glyph** — the brand's logo/wordmark (e.g. a "Conflead" wordmark) as a shared component/asset, consumable by any screen.
 - **Icon set / assets** — the design's required branded icons (e.g. provider icons, alert icons) as shared assets, not generator placeholders.
 
-A boilerplate that still ships the **framework's generated defaults** — e.g. an Expo stub tint (such as `#0a7ea4`), default Expo fonts/icons, the default Expo splash, or stock Tailwind/Vite tokens — has **no branded design system**, even though it "renders". So does one that has tokens/fonts/primitives but is missing the brand surfaces above (no brand background, no branded splash, no logo glyph, no provider/alert icons). Compare against the **confirmed design** to decide: if a surface still carries a generated default where the design specifies a brand treatment, that's a gap.
+A boilerplate that still ships the **framework's generated defaults** — e.g. a Flutter `colorSchemeSeed` placeholder (a stock seed color), default Flutter fonts/icons, the default Flutter launch screen, or stock Tailwind/Vite tokens — has **no branded design system**, even though it "renders". So does one that has tokens/fonts/primitives but is missing the brand surfaces above (no brand background, no branded splash, no logo glyph, no provider/alert icons). Compare against the **confirmed design** to decide: if a surface still carries a generated default where the design specifies a brand treatment, that's a gap.
 
 This is a **BLOCKING foundation gap for ANY UI issue** (mobile or frontend): you cannot build a screen to Figma against a stub palette and stock fonts, and **a feature issue must not render against a design system missing the brand surfaces above** — the brand background, splash, logo, and icon assets all gate every UI issue the same way tokens do. It is distinct from feature scope — adding the brand theme (tokens AND surfaces) is the same "we need this primitive" note across every UI issue, so it's foundation (split it out first, or keep it a clearly separate step), not part of one feature's own design work. Apply the foundation-vs-issue-scope test above: a single feature's specific component variant is issue scope; the branded token/primitive/surface layer it sits on is foundation.
 
 ## Per-stack checklists
 
-### Mobile (`mobile/expo-boilerplate/`)
+### Mobile (`mobile/`)
 
 These are primitives that should exist regardless of which feature is being built.
 
 | Primitive | Check |
 |---|---|
-| **Branded design system (tokens + fonts + primitives)** | A real branded design system matching the confirmed design, NOT the Expo starter stub. `src/constants/theme.ts` palette matches Figma (the framework's stub tint colors — e.g. an Expo `#0a7ea4` default — are REPLACED, not extended); the design's brand fonts loaded via `expo-font` (`useFonts(...)`) and referenced by the typography tokens; branded icon assets present (not the default Expo icon set placeholders). Missing/stub branding = BLOCKING for any UI issue (see note below). |
-| **Branded background/pattern surface** | The brand's background treatment (gradients/textures/imagery — e.g. an auth screen's named gradient like a lavender 'Bg pattern') exists as a reusable themed surface, NOT a flat stub color. Wire whatever the design needs (e.g. `expo-linear-gradient` for a gradient, `react-native-svg` for a vector pattern) plus a shared themed wrapper (e.g. `<ScreenBackground>` / `<GradientBackground>`) that consumes the design tokens. Missing = BLOCKING for any UI issue whose Figma frame sits on the brand background. |
-| **Branded splash/launch screen** | A branded splash/launch screen (logo + brand background, configured via `expo-splash-screen` / `app.json` `splash`), NOT the default Expo white splash. Missing/stub = BLOCKING for any UI issue (the launch surface is part of the brand). |
-| **Logo / wordmark glyph** | The brand's logo/wordmark (e.g. a "Conflead" wordmark) exists as a shared component/asset (e.g. `src/components/branding/Logo.tsx` + the source vector/raster asset), consumable by any screen — NOT inlined per-screen or absent. Missing = BLOCKING for any UI issue that renders brand identity. |
-| **Icon set / assets** | The design's required branded icon set/assets are present — e.g. provider icons (Apple/Google/etc.), alert/status icons — as shared assets, NOT the default Expo icon placeholders. Missing = BLOCKING for any UI issue that renders these glyphs. |
-| **Themed primitives** | `<ThemedText>`, `<ThemedView>` reference branded tokens; a shared branded `<Button>` plus other themed primitives (`<Input>`, `<Card>`) exist and consume the design tokens (not raw hex / not the stub tint) |
-| **Apollo client** | `src/api/client.ts` with link chain (auth + error + http) + `apollo3-cache-persist` configured |
-| **Auth provider** | `<AuthProvider>` exists; wraps `<Stack>` in `app/_layout.tsx`; exposes `useAuthContext()` |
-| **Expo Router auth split** | `app/(public)/` or `app/(auth)/` and `app/(authenticated)/` group structure |
-| **i18n init** | `src/config/i18n.ts` + `expo-localization` + at least `en.json` in `assets/locales/` |
-| **Secure storage helper** | `expo-secure-store` wrapper for token persistence |
+| **Branded design system** | A real branded `ThemeData`/`ColorScheme` + `TextTheme` in `lib/app/theme/` matching the confirmed design, NOT the `colorSchemeSeed` placeholder. Fonts and brand assets declared in `pubspec.yaml` |
+| **Branded splash / launch screen** | Branded native launch screen (e.g. `flutter_native_splash`), NOT the Flutter default |
+| **Logo / icon assets** | Brand logo and the design's required icon set exist as shared widgets/assets; launcher icons are branded |
+| **Env config** | `lib/core/config/env.dart` validates `--dart-define-from-file` values at boot; `.env.example.json` committed |
+| **GraphQL client** | `lib/core/graphql/client.dart` with `authLink` + `HttpLink`; generated code via `mise run mobile:codegen` |
+| **Auth** | `AuthRepository` (Amplify) + `authStateProvider`; router `redirect` gates routes |
+| **Router** | `go_router` in `lib/app/router.dart` with a `Routes` constants class |
 
 Note what's NOT here (issue scope, not foundation):
-- Specific Expo plugins (`expo-apple-authentication`, etc.) — those are added by the feature issue that needs them
-- Specific auth providers — those are wired by the feature issue
+- Social/OAuth providers and other plugins — added by the feature issue that needs them
 - Feature-specific screens — built in the feature issue
 
 ### Frontend (`frontend/`)

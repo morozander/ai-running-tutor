@@ -28,6 +28,7 @@ min_version = "2024.9.5"
 # Options: "lts", "22", "22.1.0", or "{{ env['NODE_VERSION'] | default(value='lts') }}"
 node = "22.22.0"
 pnpm = "9.15.0"
+flutter = "3.50.1"                           # mobile/ app (iOS + Android)
 jq = "latest"                                # used by the iaac/ and .github/ scripts
 "npm:typescript" = "latest"                  # peer for the language server
 "npm:typescript-language-server" = "latest"  # backs the `typescript-lsp` code-intelligence plugin
@@ -89,9 +90,21 @@ run = [
   "pnpm -C backend install",
   "pnpm -C frontend install",
   "pnpm -C .agentic/scripts install",
+  "cd mobile && flutter pub get",
   "mise exec -- playwright install chromium",
   "bash scripts/setup-claude.sh",
 ]
+
+[tasks."mobile:codegen"]
+description = "Regenerate the Flutter GraphQL client from backend/schema.graphql"
+run = [
+  "cp backend/schema.graphql mobile/lib/core/graphql/schema.graphql",
+  "cd mobile && dart run build_runner build && dart format lib",
+]
+
+[tasks."mobile:test"]
+description = "Analyze and test the Flutter app"
+run = "cd mobile && flutter analyze && flutter test"
 
 [tasks.cognito-up]
 description = "Start local Cognito (cognito-local) fresh from the committed seed (pool + client + test user test@conflead.local/Test1234!)"

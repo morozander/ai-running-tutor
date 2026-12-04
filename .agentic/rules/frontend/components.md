@@ -123,7 +123,7 @@ function StatusBadge({ status }: { status: AdminStatus }) {
 
 ## Accessibility (web)
 
-Mirrors the mobile a11y bar (see `mobile/components.md`) — the web side owes the same discipline:
+Mirrors the mobile a11y bar (see `mobile/widgets.md`) — the web side owes the same discipline:
 
 - **WHEN composing Radix/shadcn primitives** → semantics, focus trapping, and keyboard handling are inherited; your job is labels — every icon-only button gets `aria-label`, every input a visible associated label.
 - **WHEN building a custom interactive element from divs** → you owe `role`, `tabIndex`, keyboard handling (Enter/Space), and focus management yourself. The signal you've crossed that line: an `onClick` on a non-`button` element.

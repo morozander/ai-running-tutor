@@ -41,7 +41,7 @@ Optional but encouraged. Use the package or domain name:
 ```
 feat(backend): add stop-sequence mutation
 fix(frontend): correct token refresh race
-refactor(mobile): extract themed-text variants
+refactor(mobile): extract auth link into core
 chore(iaac): bump terraform provider versions
 ```
 

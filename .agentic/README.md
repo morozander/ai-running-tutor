@@ -21,7 +21,7 @@ Maintaining both by hand drifts. `.agentic/` is the source; both targets are gen
 │   ├── _shared/             # rules that apply across packages
 │   ├── backend/             # NestJS/MikroORM/GraphQL/Lambda rules
 │   ├── frontend/            # React/Vite/Apollo/Tailwind rules
-│   ├── mobile/              # Expo/Apollo/Amplify rules
+│   ├── mobile/              # Flutter/Riverpod/ferry/Amplify rules
 │   └── iaac/                # Terragrunt/AWS rules
 ├── packages/                # per-package context (symlinked to <pkg>/CLAUDE.md)
 │   ├── backend.md

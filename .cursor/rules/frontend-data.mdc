@@ -77,7 +77,7 @@ Decision signals:
 
 ### Auth header contract
 
-The backend `AuthGuard` accepts **exactly** `Authorization: Bearer <token>` (it splits on the space and rejects any other format), verifies it against the Cognito pool, and reads `sub`/`email`/`cognito:groups` claims. The web client above complies (`Bearer ${accessToken}`) — but note, flagged for the owner (THIS repo): Cognito ACCESS tokens don't carry the `email` claim the guard maps, and mobile currently sends a raw `idToken` with no `Bearer` prefix (which the backend rejects). The id-vs-access token choice is an owner decision pending — see the matching note in `mobile/data.md`; don't change token type unilaterally.
+The backend `AuthGuard` accepts **exactly** `Authorization: Bearer <token>` (it splits on the space and rejects any other format), verifies it against the Cognito pool, and reads `sub`/`email`/`cognito:groups` claims. The web client above complies (`Bearer ${accessToken}`) — but note, flagged for the owner (THIS repo): Cognito ACCESS tokens don't carry the `email` claim the guard maps, and mobile sends the `idToken`. The id-vs-access token choice is an owner decision pending — see the matching note in `mobile/data.md`; don't change token type unilaterally.
 
 Note Apollo 4 entry points: core classes from `@apollo/client`/deep entry points, errors from `@apollo/client/errors`, links from `@apollo/client/link/*` — and React hooks from `@apollo/client/react` (see below).
 
