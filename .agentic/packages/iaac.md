@@ -41,7 +41,7 @@ iaac/
 - **Module sources pinned** to a specific tag (`?ref=v9.0.1`) — never `main`
 - **Secrets** in AWS Secrets Manager — never in `.hcl` files or Lambda env vars
 - **State** is sacred — never edit, never `state rm`/`force-unlock` (human-only, senior review)
-- **Who applies**: agents/flow run `validate` + `plan` ONLY — `apply`/`destroy` belong to humans/CI (surfaced via /handoff Deployment Prerequisites); see [rules/iaac/terragrunt.md](../rules/iaac/terragrunt.md) + [rules/iaac/aws-credentials.md](../rules/iaac/aws-credentials.md)
+- **Who applies**: agents run `validate` + `plan` ONLY — `apply`/`destroy` belong to humans/CI (listed as Deployment Prerequisites in the issue and PR); see [rules/iaac/terragrunt.md](../rules/iaac/terragrunt.md) + [rules/iaac/aws-credentials.md](../rules/iaac/aws-credentials.md)
 
 ## Commands (agents: read + plan only)
 

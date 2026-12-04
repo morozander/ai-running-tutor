@@ -37,7 +37,7 @@ export class UserResolver {
 }
 ```
 
-**Default posture is least-privilege: guard it unless the ticket says otherwise.** A new query/mutation gets `@UseGuards(AuthGuard)` by default; add `RolesGuard` + `@Roles(...)` when the ticket scopes it to a role. Omitting the guard (public/anonymous) is the EXCEPTION — do it only when the ticket's Permissions explicitly says public, or the endpoint is unmistakably public by nature (the auth-bootstrap operations themselves — `registerUser` / `confirmRegistration` — a health check, a marketing read). The signal: *is this serving authenticated product data?* If yes, or if the ticket is silent → guarded. A silent ticket is NOT permission to ship public; the posture was resolved at `/start` (see start §4) and recorded — implement to that decision, and if it somehow wasn't recorded, default guarded and flag it rather than guessing public.
+**Default posture is least-privilege: guard it unless the issue or spec says otherwise.** A new query/mutation gets `@UseGuards(AuthGuard)` by default; add `RolesGuard` + `@Roles(...)` when the issue scopes it to a role. Omitting the guard (public/anonymous) is the EXCEPTION — do it only when the issue's Permissions explicitly says public, or the endpoint is unmistakably public by nature (the auth-bootstrap operations themselves — `registerUser` / `confirmRegistration` — a health check, a marketing read). The signal: *is this serving authenticated product data?* If yes, or if the ticket is silent → guarded. A silent ticket is NOT permission to ship public; the posture was resolved at `/start` (see start §4) and recorded — implement to that decision, and if it somehow wasn't recorded, default guarded and flag it rather than guessing public.
 
 ## CurrentUser decorator
 

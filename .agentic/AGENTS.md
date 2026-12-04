@@ -58,8 +58,8 @@ This repo uses a **tool-agnostic rules system** under `.agentic/`. Source of tru
 
 - File naming: kebab-case ([rules/_shared/kebab-case.md](./rules/_shared/kebab-case.md))
 - TypeScript: prefer `type` over `interface`, no `any` ([rules/_shared/typescript.md](./rules/_shared/typescript.md))
-- Commits: Conventional Commits with `Refs: PROJ-123` trailer ([rules/_shared/commit-conventions.md](./rules/_shared/commit-conventions.md))
-- Branches: `feat/PROJ-XXX-short-name` ([rules/_shared/branch-conventions.md](./rules/_shared/branch-conventions.md))
+- Commits: Conventional Commits, optional `Refs:` trailer pointing at the issue file ([rules/_shared/commit-conventions.md](./rules/_shared/commit-conventions.md))
+- Branches: `feat/short-name` ([rules/_shared/branch-conventions.md](./rules/_shared/branch-conventions.md))
 
 ## Running the sync script
 

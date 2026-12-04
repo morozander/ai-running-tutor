@@ -13,7 +13,7 @@ priority: high
 
 ## Theme tokens
 
-`src/constants/theme.ts` is the single source for color/spacing/typography tokens. The **values come from the ticket's confirmed Figma design tokens** (cached under `.agentic/plans/<TICKET>/figma/` by `/start`) — derive them from the design; never invent them, and never leave a framework starter's defaults in place. The shape:
+`src/constants/theme.ts` is the single source for color/spacing/typography tokens. The **values come from the confirmed Figma design tokens** (cached under `.scratch/<feature>/figma/`, see `figma-usage`) — derive them from the design; never invent them, and never leave a framework starter's defaults in place. The shape:
 
 ```ts
 // src/constants/theme.ts — token NAMES are the convention; VALUES come from the
@@ -37,7 +37,7 @@ export const Colors = {
 };
 ```
 
-> ⚠ **ANTI-example — the Expo starter palette.** A `theme.ts` still carrying the starter stub (the giveaway is the default accent `tint: '#0a7ea4'`) is an UNBRANDED design system: `/start`'s foundation check, the explorer, and `design-parity` all treat that exact state as a BLOCKING gap on UI tickets. (THIS repo's `theme.ts` is currently in that state — replace it via a foundation/design-system task derived from Figma; never copy the starter values into new work as if they were house style.)
+> ⚠ **ANTI-example — the Expo starter palette.** A `theme.ts` still carrying the starter stub (the giveaway is the default accent `tint: '#0a7ea4'`) is an UNBRANDED design system: the foundation check (see `foundation-prerequisites`) treats that exact state as a BLOCKING gap on UI issues. (THIS repo's `theme.ts` is currently in that state — replace it via a foundation/design-system task derived from Figma; never copy the starter values into new work as if they were house style.)
 
 ```ts
 // Branded fonts load via expo-font and slot in here; the Platform.select shape below

@@ -137,7 +137,7 @@ Full query-performance gates (pagination, projection, indexes, batching) live in
 - One file = one resolver class
 - Resolvers don't contain business logic — delegate to feature services
 - A read that needs **authorization or a computed/cross-aggregate value is NOT a dumb passthrough**: apply the guard at the resolver (`@UseGuards`) and keep any computation/cross-aggregate fetch in the feature or domain layer — the resolver stays logic-free, but the query is a *named* read, not a generic parameterized one (see [domain-services.md](./domain-services.md) read-shape). Trivial CRUD with no such logic should NOT be dressed up in extra machinery either — match the shape to the read.
-- **The FE/mobile GraphQL selection set is the contract.** If you change a query's arguments or return shape, the consuming FE/mobile documents and their codegen MUST change in the same diff (code-review-verifier enforces this coherence check). Don't make a query selection-driven on the backend and leave consumers to drift.
+- **The FE/mobile GraphQL selection set is the contract.** If you change a query's arguments or return shape, the consuming FE/mobile documents and their codegen MUST change in the same diff. Don't make a query selection-driven on the backend and leave consumers to drift.
 - Errors return as GraphQL errors with `extensions.code` — see [exceptions.md](./exceptions.md)
 - HTTP status codes don't apply — return error codes via `extensions`
 - Subscriptions are **not enabled** — they're opt-in in `@nestjs/graphql` (no `subscriptions` config = off), and Lambda can't hold the connections anyway — see [lambda.md](./lambda.md)

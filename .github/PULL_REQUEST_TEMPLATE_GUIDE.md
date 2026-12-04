@@ -111,12 +111,12 @@ Use for:
 Brief description of changes (1-2 sentences)
 ```
 
-#### 2. Jira Ticket
+#### 2. Issue
 ```markdown
-**Jira Ticket:** [PROJ-123](https://your-company.atlassian.net/browse/PROJ-123)
+**Issue:** .scratch/<feature>/issues/03-slug.md
 ```
-- Replace `PROJ-123` with your ticket number
-- Link should be clickable
+- Point at the issue file the change implements, or a GitHub issue link
+- Omit for chores with no issue
 
 #### 3. Type of Change
 ```markdown
@@ -212,9 +212,9 @@ Brief description of changes (1-2 sentences)
 Description of backend changes
 ```
 
-#### 2. Jira Ticket
+#### 2. Issue
 ```markdown
-**Jira Ticket:** [PROJ-123](url)
+**Issue:** <path or link>
 ```
 
 #### 3. Type of Change
@@ -329,9 +329,9 @@ query {
 Description of frontend changes
 ```
 
-#### 2. Jira Ticket
+#### 2. Issue
 ```markdown
-**Jira Ticket:** [PROJ-123](url)
+**Issue:** <path or link>
 ```
 
 #### 3. Type of Change
@@ -450,7 +450,7 @@ Description of frontend changes
 - [ ] All tests pass: `pnpm run test`
 - [ ] Lint passes: `pnpm run lint` or `pnpm run check`
 - [ ] Build passes: `pnpm run build`
-- [ ] Jira ticket added to description
+- [ ] Issue linked in description (if the change implements one)
 - [ ] Correct template selected
 - [ ] All template sections filled
 

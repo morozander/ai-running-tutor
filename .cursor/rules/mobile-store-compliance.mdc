@@ -6,11 +6,11 @@ alwaysApply: false
 
 # Store Compliance Triggers
 
-Store policy is part of the spec. The meta-signal: **does this feature change what a store reviewer sees at submission?** (auth, payments, user data, permissions). If yes → check current policy during PLANNING and surface prerequisites in the plan/handoff — these are portal/config work, not just code.
+Store policy is part of the spec. The meta-signal: **does this feature change what a store reviewer sees at submission?** (auth, payments, user data, permissions). If yes → check current policy while writing the spec/issue and list the prerequisites there — these are portal/config work, not just code.
 
 Triggers (both stores):
 
-- **WHEN offering any third-party/social sign-in on iOS** → Sign in with Apple must be offered **with equal prominence** (Apple 4.8). This fired on a real ticket here — it's an Apple Dev portal prerequisite, not a code afterthought.
+- **WHEN offering any third-party/social sign-in on iOS** → Sign in with Apple must be offered **with equal prominence** (Apple 4.8). This fired on a real feature here — it's an Apple Dev portal prerequisite, not a code afterthought.
 - **WHEN accounts can be created in-app** → in-app account **deletion** becomes mandatory — Apple 5.1.1(v) and Google Play's mirror policy (Play additionally requires a web deletion link in the store listing).
 - **WHEN selling digital content/features** → in-app purchase rails are mandatory: Apple IAP (3.1.1) / Play Billing. External payment links are the classic rejection.
 - **WHEN adding a permission-gated capability** (camera, location, contacts) → the usage-description string must honestly state the use, requested at point of use — both stores reject boilerplate strings.

@@ -13,7 +13,7 @@ priority: high
 
 ## Design tokens
 
-The rule: tokens live in one themed source as CSS custom properties, bridged into Tailwind via `@theme inline`; components reference tokens, never raw values. The token names and hex values below are e.g. (THIS repo) illustrations from `src/index.css` — derive real values from the ticket's confirmed design tokens, don't carry them into another project:
+The rule: tokens live in one themed source as CSS custom properties, bridged into Tailwind via `@theme inline`; components reference tokens, never raw values. The token names and hex values below are e.g. (THIS repo) illustrations from `src/index.css` — derive real values from the confirmed design tokens, don't carry them into another project:
 
 ```css
 /* src/index.css */

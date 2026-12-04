@@ -13,14 +13,14 @@ See [GITFLOW.md](../../../GITFLOW.md) for the full pipeline. This rule covers na
 
 ## Working branches
 
-Pattern: `<type>/<JIRA-KEY>-<short-kebab-name>`
+Pattern: `<type>/<short-kebab-name>`
 
 ```
-feat/PROJ-123-stop-sequence-button
-fix/PROJ-456-token-refresh-race
-refactor/PROJ-789-extract-themed-text
-chore/PROJ-101-bump-pnpm
-docs/PROJ-202-update-setup
+feat/stop-sequence-button
+fix/token-refresh-race
+refactor/extract-themed-text
+chore/bump-pnpm
+docs/update-setup
 ```
 
 ### Types match commit types
@@ -31,7 +31,7 @@ docs/PROJ-202-update-setup
 
 - Kebab-case
 - ≤4 words
-- Describes the change, not the ticket title verbatim
+- Describes the change, not the issue title verbatim
 
 ## Long-lived branches
 
@@ -51,8 +51,8 @@ v1.2.0-rc.1  → RC environment (if configured)
 
 ## What NOT to do
 
-- ❌ `my-feature` — no type, no ticket
+- ❌ `my-feature` — no type
 - ❌ `feature/long-descriptive-branch-name-that-explains-everything` — keep it short
-- ❌ `feat/PROJ_123_stop_sequence` — snake_case, use kebab
+- ❌ `feat/stop_sequence` — snake_case, use kebab
 - ❌ Committing to `main` directly
 - ❌ Reusing a branch name after merge — start fresh

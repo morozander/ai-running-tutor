@@ -94,7 +94,7 @@ Concrete values below are illustrations tagged *(THIS repo)* — when in doubt, 
 
 ## IAM policies — authoring-time least privilege
 
-(security-verifier flags `Action: "*"` at review time; this section prevents writing it in the first place.)
+(Review flags `Action: "*"`; this section prevents writing it in the first place.)
 
 - WHEN the resource ARN is derivable at authoring time (the name comes from env/project locals) → scope the statement to that ARN or prefix — the signal is whether the naming convention pins the ARN prefix.
 - WHEN the resource set is genuinely dynamic → constrain by tag or path condition (e.g. `aws:ResourceTag/Environment`) instead of widening to `*`.

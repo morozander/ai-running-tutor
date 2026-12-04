@@ -4,7 +4,7 @@
 
 <!-- Provide a brief description of the changes -->
 
-**Jira Ticket:** [PROJ-123](https://your-company.atlassian.net/browse/PROJ-123)
+**Issue:** <!-- path to the issue file (e.g. .scratch/<feature>/issues/03-slug.md) or a GitHub issue link; omit for chores -->
 
 ---
 
