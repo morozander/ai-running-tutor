@@ -1,1 +1,0 @@
-../../.agentic/packages/kmp.md

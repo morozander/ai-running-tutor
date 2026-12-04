@@ -26,7 +26,7 @@ e.g. (THIS repo): an Amplify `authFlowType` was hardcoded to `USER_PASSWORD_AUTH
 | Stack | Mechanism | e.g. (THIS repo) |
 |---|---|---|
 | Web (Vite) | `import.meta.env.VITE_*` — declared in `frontend/src/vite-env.d.ts` + `.env.example` | `VITE_APP_API_URL` (not `VITE_GRAPHQL_URL` or other invented names) |
-| Mobile (Expo) | `process.env.EXPO_PUBLIC_*` — the `EXPO_PUBLIC_` prefix is **REQUIRED** for runtime availability; un-prefixed vars are not inlined into builds | `EXPO_PUBLIC_API_URL` in `src/api/client.ts` (a past incident here: the client read un-prefixed `process.env.HOST` while `.env.example` declared `HOST_URL` — the URL was undefined in real builds; both now aligned. Code and `.env.example` drift independently — keep them in the same diff) |
+| Mobile (Flutter) | `String.fromEnvironment` via `--dart-define-from-file=.env.json`, read only in `core/config/env.dart` (validated at boot; template `mobile/.env.example.json`) | `API_URL` — code and `.env.example.json` drift independently, keep them in the same diff |
 | Backend (NestJS) | `ConfigService` / registered config namespaces (`src/config/`) | `cognito.config.ts` — never `process.env` reads scattered through feature code |
 
 ## Typed env at the boundary (web)

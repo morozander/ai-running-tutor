@@ -24,21 +24,21 @@ const AGENTIC_DIR = path.join(REPO_ROOT, '.agentic');
 const PKG_BASES: Record<string, string[]> = {
   backend: ['backend'],
   frontend: ['frontend'],
-  mobile: ['mobile/expo-boilerplate', 'mobile'],
+  mobile: ['mobile'],
   iaac: ['iaac', 'iaac/terragrunt'],
 };
 const ALL_BASES = [...new Set(Object.values(PKG_BASES).flat())];
 const PKG_JSON: Record<string, string[]> = {
   backend: ['backend/package.json'],
   frontend: ['frontend/package.json'],
-  mobile: ['mobile/expo-boilerplate/package.json'],
+  mobile: [],
   iaac: [],
 };
 const ALL_PKG_JSON = ['package.json', '.agentic/scripts/package.json', ...Object.values(PKG_JSON).flat()];
 
 // Only verify references that end in a real file extension — keeps false positives near zero.
 const EXT_RE =
-  /\.(ts|tsx|js|jsx|mjs|cjs|json|jsonc|md|mdx|css|scss|html|yml|yaml|hcl|tf|tfvars|sh|graphql|gql|sql|svg|png|jpg|webp|toml|xml|plist|gradle|kt|swift)$/;
+  /\.(ts|tsx|js|jsx|mjs|cjs|json|jsonc|md|mdx|css|scss|html|yml|yaml|hcl|tf|tfvars|sh|graphql|gql|sql|svg|png|jpg|webp|toml|xml|plist|dart)$/;
 const PNPM_BUILTINS = new Set([
   'install', 'i', 'add', 'remove', 'rm', 'run', 'exec', 'dlx', 'create', 'init', 'why', 'list', 'ls',
   'outdated', 'update', 'up', 'audit', 'link', 'unlink', 'import', 'prune', 'rebuild', 'store', 'config',

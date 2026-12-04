@@ -9,6 +9,7 @@
 | **iaac/** | Terragrunt + Terraform | AWS infra: VPC, RDS, Cognito, API Gateway, Lambda, S3, CloudFront, etc. |
 | **backend/** | NestJS, MikroORM, GraphQL | API and Lambda functions (main + cron + Cognito triggers) |
 | **frontend/** | React, Vite, Apollo, AWS Amplify | SPA; builds to S3, served via CloudFront |
+| **mobile/** | Flutter, Riverpod, ferry (GraphQL), AWS Amplify | iOS / Android app |
 
 **Pipeline (GitHub Actions):** the reusable `_deploy.yml` workflow runs the stages below; it is
 called by `deploy-dev.yml`, `deploy-staging.yml` and `deploy-production.yml`.
@@ -22,7 +23,7 @@ called by `deploy-dev.yml`, `deploy-staging.yml` and `deploy-production.yml`.
 
 Environments:
 
-- **dev**: branch `main` (`deploy-dev.yml`).
+- **dev**: branch `main` (`deploy-dev.yml`). Currently manual-only (`workflow_dispatch`), as is `pr-environment.yml`, until the dev AWS account is provisioned.
 - **staging**: branches `release/*` (`deploy-staging.yml`).
 - **production**: tags `v*.*.*` (`deploy-production.yml`).
 
@@ -36,6 +37,7 @@ Environments:
 - **AWS CLI** (local IaC; CI uses variables).
 - **Terragrunt** ≥ 0.55.1, **Terraform** ≥ 1.7.3 (local IaC; CI uses `alpine/terragrunt:tf1.14.5`).
 - **jq** (bootstrap and CI scripts).
+- **Flutter** (pinned in `mise.toml`; `mise install`). Android SDK and/or Xcode to run on a device — check with `flutter doctor`.
 - **GitHub** repository with Actions enabled and runners able to run container jobs (Docker/BuildKit) and the AWS CLI.
 
 ---
@@ -128,6 +130,12 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 - Copy `frontend/.env.example` to `frontend/.env` and set `VITE_*` (and API URL, Cognito, etc.).  
 - Install and run: `npm install` (or pnpm), `npm run dev`.  
 - See [frontend/README.md](frontend/README.md) for scripts and conventions.
+
+### Mobile
+
+- `mise install`, then `cd mobile && flutter pub get`.
+- Copy `mobile/.env.example.json` to `mobile/.env.json` and fill in the API URL and Cognito values (Android emulator reaches the host at `10.0.2.2`).
+- Run: `flutter run --dart-define-from-file=.env.json`. After GraphQL changes: `mise run mobile:codegen`.
 
 ### Iaac (optional local Terragrunt)
 

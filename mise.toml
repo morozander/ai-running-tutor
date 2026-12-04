@@ -28,12 +28,13 @@ min_version = "2024.9.5"
 # Options: "lts", "22", "22.1.0", or "{{ env['NODE_VERSION'] | default(value='lts') }}"
 node = "22.22.0"
 pnpm = "9.15.0"
+flutter = "3.50.1"                           # mobile/ app (iOS + Android)
 jq = "latest"                                # used by the iaac/ and .github/ scripts
 "npm:typescript" = "latest"                  # peer for the language server
 "npm:typescript-language-server" = "latest"  # backs the `typescript-lsp` code-intelligence plugin
 "npm:playwright" = "latest"                  # browser CLI for runtime-smoke screenshots + design-parity comparison
 # IaC toolchain — pinned so build-check's `mise exec -- terragrunt validate/plan -lock=false`
-# resolves on a clean machine (same toolchain-pinning failure class as the mobile expo root cause).
+# resolves on a clean machine (toolchain-pinning failure class).
 # terraform matches the CI image alpine/terragrunt:tf1.14.5 (.gitlab/ci/iaac.gitlab-ci.yml).
 terraform = "1.14.5"
 terragrunt = "0.99.2"
@@ -69,8 +70,8 @@ TF_PLUGIN_CACHE_DIR = "{{env.HOME}}/.terraform.d/plugin-cache"
 #──────────────────────────────────────────────────────────────────────────────
 [hooks]
 # Enable corepack after tools install so the pinned pnpm (9.15.0) activates
-# instead of whatever pnpm is on PATH. This is the guardrail that prevents the
-# pnpm-10 mis-install which broke the mobile Metro bundle in earlier test runs.
+# instead of whatever pnpm is on PATH. This is the guardrail that prevents a
+# pnpm-10 mis-install.
 postinstall = "corepack enable"
 
 #──────────────────────────────────────────────────────────────────────────────
@@ -88,11 +89,22 @@ run = [
   "corepack enable",
   "pnpm -C backend install",
   "pnpm -C frontend install",
-  "pnpm -C mobile/expo-boilerplate install",
   "pnpm -C .agentic/scripts install",
+  "cd mobile && flutter pub get",
   "mise exec -- playwright install chromium",
   "bash scripts/setup-claude.sh",
 ]
+
+[tasks."mobile:codegen"]
+description = "Regenerate the Flutter GraphQL client from backend/schema.graphql"
+run = [
+  "cp backend/schema.graphql mobile/lib/core/graphql/schema.graphql",
+  "cd mobile && dart run build_runner build && dart format lib",
+]
+
+[tasks."mobile:test"]
+description = "Analyze and test the Flutter app"
+run = "cd mobile && flutter analyze && flutter test"
 
 [tasks.cognito-up]
 description = "Start local Cognito (cognito-local) fresh from the committed seed (pool + client + test user test@conflead.local/Test1234!)"

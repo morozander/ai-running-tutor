@@ -1,6 +1,6 @@
 ---
 name: typescript
-description: TypeScript conventions across backend, frontend, mobile
+description: TypeScript conventions across backend and frontend
 globs: ["**/*.ts", "**/*.tsx"]
 alwaysApply: false
 applies_to: [cursor, claude]

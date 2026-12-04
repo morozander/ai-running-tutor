@@ -1,86 +1,40 @@
 # Mobile Package — AI Context
 
+Flutter app (iOS + Android), package `running_tutor`, app id `com.airunningtutor.app`. The Flutter project root is `mobile/` itself. Web stays in `frontend/`.
+
 ## Stack
 
-- **Expo SDK 54+** with **Expo Router** (file-based routing)
-- **React Native 0.81+**
-- **React 19** functional components
-- **Apollo Client 4** + `apollo3-cache-persist` (AsyncStorage)
-- **AWS Amplify v6** + Cognito for auth
-- **React Hook Form** + **Zod** for forms
-- **GraphQL Codegen** with `typescript-react-apollo`
-- **i18next** + `expo-localization` for i18n
-- **Jest** with `jest-expo` preset
-- **`@react-navigation/*`** under the hood (Expo Router uses it)
-- **React Native Reanimated** for animations
-- **Native modules**: expo-haptics, expo-image, expo-linking, expo-splash-screen, expo-symbols, etc.
+- **Flutter 3.50 / Dart 3.14** (pinned in `mise.toml`)
+- **Riverpod 3** (`flutter_riverpod`) — state and DI
+- **ferry + ferry_generator + build_runner** — typed GraphQL client generated from `backend/schema.graphql`
+- **amplify_flutter + amplify_auth_cognito** — Cognito auth; Amplify owns token storage
+- **go_router** — navigation with an auth redirect
+- **flutter_lints**; widget tests with `flutter_test`
 
-## Folder layout
+## Layout
 
 ```
-mobile/expo-boilerplate/
-├── app/                       # Expo Router — thin route wrappers only
-│   ├── _layout.tsx            # Root layout
-│   ├── (tabs)/
-│   │   ├── _layout.tsx
-│   │   ├── index.tsx
-│   │   └── explore.tsx
-│   └── modal.tsx
-├── src/
-│   ├── api/                   # Apollo client + queries/mutations
-│   ├── components/            # ThemedText, ThemedView, HapticTab, etc.
-│   ├── config/                # i18n, amplify config
-│   ├── constants/             # Colors, Fonts, Spacing, Radius
-│   ├── features/              # Self-contained features
-│   ├── hooks/                 # use-color-scheme, use-theme-color, ...
-│   ├── screens/               # Screen components for app/ routes
-│   ├── types/
-│   └── utils/
-├── assets/
-│   ├── locales/               # i18n JSON files
-│   └── images/
-└── app.json                   # Expo config
+mobile/
+├── lib/{main.dart, app/, core/{config,auth,graphql}, features/<feature>/{data,presentation}}
+├── test/
+├── build.yaml               # ferry_generator config
+├── .env.example.json        # copy to .env.json (gitignored), pass via --dart-define-from-file
+└── android/, ios/           # Flutter-generated hosts
 ```
-
-## Path alias
-
-`@/` → `mobile/expo-boilerplate/src/`
-
-## Key conventions
-
-- `app/` contains **only** Expo Router files — business logic lives in `src/screens/` or `src/features/`
-- Use **themed primitives** (`<ThemedText>`, `<ThemedView>`) for content — never raw `<Text>` / `<View>`
-- Lists: always `FlatList` (or `FlashList` for large), never `.map()` in `<ScrollView>`
-- Images: `expo-image`, never built-in `<Image>`
-- Forms: same RHF + Zod pattern as frontend, but `Controller` + RN `<TextInput>`
-- Theming via `useThemeColor` — automatic light/dark
-- Platform-specific code: `.ios.tsx` / `.android.tsx` / `.web.tsx` suffix files
-- Cache rehydration must complete before app renders (`apollo3-cache-persist`)
-- Secrets in `expo-secure-store`, **never** AsyncStorage
 
 ## Commands
 
 ```bash
-cd mobile/expo-boilerplate
-npm install
-npm start             # Expo dev server (Metro)
-npm run ios           # iOS Simulator
-npm run android       # Android Emulator
-npm run web           # Expo Web
-npm test              # Jest
-npm run lint          # eslint-config-expo
+cp .env.example.json .env.json                      # then fill in values
+flutter run --dart-define-from-file=.env.json
+mise run mobile:codegen                             # after changing a .graphql document or the backend schema
+mise run mobile:test                                # flutter analyze + flutter test
+dart format lib test
 ```
 
-## Relevant rule files
+## Key conventions
 
-- [Architecture](../rules/mobile/architecture.md)
-- [Routing (Expo Router)](../rules/mobile/routing.md)
-- [Navigation patterns](../rules/mobile/navigation.md)
-- [Data layer (Apollo + cache persist)](../rules/mobile/data.md)
-- [Forms (RHF + TextInput)](../rules/mobile/forms.md)
-- [Styling (StyleSheet + tokens)](../rules/mobile/styling.md)
-- [Components (themed primitives, FlatList)](../rules/mobile/components.md)
-- [Native modules](../rules/mobile/native-modules.md)
-- [Platform-specific files](../rules/mobile/platform-files.md)
-- [i18n](../rules/mobile/i18n.md)
-- [Testing (Jest + jest-expo)](../rules/mobile/testing.md)
+- Feature-first folders; widgets are Riverpod `Consumer*` widgets; data flows through providers over generated ferry requests.
+- `__generated__/` is committed and never hand-edited; never hand-write API types.
+- Env only through `core/config/env.dart`. Tokens only in Amplify — never SharedPreferences.
+- Dart files are `snake_case`. Rules: `.agentic/rules/mobile/`.

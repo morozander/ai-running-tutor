@@ -1,9 +1,12 @@
 name: deploy-dev
 
+# Disabled until the dev AWS account is provisioned (infra step fails without
+# it). To re-enable, restore the trigger below.
+#   push:
+#     branches:
+#       - main
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read

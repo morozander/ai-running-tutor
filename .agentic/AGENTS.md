@@ -10,7 +10,7 @@ This monorepo contains a complete product stack:
 |---|---|---|
 | [backend/](../backend) | NestJS 11 + TypeScript + GraphQL + MikroORM + Postgres | AWS Lambda (via ECR) |
 | [frontend/](../frontend) | React 19 + Vite 7 + Apollo 4 + Tailwind 4 + RHF/Zod | S3 + CloudFront |
-| [mobile/](../mobile) | Expo SDK 54 + Expo Router + Apollo 4 + AWS Amplify | iOS / Android stores |
+| [mobile/](../mobile) | Flutter + Riverpod + ferry (GraphQL) + AWS Amplify | iOS / Android stores |
 | [iaac/](../iaac) | Terragrunt + Terraform + AWS (VPC, RDS, Cognito, Lambda, S3, CloudFront, Bedrock, SQS/SNS) | AWS |
 
 CI/CD: GitLab CI (`.gitlab/ci/`). GitHub migration is in progress — some projects use `.github/workflows/`.
@@ -26,7 +26,7 @@ This repo uses a **tool-agnostic rules system** under `.agentic/`. Source of tru
 │   ├── _shared/             # cross-stack rules (kebab-case, typescript, commits, branches)
 │   ├── backend/             # NestJS architecture, MikroORM, GraphQL, auth, Lambda, OTel
 │   ├── frontend/            # React architecture, Apollo, Tailwind, RHF/Zod, routing, UX
-│   ├── mobile/              # Expo Router, RN components, native modules, platform files
+│   ├── mobile/              # Flutter architecture, Riverpod, ferry/GraphQL, go_router, widgets, testing
 │   └── iaac/                # Terragrunt, AWS conventions, secrets
 ├── packages/                # per-package AGENTS.md (loaded as ambient context)
 └── scripts/
@@ -50,8 +50,8 @@ This repo uses a **tool-agnostic rules system** under `.agentic/`. Source of tru
 
 1. **Vertical-slice backend** — domain modules are read-only, feature modules own mutations. Strict layering.
 2. **Code-first GraphQL** — `@ObjectType()` + `@Entity()` on the same class.
-3. **Codegen everywhere** — backend GraphQL types feed FE/mobile codegen. Never hand-write API types.
-4. **Independent app workspaces** — backend, frontend, mobile each have their own `package.json`. Not a pnpm/Nx workspace.
+3. **Codegen everywhere** — backend GraphQL schema feeds FE/mobile codegen. Never hand-write API types.
+4. **Independent app workspaces** — backend and frontend have their own `package.json`, mobile its own `pubspec.yaml`. Not a pnpm/Nx workspace.
 5. **Tool-agnostic where reasonable** — `.agentic/` source generates `.cursor/` and Claude artifacts.
 
 ## Conventions referenced often

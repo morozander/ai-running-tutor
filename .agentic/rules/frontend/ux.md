@@ -216,7 +216,7 @@ The signal: *can you cheaply render the guaranteed end state?*
 
 ## Web copy & i18n — a decision is pending, surface it
 
-(THIS repo) web has **no i18n configured** while mobile mandates `t()` for every string (see `mobile/i18n.md`). This asymmetry is a PRODUCT decision not yet made — not an oversight to "fix" unprompted. WHEN the product needs multilingual web → adopt the mobile i18n discipline wholesale; until then English literals on web are acceptable. Surface, don't assume.
+(THIS repo) web has **no i18n configured** and neither does mobile. Multilingual support is a PRODUCT decision not yet made — not an oversight to "fix" unprompted. WHEN the product needs multiple languages → add i18n to web and mobile together; until then English literals are acceptable. Surface, don't assume.
 
 ## Rule: never show raw error messages
 
