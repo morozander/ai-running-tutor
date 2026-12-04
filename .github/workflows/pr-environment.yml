@@ -3,9 +3,12 @@ name: pr-environment
 # Per-PR ephemeral environment. Reuses existing dev infrastructure
 # (VPC, RDS, API Gateway, CloudFront, ECR); creates an isolated Lambda,
 # PostgreSQL schema and S3 frontend subfolder. Cleaned up on PR close/merge.
+# Disabled until the dev AWS account is provisioned: the jobs need dev infra
+# outputs and AWS secrets. To re-enable, restore the trigger below.
+#   pull_request:
+#     types: [opened, synchronize, reopened, closed]
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
 
 permissions:
   contents: read

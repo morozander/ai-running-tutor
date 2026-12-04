@@ -23,7 +23,7 @@ called by `deploy-dev.yml`, `deploy-staging.yml` and `deploy-production.yml`.
 
 Environments:
 
-- **dev**: branch `main` (`deploy-dev.yml`).
+- **dev**: branch `main` (`deploy-dev.yml`). Currently manual-only (`workflow_dispatch`), as is `pr-environment.yml`, until the dev AWS account is provisioned.
 - **staging**: branches `release/*` (`deploy-staging.yml`).
 - **production**: tags `v*.*.*` (`deploy-production.yml`).
 
