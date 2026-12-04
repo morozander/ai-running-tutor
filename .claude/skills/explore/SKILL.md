@@ -1,6 +1,6 @@
 ---
 name: explore
-description: Standalone — read-only codebase exploration. "Where does X live?" "How is Y wired?" "Which files reference Z?" Dispatches the Explore subagent. Never edits files. Doesn't touch workflow state.
+description: Standalone — read-only codebase exploration. "Where does X live?" "How is Y wired?" "Which files reference Z?" Dispatches the Explore subagent. Never edits files.
 ---
 
 # /explore — Codebase Exploration
@@ -58,23 +58,21 @@ The two FE/mobile impls are very similar — candidate for a shared `_shared/apo
 After the explore, ask:
 
 - "Want me to brainstorm refactoring options?" → `/brainstorm`
-- "Want me to start a ticket for X?" → ask for ticket key, then `/work`
-- "Want me to lint a candidate ticket against DoR?" → `/lint-ticket`
+- "Want me to turn this into a spec?" → `/to-spec`
 
 Don't auto-progress — the dev picks.
 
 ## When NOT to use /explore
 
 - You already know the file path → just use Read directly
-- Question is "fix this code" → that's `/debug` or `/work` (if it's ticket work)
+- Question is "fix this code" → that's `/debug` or `/implement`
 - Need to make changes → wrong skill (this is read-only)
 
 ## What this does NOT do
 
 - ❌ Edit any file
 - ❌ Run any non-read command
-- ❌ Touch workflow state
-- ❌ Open MRs or post to Jira
+- ❌ Open MRs or post to external trackers
 
 ## Hard rules
 

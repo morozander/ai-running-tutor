@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup-claude.sh — One-shot onboarding for the spec-driven workflow.
+# setup-claude.sh — One-shot local onboarding (env file, Jira PAT, plugins, MCP).
 #
 # What it does:
 #   1. Verifies prerequisites (node, pnpm, claude CLI)
@@ -63,7 +63,7 @@ check_prereqs() {
   fi
 
   if ! command -v jq >/dev/null 2>&1; then
-    warn "jq not found — required by the workflow's hooks. 'mise install' provides it (declared in mise.toml)."
+    warn "jq not found — required by the project tooling. 'mise install' provides it (declared in mise.toml)."
   else
     ok "jq present"
   fi
@@ -151,7 +151,7 @@ setup_internal_jira_mcp() {
       mkdir -p "$(dirname "$mcp_path")"
       git clone "$remote" "$mcp_path"
     else
-      warn "Skipping. The workflow's /start skill will fail until internal-jira-mcp is available."
+      warn "Skipping. The internal-jira MCP server will be unavailable until internal-jira-mcp is set up."
       return
     fi
   fi
@@ -311,7 +311,7 @@ print_next_steps() {
          figma  → OAuth prompt in browser on first use (no token needed here)
 
   4. Try it:
-       /work PROJ-XYZ
+       /ask-matt
 
   Per-dev .env (loaded into shell via direnv from .envrc → .claude/.env):
       $ENV_FILE
@@ -326,7 +326,7 @@ EOF
 
 main() {
   echo
-  step "Spec-driven workflow setup"
+  step "Claude setup"
   echo
 
   load_env

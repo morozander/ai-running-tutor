@@ -9,15 +9,6 @@
  *   2. SCRIPT REFERENCES `pnpm <script>` / `npm run <script>` must exist in the package.json
  *                        inferred from the rule's folder (_shared may match any).
  *   3. GLOBS             every frontmatter glob must match ≥1 real file (dead glob = rule never loads).
- *   4. WORKFLOW DOCS     cross-file consistency of the .claude workflow documentation:
- *                        (a) the verifier roster in verify/SKILL.md's model-strategy table must
- *                            match the .claude/agents/*.md files bidirectionally;
- *                        (b) the verify_retries schema keys (work + start SKILL.md) must equal the
- *                            coordinator.md retry_counts keys — a category tracked in one place but
- *                            not the other is exactly the drift that broke the loop accounting;
- *                        (c) a doc line that enumerates part of the wave-1 roster without naming
- *                            (nearly) all of it — or pointing at verify/SKILL.md — is flagged
- *                            (warning) as a stale partial roster.
  *
  * Usage: pnpm rules:check   — exits 1 if any high-confidence violation.
  */
@@ -53,7 +44,7 @@ const PNPM_BUILTINS = new Set([
   'outdated', 'update', 'up', 'audit', 'link', 'unlink', 'import', 'prune', 'rebuild', 'store', 'config',
   'setup', 'env', 'patch', 'licenses', 'root', 'bin', 'pack', 'publish', 'fetch', 'deploy', 'dedupe',
 ]);
-const RUNTIME_PREFIXES = ['figma/', '.agentic/plans/']; // generated per-ticket at run time, never committed
+const RUNTIME_PREFIXES = ['figma/']; // generated at run time, never committed
 
 type Finding = { file: string; line: number; claim: string; why: string };
 const errors: Finding[] = [];
@@ -83,97 +74,8 @@ async function main() {
   );
   for (const rel of files.sort()) await checkFile(rel);
 
-  await checkWorkflowDocs();
-
   report();
   process.exit(errors.length > 0 ? 1 : 0);
-}
-
-// ── 4. workflow-doc consistency ───────────────────────────────────────────────
-
-async function checkWorkflowDocs() {
-  const read = async (rel: string) => {
-    const abs = path.join(REPO_ROOT, rel);
-    return existsSync(abs) ? await fsp.readFile(abs, 'utf8') : null;
-  };
-
-  // (a) roster: verify/SKILL.md model-strategy table ↔ .claude/agents/*.md files
-  const verifySkillRel = '.claude/skills/verify/SKILL.md';
-  const verifySkill = await read(verifySkillRel);
-  const tableAgents = new Set<string>();
-  if (verifySkill) {
-    // tolerate the table being the LAST section (no following heading) and CRLF
-    const section = verifySkill.replace(/\r\n/g, '\n').match(/## Model strategy\n([\s\S]*?)(\n## |$)/)?.[1] ?? '';
-    if (!section) record(errors, { file: verifySkillRel, line: 0, claim: '## Model strategy', why: 'could not locate the Model strategy section — the roster source of truth is unparseable' });
-    // tolerate formatter-padded cells (any whitespace around the backticked name)
-    for (const m of section.matchAll(/^\|\s*`([a-z][a-z-]+)`(?:\s*\(if needed\))?\s*\|/gm)) tableAgents.add(m[1] ?? '');
-    tableAgents.delete('');
-  }
-  const agentFiles = (await fsp.readdir(path.join(REPO_ROOT, '.claude/agents'))).filter((f) => f.endsWith('.md'));
-  const verifyPhaseAgents = agentFiles
-    .map((f) => f.replace(/\.md$/, ''))
-    .filter((n) => n.endsWith('-verifier') || n === 'coordinator' || n === 'security-deep-review');
-  for (const name of tableAgents) {
-    if (!agentFiles.includes(`${name}.md`)) {
-      record(errors, { file: verifySkillRel, line: 0, claim: name, why: `model-strategy table lists "${name}" but .claude/agents/${name}.md does not exist` });
-    }
-  }
-  for (const name of verifyPhaseAgents) {
-    if (!tableAgents.has(name)) {
-      record(errors, { file: verifySkillRel, line: 0, claim: name, why: `.claude/agents/${name}.md exists but is missing from the model-strategy table (the roster's source of truth)` });
-    }
-  }
-
-  // (b) retry keys: verify_retries (work, start) === retry_counts (coordinator)
-  const keySet = (src: string | null, field: string): Set<string> | null => {
-    const m = src?.match(new RegExp(`"${field}":\\s*\\{([^}]*)\\}`));
-    if (!m) return null;
-    // [\w-] so a hyphenated category can't silently vanish from every set at once
-    return new Set([...(m[1] ?? '').matchAll(/"([\w-]+)":/g)].map((k) => k[1] ?? ''));
-  };
-  const retrySources: Array<[string, string]> = [
-    ['.claude/skills/work/SKILL.md', 'verify_retries'],
-    ['.claude/skills/start/SKILL.md', 'verify_retries'],
-    ['.claude/agents/coordinator.md', 'retry_counts'],
-  ];
-  const retrySets: Array<[string, Set<string>]> = [];
-  for (const [rel, field] of retrySources) {
-    const set = keySet(await read(rel), field);
-    if (set) retrySets.push([rel, set]);
-    else record(warnings, { file: rel, line: 0, claim: field, why: `could not locate a "${field}" schema block to compare` });
-  }
-  const [base, ...others] = retrySets;
-  if (base) {
-    for (const [rel, set] of others) {
-      for (const k of base[1]) if (!set.has(k)) record(errors, { file: rel, line: 0, claim: k, why: `retry category "${k}" is in ${base[0]} but missing here — loop accounting will silently drop it` });
-      for (const k of set) if (!base[1].has(k)) record(errors, { file: base[0], line: 0, claim: k, why: `retry category "${k}" is in ${rel} but missing here — loop accounting will silently drop it` });
-    }
-  }
-
-  // (c) partial-roster enumerations in the narrative docs
-  const wave1 = [...tableAgents]
-    .filter((n) => n.endsWith('-verifier'))
-    .map((n) => n.replace(/-verifier$/, ''))
-    .filter((n) => n !== 'design-parity'); // wave 2
-  // match both the bare name ("qa") and the suffixed agent name ("qa-verifier")
-  const nameRe = (n: string) => new RegExp(`(^|[^\\w-])${n}(-verifier)?([^\\w-]|$)`);
-  const narrativeDocs = ['.claude/ONBOARDING.md', '.claude/skills/using-workflow/SKILL.md', '.claude/skills/work/SKILL.md', '.claude/skills/handoff/SKILL.md'];
-  for (const rel of narrativeDocs) {
-    const src = await read(rel);
-    if (!src) continue;
-    let inFence = false;
-    src.split('\n').forEach((line, i) => {
-      if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return; }
-      if (inFence) return; // code blocks list report paths / example output, not roster claims
-      const named = wave1.filter((n) => nameRe(n).test(line));
-      const enumerating = named.length >= 2 && /verif|subagent|parallel|wave/i.test(line);
-      // missing exactly ONE verifier is the most common drift — only ALL named (or a pointer) passes
-      const complete = named.length >= wave1.length || /verify\/SKILL\.md/.test(line);
-      if (enumerating && !complete) {
-        record(warnings, { file: rel, line: i + 1, claim: named.join(', '), why: `names ${named.length}/${wave1.length} wave-1 verifiers — stale partial roster? Name them all or point at verify/SKILL.md` });
-      }
-    });
-  }
 }
 
 async function checkFile(rel: string) {

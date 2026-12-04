@@ -13,7 +13,7 @@ This monorepo contains a complete product stack:
 | [mobile/](../mobile) | Expo SDK 54 + Expo Router + Apollo 4 + AWS Amplify | iOS / Android stores |
 | [iaac/](../iaac) | Terragrunt + Terraform + AWS (VPC, RDS, Cognito, Lambda, S3, CloudFront, Bedrock, SQS/SNS) | AWS |
 
-CI/CD: GitLab CI (`.gitlab/ci/`). GitHub migration is in progress — some projects use `.github/workflows/`. The handoff skill detects the remote at runtime.
+CI/CD: GitLab CI (`.gitlab/ci/`). GitHub migration is in progress — some projects use `.github/workflows/`.
 
 ## How rules are organized
 
@@ -28,7 +28,6 @@ This repo uses a **tool-agnostic rules system** under `.agentic/`. Source of tru
 │   ├── frontend/            # React architecture, Apollo, Tailwind, RHF/Zod, routing, UX
 │   ├── mobile/              # Expo Router, RN components, native modules, platform files
 │   └── iaac/                # Terragrunt, AWS conventions, secrets
-├── guides/                  # human-facing input contracts (BA ticket authoring, designer handoff)
 ├── packages/                # per-package AGENTS.md (loaded as ambient context)
 └── scripts/
     └── sync.ts              # regenerates .cursor/rules + CLAUDE.md symlinks
@@ -42,9 +41,6 @@ This repo uses a **tool-agnostic rules system** under `.agentic/`. Source of tru
 
 ## Key documents
 
-- [guides/ba-ticket-authoring.md](./guides/ba-ticket-authoring.md) — the input contract for BAs: per-ticket-type templates (feature / change-request / adjustment / bug / refactor / redesign) with good/bad examples, the dead-end checklist, self-check via `/lint-ticket`
-- [guides/designer-handoff.md](./guides/designer-handoff.md) — the input contract for designers: frame naming, which states need frames, tokens over raw values, annotations, brand surfaces — what `/start`'s design-completeness check and design-parity verify
-- [guides/porting-to-another-repo.md](./guides/porting-to-another-repo.md) — hand-over kit for teams adopting this workflow in a different repo/stack: share manifest, adjustment checklist, hard dependencies, effort estimates
 - [SETUP.md](../SETUP.md) — local dev setup (prerequisites, env vars, run order)
 - [GITFLOW.md](../GITFLOW.md) — branching, releases, deploy triggers
 - [README.md](../README.md) — high-level project overview
@@ -77,7 +73,7 @@ pnpm sync      # regenerates .cursor/rules and CLAUDE.md symlinks
 
 Commit the regenerated outputs alongside the source changes — `.cursor/rules/` is tracked.
 
-## How a dev launches the workflow
+## How a dev launches
 
 ```bash
 git clone <repo> && cd <repo>
@@ -91,24 +87,18 @@ code . / cursor .                # IDE launched from a shell that has the env
 #   /plugin install security-guidance@claude-plugins-official    # in-session security review
 #   /reload-plugins
 #   /mcp                         # internal-jira + figma (pre-enabled in settings.json)
-#   /work PROJ-XYZ
+#   /ask-matt
 
 # Cursor (skills/agents/rules/hooks load automatically — see .cursor/README.md):
 #   superpowers: enabled via committed .cursor/settings.json — if its skills are
 #   missing on a fresh machine, run /add-plugin superpowers once (session-start nudges)
 #   figma OAuth pops on first MCP use; typescript-lsp/security-guidance/playwright
 #   have native equivalents in Cursor and are deliberately not installed
-#   /work PROJ-XYZ
 ```
-
-See [.claude/ONBOARDING.md](../.claude/ONBOARDING.md) for the full walkthrough and troubleshooting (both harnesses).
 
 ## Agent skills
 
-Two skill systems coexist under [`.claude/skills/`](../.claude/skills/):
-
-- **Ticket workflow (`/work`)** — Jira-driven: start → plan → implement-plan → verify → open-mr. Entry: `/work PROJ-XXX`. See [using-workflow](../.claude/skills/using-workflow/SKILL.md).
-- **Engineering skills (`/ask-matt`)** — idea → grill → spec/tickets → implement → retro. Router: `/ask-matt`. Issues live as local markdown under `.scratch/`.
+Engineering skills (`/ask-matt`) live under [`.claude/skills/`](../.claude/skills/): idea → grill → spec/tickets → implement → retro. Router: `/ask-matt`. Issues live as local markdown under `.scratch/`.
 
 ### Issue tracker
 

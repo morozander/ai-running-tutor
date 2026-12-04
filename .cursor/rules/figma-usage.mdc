@@ -7,8 +7,6 @@ alwaysApply: false
 
 The remote Figma MCP is rate-limited (View seats have a low tool-call cap). Design verification depends on Figma, so treat calls as scarce.
 
-(Designers have a human-facing version of what the flow consumes — frame naming, which states need frames, tokens over raw values, annotations, brand surfaces: `.agentic/guides/designer-handoff.md`. Point them at it when a handoff comes in incomplete.)
-
 ## Server selection — remote primary (navigable), local fallback (user-assisted)
 
 The agent must observe MANY frames across MULTIPLE pages (anchor + siblings + cross-page references) and sometimes search the design — which the URL/node-id remote server supports and the selection-only local server cannot. So:

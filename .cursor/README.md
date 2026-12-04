@@ -8,12 +8,10 @@ config lives here. Verified against cursor.com/docs on 2026-07-08 (Cursor 3.x).
 
 | Surface | Source | How Cursor gets it |
 |---|---|---|
-| Skills (`/work`, `/start`, `/plan`, …) | `.claude/skills/` | native compat path — loaded as-is, do NOT copy here |
+| Skills (`/grilling`, `/tdd`, …) | `.claude/skills/` | native compat path — loaded as-is, do NOT copy here |
 | Slash commands (engineering skills) | `.claude/commands/` | Claude Code + Cursor compat — authored here; no `.agents/` link step |
-| Subagents | `.claude/agents/` (source) | **generated** → [agents/](./agents/) by `.agentic/scripts/sync.ts` (model aliases → Cursor slugs; `.cursor/agents` wins name conflicts) |
 | Rules | `.agentic/rules/**` | **generated** → [rules/](./rules/) by the same sync script |
 | Repo context | `.agentic/AGENTS.md` | root `AGENTS.md` symlink (read natively) |
-| Hook scripts | `.claude/hooks/*.sh` (dual-format) | wired via [hooks.json](./hooks.json) — same scripts as Claude Code; they emit/accept both harnesses' JSON envelopes and both harnesses set `CLAUDE_PROJECT_DIR` |
 | MCP servers | authored here | [mcp.json](./mcp.json) (hand-maintained twin of root `.mcp.json` — update BOTH when servers change) |
 | Headless-CLI permissions | authored here | [cli.json](./cli.json) — allow-list mirrors `.claude/settings.json`; deny-list enforces the IaC-apply ban because **hooks do not run in the headless CLI** |
 | Plugin enablement | written by Cursor | [settings.json](./settings.json) — created by `/add-plugin superpowers` (project scope); committed so the enablement intent travels with the repo. Plugin content caches per-machine under `~/.cursor/plugins/cache/` |
@@ -37,7 +35,7 @@ The main agent session uses whatever you select in Cursor's model picker.
 
 ## One-time setup in Cursor
 
-1. Launch from a direnv-loaded shell (`cursor .`) so `JIRA_PAT` / `INTERNAL_JIRA_MCP_PATH` are inherited — same rule as Claude Code (see `.claude/ONBOARDING.md`, which has a full "In Cursor" section).
+1. Launch from a direnv-loaded shell (`cursor .`) so `JIRA_PAT` / `INTERNAL_JIRA_MCP_PATH` are inherited — same rule as Claude Code.
 2. MCP servers from [mcp.json](./mcp.json) are picked up on open (Cursor currently enables project servers by default; every tool *call* still asks for approval). figma triggers OAuth on first use.
 3. Skills library: the committed [settings.json](./settings.json) already enables the `superpowers` plugin at project scope (verified marketplace listing — same skills the flow's `/brainstorm`, `/debug`, and TDD enforcement delegate to). Plugin content caches per-machine — if the skills don't appear on a fresh machine, run `/add-plugin superpowers` once; the session-start hook nudges when the plugin isn't actually present.
 4. `typescript-lsp` / `playwright` / `security-guidance` Claude plugins have no Cursor install and none is needed: Cursor has native code intelligence and a built-in Browser tool; the runtime-smoke verifier's Playwright-CLI fallback works unchanged; the flow's own security verifiers cover in-flow review.

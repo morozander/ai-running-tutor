@@ -85,7 +85,7 @@ inputs = {
 
 ### 1. **Who applies — the decision boundary.**
 
-Agents and the spec-flow run `validate` and `plan` ONLY — never `apply`, `destroy`, `import`, or `state rm`. The `.claude/hooks/pre-tool-use.sh` hook enforces this for Claude Code; **for Cursor and any other tool, this rule is the only guard.** `apply` belongs to humans and CI: WHEN your task needs a resource to exist before code works, list it as a **Deployment Prerequisite** in the plan/MR (`/handoff` surfaces these) — do not apply it yourself.
+Agents and the spec-flow run `validate` and `plan` ONLY — never `apply`, `destroy`, `import`, or `state rm`. The `permissions.deny` lists in `.claude/settings.json` and `.cursor/cli.json` enforce this for Claude Code and the Cursor CLI; **for any other tool, this rule is the only guard.** `apply` belongs to humans and CI: WHEN your task needs a resource to exist before code works, list it as a **Deployment Prerequisite** in the plan/MR (`/handoff` surfaces these) — do not apply it yourself.
 
 What merging actually triggers (THIS repo — `.gitlab/ci/iaac.gitlab-ci.yml`): `deploy-dev` applies on pushes to `main` touching `iaac/**`; `deploy-staging` on `release/*` branches touching `iaac/**` (same changes filter); `deploy-production` on `v*.*.*` tags. Each job injects CI keys + assumes a per-env role (`.gitlab/ci/scripts/iaac_pre_apply.sh`), then runs `terragrunt run --all apply --non-interactive`. There is **no terragrunt-plan gate** in CI — the CI `validate` stage runs checkov/trivy/gitleaks-style scans, not `terragrunt plan`. The staged flow `MR → plan → reviewer approves → apply dev → staging → production` is **TARGET state (aspiration), not the current pipeline** — do not describe it as what merging does today.
 

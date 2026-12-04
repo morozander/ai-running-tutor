@@ -14,48 +14,28 @@
       "Bash(pnpm build*)",
       "Bash(mise *)",
       "Bash(jq *)",
-      "Bash(node .claude/scripts/*)",
       "Read(//${CLAUDE_PROJECT_DIR}/.agentic/**)",
       "Read(//${CLAUDE_PROJECT_DIR}/.claude/**)"
-    ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh"
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-runtime-ledgers.sh"
-          }
-        ]
-      }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-tool-use.sh"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-tool-use.sh"
-          }
-        ]
-      }
+    "deny": [
+      "Bash(terragrunt *apply*)",
+      "Bash(terragrunt *destroy*)",
+      "Bash(terragrunt *import*)",
+      "Bash(terragrunt *state rm*)",
+      "Bash(terraform *apply*)",
+      "Bash(terraform *destroy*)",
+      "Bash(terraform *import*)",
+      "Bash(terraform *state rm*)",
+      "Bash(tofu *apply*)",
+      "Bash(tofu *destroy*)",
+      "Bash(tofu *import*)",
+      "Bash(tofu *state rm*)",
+      "Bash(cdk *deploy*)",
+      "Bash(cdk *destroy*)",
+      "Bash(pulumi *up*)",
+      "Bash(pulumi *destroy*)",
+      "Bash(pulumi *import*)",
+      "Bash(pulumi *refresh*)"
     ]
   },
   "extraKnownMarketplaces": {
@@ -67,7 +47,11 @@
     }
   },
   "_comment": "Committed Claude Code settings for this monorepo. See settings.local.json for per-dev overrides. enabledMcpjsonServers is project-scoped here so a fresh clone gets the servers enabled (still subject to the per-server trust prompt).",
-  "enabledMcpjsonServers": ["internal-jira", "figma-desktop", "figma"],
+  "enabledMcpjsonServers": [
+    "internal-jira",
+    "figma-desktop",
+    "figma"
+  ],
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,

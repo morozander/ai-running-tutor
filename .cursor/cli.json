@@ -13,7 +13,6 @@
       "Shell(pnpm:build*)",
       "Shell(mise)",
       "Shell(jq)",
-      "Shell(node:.claude/scripts/*)",
       "Read(.agentic/**)",
       "Read(.claude/**)"
     ],

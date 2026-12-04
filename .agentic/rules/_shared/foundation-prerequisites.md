@@ -43,7 +43,7 @@ Dev chooses (only when foundation gaps exist):
 2. **Split** — fold foundation tasks into the current plan, marked `type=foundation`, ordered first
 3. **Force-proceed** — proceed against stubs (expect mismatch)
 
-Plus a free-form clarification field per gate (see /work gate prompts).
+Plus a free-form clarification field per gate.
 
 ## Design system is foundation, not feature scope
 

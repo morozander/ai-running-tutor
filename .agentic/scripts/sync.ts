@@ -2,7 +2,6 @@
 /**
  * Sync .agentic/ rules to tool-specific outputs:
  *   - .cursor/rules/<flat-name>.mdc   (Cursor-compatible MDC files)
- *   - .cursor/agents/<name>.md        (from .claude/agents/, model aliases → Cursor slugs)
  *   - CLAUDE.md                       (symlink → .agentic/AGENTS.md)
  *   - <package>/CLAUDE.md             (symlink → .agentic/packages/<package>.md)
  *
@@ -20,20 +19,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const AGENTIC_DIR = path.join(REPO_ROOT, '.agentic');
 const CURSOR_RULES_DIR = path.join(REPO_ROOT, '.cursor', 'rules');
-const CLAUDE_AGENTS_DIR = path.join(REPO_ROOT, '.claude', 'agents');
-const CURSOR_AGENTS_DIR = path.join(REPO_ROOT, '.cursor', 'agents');
-
-// .claude/agents/*.md use Claude Code model aliases (opus/sonnet/haiku), which
-// Cursor does not resolve. Generated .cursor/agents/*.md pin explicit Cursor
-// model slugs instead (.cursor wins name conflicts over the compat-loaded
-// .claude/agents, so Cursor uses these and Claude Code ignores them).
-// This map is also the experiment knob: point a tier at gpt-5 / composer to
-// run the same workflow on a different model family.
-const CURSOR_MODEL_MAP: Record<string, string> = {
-  opus: 'claude-opus-4-8',
-  sonnet: 'claude-sonnet-5',
-  haiku: 'claude-4.5-haiku', // Cursor kept the older naming scheme for Haiku
-};
 
 const PACKAGE_SYMLINKS: Array<{ pkg: string; source: string }> = [
   { pkg: 'backend', source: '.agentic/packages/backend.md' },
@@ -56,7 +41,6 @@ let mismatchCount = 0;
 
 async function main() {
   await syncCursorRules();
-  await syncCursorAgents();
   await syncRootSymlink();
   await syncPackageSymlinks();
 
@@ -98,71 +82,6 @@ async function syncCursorRules() {
       }
     }
   }
-}
-
-// ─── Cursor subagents ──────────────────────────────────────────────────────
-//
-// Source of truth: .claude/agents/*.md (Claude Code format). Cursor compat-loads
-// that directory too, but cannot resolve the opus/sonnet/haiku model aliases, so
-// we generate .cursor/agents/*.md with explicit slugs from CURSOR_MODEL_MAP.
-// The `tools:` field is Claude-specific and dropped (Cursor manages tool access
-// itself); everything else passes through verbatim.
-
-type AgentFrontmatter = {
-  name: string;
-  description: string;
-  model?: string;
-  tools?: string;
-};
-
-async function syncCursorAgents() {
-  const files = await fs.readdir(CLAUDE_AGENTS_DIR).catch(() => [] as string[]);
-  await ensureDir(CURSOR_AGENTS_DIR);
-  const expectedFiles = new Set<string>();
-
-  for (const file of files) {
-    if (!file.endsWith('.md')) continue;
-    const raw = await fs.readFile(path.join(CLAUDE_AGENTS_DIR, file), 'utf8');
-    const parsed = matter(raw);
-    const fm = parsed.data as AgentFrontmatter;
-
-    if (!fm.name) {
-      throw new Error(`Missing 'name' in frontmatter: .claude/agents/${file}`);
-    }
-
-    await writeOrCheck(path.join(CURSOR_AGENTS_DIR, file), renderCursorAgent(fm, parsed.content));
-    expectedFiles.add(file);
-  }
-
-  // Remove generated agents that no longer have a source
-  const existingFiles = await fs.readdir(CURSOR_AGENTS_DIR).catch(() => [] as string[]);
-  for (const file of existingFiles) {
-    if (file.endsWith('.md') && !expectedFiles.has(file)) {
-      const filePath = path.join(CURSOR_AGENTS_DIR, file);
-      if (isCheck) {
-        console.error(`✗ Stale file (would be removed): .cursor/agents/${file}`);
-        mismatchCount++;
-      } else {
-        await fs.unlink(filePath);
-        console.log(`  removed .cursor/agents/${file}`);
-      }
-    }
-  }
-}
-
-function renderCursorAgent(fm: AgentFrontmatter, body: string): string {
-  const model = fm.model ? (CURSOR_MODEL_MAP[fm.model] ?? fm.model) : 'inherit';
-  const lines: string[] = ['---'];
-  lines.push(`name: ${fm.name}`);
-  lines.push(`description: ${JSON.stringify(fm.description ?? '')}`);
-  lines.push(`model: ${model}`);
-  lines.push('---');
-  lines.push('');
-  lines.push('<!-- GENERATED from .claude/agents/ by .agentic/scripts/sync.ts — edit the source, then `pnpm sync` -->');
-  lines.push('');
-  lines.push(body.trim());
-  lines.push('');
-  return lines.join('\n');
 }
 
 type CollectedRule = {
