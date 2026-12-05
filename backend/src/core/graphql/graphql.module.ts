@@ -1,6 +1,8 @@
 import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
+import { GraphQLExceptionFilter } from '@core/exceptions/graphql-exception.filter';
 import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 
 @Module({
@@ -36,11 +38,12 @@ import { GraphQLModule } from '@nestjs/graphql';
           extensions: {
             code: originalError?.code || error.extensions?.code || 'INTERNAL_SERVER_ERROR',
             category: originalError?.category,
-            statusCode: originalError?.statusCode || 500,
+            statusCode: originalError?.statusCode || error.extensions?.statusCode || 500,
           },
         };
       },
     }),
   ],
+  providers: [{ provide: APP_FILTER, useClass: GraphQLExceptionFilter }],
 })
 export class GraphqlModule {}

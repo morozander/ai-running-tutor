@@ -13,12 +13,12 @@ describe('The user query (e2e)', () => {
   const sub = randomUUID();
   const email = `${sub}@example.com`;
 
-  const queryUser = (token?: string) => {
+  const queryUser = (token?: string, id: string = sub) => {
     const req = request(app.getHttpServer()).post('/api/v1');
     if (token) {
       req.set('Authorization', `Bearer ${token}`);
     }
-    return req.send({ query: USER_QUERY, variables: { id: sub } });
+    return req.send({ query: USER_QUERY, variables: { id } });
   };
 
   const adminToken = () =>
@@ -49,6 +49,7 @@ describe('The user query (e2e)', () => {
 
     expect(response.body.data).toBeFalsy();
     expect(response.body.errors[0].message).toBe('Insufficient permissions');
+    expect(response.body.errors[0].extensions).toMatchObject({ code: 'FORBIDDEN' });
   });
 
   it('refuses a request without a token', async () => {
@@ -56,5 +57,26 @@ describe('The user query (e2e)', () => {
 
     expect(response.body.data).toBeFalsy();
     expect(response.body.errors[0].extensions.code).toBe('TOKEN_NOT_PROVIDED');
+  });
+
+  it('reports an unknown id as ENTITY_NOT_FOUND', async () => {
+    const response = await queryUser(adminToken(), randomUUID());
+
+    expect(response.body.errors[0].extensions).toMatchObject({
+      code: 'ENTITY_NOT_FOUND',
+      statusCode: 404,
+    });
+  });
+
+  it('answers an unexpected failure without its internal text', async () => {
+    // Not a uuid, so the database itself rejects the read.
+    const response = await queryUser(adminToken(), 'runner@example.com');
+
+    expect(response.body.errors[0].message).toBe('Internal server error');
+    expect(response.body.errors[0].extensions).toEqual({
+      code: 'INTERNAL_SERVER_ERROR',
+      statusCode: 500,
+    });
+    expect(JSON.stringify(response.body)).not.toContain('runner@example.com');
   });
 });

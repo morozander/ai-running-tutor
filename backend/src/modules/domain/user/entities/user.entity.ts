@@ -77,7 +77,7 @@ export class User extends BaseEntity {
   private static validateEmail(email: string): void {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      throw new DomainValidationException(`Invalid email format: ${email}`);
+      throw new DomainValidationException('Invalid email format');
     }
   }
 
