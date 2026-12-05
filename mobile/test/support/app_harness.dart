@@ -123,6 +123,14 @@ Map<String, Object?> onboardingReply(
           'raceDistance': null,
           'targetTimeSeconds': null,
           'goalDate': null,
+          'pastRace': null,
+          'cooperResultMetres': null,
+          'longRunDay': null,
+          'hasCrossTrainingAccess': null,
+          'perceivedAerobicComfort': null,
+          'hasHeartRateMonitor': null,
+          'lactateThresholdHeartRate': null,
+          'measuredMaxHeartRate': null,
           ...facts,
         },
 };
@@ -321,3 +329,6 @@ Future<void> navigate(WidgetTester tester, String location) async {
 const saveFailed = "We couldn't save your answer. Try again.";
 
 final signInScreen = find.widgetWithText(AppBar, 'Sign in');
+
+/// What only the home of a runner who is through onboarding shows.
+final home = find.text('Your plan is being prepared');

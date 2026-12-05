@@ -20,6 +20,17 @@ _$gSaveAvailabilityDataSaveAvailabilityProfileAvailabilitySerializer =
 Serializer<GSaveAvailabilityData_saveAvailability_profile_injuryHistory>
 _$gSaveAvailabilityDataSaveAvailabilityProfileInjuryHistorySerializer =
     _$GSaveAvailabilityData_saveAvailability_profile_injuryHistorySerializer();
+Serializer<GSaveAvailabilityData_saveAvailability_profile_pastRace>
+_$gSaveAvailabilityDataSaveAvailabilityProfilePastRaceSerializer =
+    _$GSaveAvailabilityData_saveAvailability_profile_pastRaceSerializer();
+Serializer<
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+>
+_$gSaveAvailabilityDataSaveAvailabilityProfileLactateThresholdHeartRateSerializer =
+    _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateSerializer();
+Serializer<GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate>
+_$gSaveAvailabilityDataSaveAvailabilityProfileMeasuredMaxHeartRateSerializer =
+    _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateSerializer();
 
 class _$GSaveAvailabilityDataSerializer
     implements StructuredSerializer<GSaveAvailabilityData> {
@@ -343,6 +354,84 @@ class _$GSaveAvailabilityData_saveAvailability_profileSerializer
           serializers.serialize(value, specifiedType: const FullType(String)),
         );
     }
+    value = object.pastRace;
+    if (value != null) {
+      result
+        ..add('pastRace')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(
+              GSaveAvailabilityData_saveAvailability_profile_pastRace,
+            ),
+          ),
+        );
+    }
+    value = object.cooperResultMetres;
+    if (value != null) {
+      result
+        ..add('cooperResultMetres')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.longRunDay;
+    if (value != null) {
+      result
+        ..add('longRunDay')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(_i3.GWeekday),
+          ),
+        );
+    }
+    value = object.hasCrossTrainingAccess;
+    if (value != null) {
+      result
+        ..add('hasCrossTrainingAccess')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(bool)),
+        );
+    }
+    value = object.perceivedAerobicComfort;
+    if (value != null) {
+      result
+        ..add('perceivedAerobicComfort')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.hasHeartRateMonitor;
+    if (value != null) {
+      result
+        ..add('hasHeartRateMonitor')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(bool)),
+        );
+    }
+    value = object.lactateThresholdHeartRate;
+    if (value != null) {
+      result
+        ..add('lactateThresholdHeartRate')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(
+              GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+            ),
+          ),
+        );
+    }
+    value = object.measuredMaxHeartRate;
+    if (value != null) {
+      result
+        ..add('measuredMaxHeartRate')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(
+              GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+            ),
+          ),
+        );
+    }
     return result;
   }
 
@@ -459,6 +548,69 @@ class _$GSaveAvailabilityData_saveAvailability_profileSerializer
             value,
             specifiedType: const FullType(String),
           ) as String?;
+          break;
+        case 'pastRace':
+          result.pastRace.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(
+                    GSaveAvailabilityData_saveAvailability_profile_pastRace,
+                  ),
+                )!
+                as GSaveAvailabilityData_saveAvailability_profile_pastRace,
+          );
+          break;
+        case 'cooperResultMetres':
+          result.cooperResultMetres = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'longRunDay':
+          result.longRunDay = serializers.deserialize(
+            value,
+            specifiedType: const FullType(_i3.GWeekday),
+          ) as _i3.GWeekday?;
+          break;
+        case 'hasCrossTrainingAccess':
+          result.hasCrossTrainingAccess = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool?;
+          break;
+        case 'perceivedAerobicComfort':
+          result.perceivedAerobicComfort = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'hasHeartRateMonitor':
+          result.hasHeartRateMonitor = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool?;
+          break;
+        case 'lactateThresholdHeartRate':
+          result.lactateThresholdHeartRate.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(
+                    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+                  ),
+                )!
+                as GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+          );
+          break;
+        case 'measuredMaxHeartRate':
+          result.measuredMaxHeartRate.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(
+                    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+                  ),
+                )!
+                as GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+          );
           break;
       }
     }
@@ -635,6 +787,275 @@ class _$GSaveAvailabilityData_saveAvailability_profile_injuryHistorySerializer
                 )!
                 as BuiltList<Object?>,
           );
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_pastRaceSerializer
+    implements
+        StructuredSerializer<
+          GSaveAvailabilityData_saveAvailability_profile_pastRace
+        > {
+  @override
+  final Iterable<Type> types = const [
+    GSaveAvailabilityData_saveAvailability_profile_pastRace,
+    _$GSaveAvailabilityData_saveAvailability_profile_pastRace,
+  ];
+  @override
+  final String wireName =
+      'GSaveAvailabilityData_saveAvailability_profile_pastRace';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GSaveAvailabilityData_saveAvailability_profile_pastRace object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(
+        object.G__typename,
+        specifiedType: const FullType(String),
+      ),
+      'distance',
+      serializers.serialize(
+        object.distance,
+        specifiedType: const FullType(_i3.GRaceDistance),
+      ),
+      'timeSeconds',
+      serializers.serialize(
+        object.timeSeconds,
+        specifiedType: const FullType(int),
+      ),
+      'date',
+      serializers.serialize(object.date, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_pastRace deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result =
+        GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'distance':
+          result.distance =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(_i3.GRaceDistance),
+                  )!
+                  as _i3.GRaceDistance;
+          break;
+        case 'timeSeconds':
+          result.timeSeconds =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+        case 'date':
+          result.date =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateSerializer
+    implements
+        StructuredSerializer<
+          GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+        > {
+  @override
+  final Iterable<Type> types = const [
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+    _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+  ];
+  @override
+  final String wireName =
+      'GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+    object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(
+        object.G__typename,
+        specifiedType: const FullType(String),
+      ),
+      'bpm',
+      serializers.serialize(object.bpm, specifiedType: const FullType(int)),
+      'measuredOn',
+      serializers.serialize(
+        object.measuredOn,
+        specifiedType: const FullType(String),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+  deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result =
+        GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'bpm':
+          result.bpm =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+        case 'measuredOn':
+          result.measuredOn =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateSerializer
+    implements
+        StructuredSerializer<
+          GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+        > {
+  @override
+  final Iterable<Type> types = const [
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+    _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+  ];
+  @override
+  final String wireName =
+      'GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+    object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(
+        object.G__typename,
+        specifiedType: const FullType(String),
+      ),
+      'bpm',
+      serializers.serialize(object.bpm, specifiedType: const FullType(int)),
+      'measuredOn',
+      serializers.serialize(
+        object.measuredOn,
+        specifiedType: const FullType(String),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+  deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result =
+        GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'bpm':
+          result.bpm =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+        case 'measuredOn':
+          result.measuredOn =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
           break;
       }
     }
@@ -964,6 +1385,24 @@ class _$GSaveAvailabilityData_saveAvailability_profile
   final int? targetTimeSeconds;
   @override
   final String? goalDate;
+  @override
+  final GSaveAvailabilityData_saveAvailability_profile_pastRace? pastRace;
+  @override
+  final int? cooperResultMetres;
+  @override
+  final _i3.GWeekday? longRunDay;
+  @override
+  final bool? hasCrossTrainingAccess;
+  @override
+  final int? perceivedAerobicComfort;
+  @override
+  final bool? hasHeartRateMonitor;
+  @override
+  final GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate?
+  lactateThresholdHeartRate;
+  @override
+  final GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate?
+  measuredMaxHeartRate;
 
   factory _$GSaveAvailabilityData_saveAvailability_profile([
     void Function(GSaveAvailabilityData_saveAvailability_profileBuilder)?
@@ -987,6 +1426,14 @@ class _$GSaveAvailabilityData_saveAvailability_profile
     this.raceDistance,
     this.targetTimeSeconds,
     this.goalDate,
+    this.pastRace,
+    this.cooperResultMetres,
+    this.longRunDay,
+    this.hasCrossTrainingAccess,
+    this.perceivedAerobicComfort,
+    this.hasHeartRateMonitor,
+    this.lactateThresholdHeartRate,
+    this.measuredMaxHeartRate,
   }) : super._();
   @override
   GSaveAvailabilityData_saveAvailability_profile rebuild(
@@ -1015,7 +1462,15 @@ class _$GSaveAvailabilityData_saveAvailability_profile
         goalTrack == other.goalTrack &&
         raceDistance == other.raceDistance &&
         targetTimeSeconds == other.targetTimeSeconds &&
-        goalDate == other.goalDate;
+        goalDate == other.goalDate &&
+        pastRace == other.pastRace &&
+        cooperResultMetres == other.cooperResultMetres &&
+        longRunDay == other.longRunDay &&
+        hasCrossTrainingAccess == other.hasCrossTrainingAccess &&
+        perceivedAerobicComfort == other.perceivedAerobicComfort &&
+        hasHeartRateMonitor == other.hasHeartRateMonitor &&
+        lactateThresholdHeartRate == other.lactateThresholdHeartRate &&
+        measuredMaxHeartRate == other.measuredMaxHeartRate;
   }
 
   @override
@@ -1035,6 +1490,14 @@ class _$GSaveAvailabilityData_saveAvailability_profile
     _$hash = $jc(_$hash, raceDistance.hashCode);
     _$hash = $jc(_$hash, targetTimeSeconds.hashCode);
     _$hash = $jc(_$hash, goalDate.hashCode);
+    _$hash = $jc(_$hash, pastRace.hashCode);
+    _$hash = $jc(_$hash, cooperResultMetres.hashCode);
+    _$hash = $jc(_$hash, longRunDay.hashCode);
+    _$hash = $jc(_$hash, hasCrossTrainingAccess.hashCode);
+    _$hash = $jc(_$hash, perceivedAerobicComfort.hashCode);
+    _$hash = $jc(_$hash, hasHeartRateMonitor.hashCode);
+    _$hash = $jc(_$hash, lactateThresholdHeartRate.hashCode);
+    _$hash = $jc(_$hash, measuredMaxHeartRate.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -1057,7 +1520,15 @@ class _$GSaveAvailabilityData_saveAvailability_profile
           ..add('goalTrack', goalTrack)
           ..add('raceDistance', raceDistance)
           ..add('targetTimeSeconds', targetTimeSeconds)
-          ..add('goalDate', goalDate))
+          ..add('goalDate', goalDate)
+          ..add('pastRace', pastRace)
+          ..add('cooperResultMetres', cooperResultMetres)
+          ..add('longRunDay', longRunDay)
+          ..add('hasCrossTrainingAccess', hasCrossTrainingAccess)
+          ..add('perceivedAerobicComfort', perceivedAerobicComfort)
+          ..add('hasHeartRateMonitor', hasHeartRateMonitor)
+          ..add('lactateThresholdHeartRate', lactateThresholdHeartRate)
+          ..add('measuredMaxHeartRate', measuredMaxHeartRate))
         .toString();
   }
 }
@@ -1147,6 +1618,58 @@ class GSaveAvailabilityData_saveAvailability_profileBuilder
   String? get goalDate => _$this._goalDate;
   set goalDate(String? goalDate) => _$this._goalDate = goalDate;
 
+  GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder? _pastRace;
+  GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder get pastRace =>
+      _$this._pastRace ??=
+          GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder();
+  set pastRace(
+    GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder? pastRace,
+  ) => _$this._pastRace = pastRace;
+
+  int? _cooperResultMetres;
+  int? get cooperResultMetres => _$this._cooperResultMetres;
+  set cooperResultMetres(int? cooperResultMetres) =>
+      _$this._cooperResultMetres = cooperResultMetres;
+
+  _i3.GWeekday? _longRunDay;
+  _i3.GWeekday? get longRunDay => _$this._longRunDay;
+  set longRunDay(_i3.GWeekday? longRunDay) => _$this._longRunDay = longRunDay;
+
+  bool? _hasCrossTrainingAccess;
+  bool? get hasCrossTrainingAccess => _$this._hasCrossTrainingAccess;
+  set hasCrossTrainingAccess(bool? hasCrossTrainingAccess) =>
+      _$this._hasCrossTrainingAccess = hasCrossTrainingAccess;
+
+  int? _perceivedAerobicComfort;
+  int? get perceivedAerobicComfort => _$this._perceivedAerobicComfort;
+  set perceivedAerobicComfort(int? perceivedAerobicComfort) =>
+      _$this._perceivedAerobicComfort = perceivedAerobicComfort;
+
+  bool? _hasHeartRateMonitor;
+  bool? get hasHeartRateMonitor => _$this._hasHeartRateMonitor;
+  set hasHeartRateMonitor(bool? hasHeartRateMonitor) =>
+      _$this._hasHeartRateMonitor = hasHeartRateMonitor;
+
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder?
+  _lactateThresholdHeartRate;
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+  get lactateThresholdHeartRate => _$this._lactateThresholdHeartRate ??=
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder();
+  set lactateThresholdHeartRate(
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder?
+    lactateThresholdHeartRate,
+  ) => _$this._lactateThresholdHeartRate = lactateThresholdHeartRate;
+
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder?
+  _measuredMaxHeartRate;
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+  get measuredMaxHeartRate => _$this._measuredMaxHeartRate ??=
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder();
+  set measuredMaxHeartRate(
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder?
+    measuredMaxHeartRate,
+  ) => _$this._measuredMaxHeartRate = measuredMaxHeartRate;
+
   GSaveAvailabilityData_saveAvailability_profileBuilder() {
     GSaveAvailabilityData_saveAvailability_profile._initializeBuilder(this);
   }
@@ -1168,6 +1691,14 @@ class GSaveAvailabilityData_saveAvailability_profileBuilder
       _raceDistance = $v.raceDistance;
       _targetTimeSeconds = $v.targetTimeSeconds;
       _goalDate = $v.goalDate;
+      _pastRace = $v.pastRace?.toBuilder();
+      _cooperResultMetres = $v.cooperResultMetres;
+      _longRunDay = $v.longRunDay;
+      _hasCrossTrainingAccess = $v.hasCrossTrainingAccess;
+      _perceivedAerobicComfort = $v.perceivedAerobicComfort;
+      _hasHeartRateMonitor = $v.hasHeartRateMonitor;
+      _lactateThresholdHeartRate = $v.lactateThresholdHeartRate?.toBuilder();
+      _measuredMaxHeartRate = $v.measuredMaxHeartRate?.toBuilder();
       _$v = null;
     }
     return this;
@@ -1217,6 +1748,14 @@ class GSaveAvailabilityData_saveAvailability_profileBuilder
             raceDistance: raceDistance,
             targetTimeSeconds: targetTimeSeconds,
             goalDate: goalDate,
+            pastRace: _pastRace?.build(),
+            cooperResultMetres: cooperResultMetres,
+            longRunDay: longRunDay,
+            hasCrossTrainingAccess: hasCrossTrainingAccess,
+            perceivedAerobicComfort: perceivedAerobicComfort,
+            hasHeartRateMonitor: hasHeartRateMonitor,
+            lactateThresholdHeartRate: _lactateThresholdHeartRate?.build(),
+            measuredMaxHeartRate: _measuredMaxHeartRate?.build(),
           );
     } catch (_) {
       late String _$failedField;
@@ -1225,6 +1764,14 @@ class GSaveAvailabilityData_saveAvailability_profileBuilder
         _availability?.build();
         _$failedField = 'injuryHistory';
         _injuryHistory?.build();
+
+        _$failedField = 'pastRace';
+        _pastRace?.build();
+
+        _$failedField = 'lactateThresholdHeartRate';
+        _lactateThresholdHeartRate?.build();
+        _$failedField = 'measuredMaxHeartRate';
+        _measuredMaxHeartRate?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
           r'GSaveAvailabilityData_saveAvailability_profile',
@@ -1558,6 +2105,490 @@ class GSaveAvailabilityData_saveAvailability_profile_injuryHistoryBuilder
       }
       rethrow;
     }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_pastRace
+    extends GSaveAvailabilityData_saveAvailability_profile_pastRace {
+  @override
+  final String G__typename;
+  @override
+  final _i3.GRaceDistance distance;
+  @override
+  final int timeSeconds;
+  @override
+  final String date;
+
+  factory _$GSaveAvailabilityData_saveAvailability_profile_pastRace([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder,
+    )?
+    updates,
+  ]) =>
+      (GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_pastRace._({
+    required this.G__typename,
+    required this.distance,
+    required this.timeSeconds,
+    required this.date,
+  }) : super._();
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_pastRace rebuild(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder,
+    )
+    updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder toBuilder() =>
+      GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GSaveAvailabilityData_saveAvailability_profile_pastRace &&
+        G__typename == other.G__typename &&
+        distance == other.distance &&
+        timeSeconds == other.timeSeconds &&
+        date == other.date;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, distance.hashCode);
+    _$hash = $jc(_$hash, timeSeconds.hashCode);
+    _$hash = $jc(_$hash, date.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GSaveAvailabilityData_saveAvailability_profile_pastRace',
+          )
+          ..add('G__typename', G__typename)
+          ..add('distance', distance)
+          ..add('timeSeconds', timeSeconds)
+          ..add('date', date))
+        .toString();
+  }
+}
+
+class GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder
+    implements
+        Builder<
+          GSaveAvailabilityData_saveAvailability_profile_pastRace,
+          GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder
+        > {
+  _$GSaveAvailabilityData_saveAvailability_profile_pastRace? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  _i3.GRaceDistance? _distance;
+  _i3.GRaceDistance? get distance => _$this._distance;
+  set distance(_i3.GRaceDistance? distance) => _$this._distance = distance;
+
+  int? _timeSeconds;
+  int? get timeSeconds => _$this._timeSeconds;
+  set timeSeconds(int? timeSeconds) => _$this._timeSeconds = timeSeconds;
+
+  String? _date;
+  String? get date => _$this._date;
+  set date(String? date) => _$this._date = date;
+
+  GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder() {
+    GSaveAvailabilityData_saveAvailability_profile_pastRace._initializeBuilder(
+      this,
+    );
+  }
+
+  GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _distance = $v.distance;
+      _timeSeconds = $v.timeSeconds;
+      _date = $v.date;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GSaveAvailabilityData_saveAvailability_profile_pastRace other) {
+    _$v = other as _$GSaveAvailabilityData_saveAvailability_profile_pastRace;
+  }
+
+  @override
+  void update(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder,
+    )?
+    updates,
+  ) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_pastRace build() => _build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_pastRace _build() {
+    final _$result =
+        _$v ??
+        _$GSaveAvailabilityData_saveAvailability_profile_pastRace._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+            G__typename,
+            r'GSaveAvailabilityData_saveAvailability_profile_pastRace',
+            'G__typename',
+          ),
+          distance: BuiltValueNullFieldError.checkNotNull(
+            distance,
+            r'GSaveAvailabilityData_saveAvailability_profile_pastRace',
+            'distance',
+          ),
+          timeSeconds: BuiltValueNullFieldError.checkNotNull(
+            timeSeconds,
+            r'GSaveAvailabilityData_saveAvailability_profile_pastRace',
+            'timeSeconds',
+          ),
+          date: BuiltValueNullFieldError.checkNotNull(
+            date,
+            r'GSaveAvailabilityData_saveAvailability_profile_pastRace',
+            'date',
+          ),
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+    extends
+        GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate {
+  @override
+  final String G__typename;
+  @override
+  final int bpm;
+  @override
+  final String measuredOn;
+
+  factory _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder,
+    )?
+    updates,
+  ]) =>
+      (GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate._({
+    required this.G__typename,
+    required this.bpm,
+    required this.measuredOn,
+  }) : super._();
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+  rebuild(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder,
+    )
+    updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+  toBuilder() =>
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate &&
+        G__typename == other.G__typename &&
+        bpm == other.bpm &&
+        measuredOn == other.measuredOn;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, bpm.hashCode);
+    _$hash = $jc(_$hash, measuredOn.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate',
+          )
+          ..add('G__typename', G__typename)
+          ..add('bpm', bpm)
+          ..add('measuredOn', measuredOn))
+        .toString();
+  }
+}
+
+class GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+    implements
+        Builder<
+          GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+          GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+        > {
+  _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate?
+  _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  int? _bpm;
+  int? get bpm => _$this._bpm;
+  set bpm(int? bpm) => _$this._bpm = bpm;
+
+  String? _measuredOn;
+  String? get measuredOn => _$this._measuredOn;
+  set measuredOn(String? measuredOn) => _$this._measuredOn = measuredOn;
+
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder() {
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate._initializeBuilder(
+      this,
+    );
+  }
+
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+  get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _bpm = $v.bpm;
+      _measuredOn = $v.measuredOn;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+    other,
+  ) {
+    _$v =
+        other
+            as _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate;
+  }
+
+  @override
+  void update(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder,
+    )?
+    updates,
+  ) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+  build() => _build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+  _build() {
+    final _$result =
+        _$v ??
+        _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+            ._(
+              G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate',
+                'G__typename',
+              ),
+              bpm: BuiltValueNullFieldError.checkNotNull(
+                bpm,
+                r'GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate',
+                'bpm',
+              ),
+              measuredOn: BuiltValueNullFieldError.checkNotNull(
+                measuredOn,
+                r'GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate',
+                'measuredOn',
+              ),
+            );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+    extends
+        GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate {
+  @override
+  final String G__typename;
+  @override
+  final int bpm;
+  @override
+  final String measuredOn;
+
+  factory _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder,
+    )?
+    updates,
+  ]) =>
+      (GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate._({
+    required this.G__typename,
+    required this.bpm,
+    required this.measuredOn,
+  }) : super._();
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate rebuild(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder,
+    )
+    updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+  toBuilder() =>
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate &&
+        G__typename == other.G__typename &&
+        bpm == other.bpm &&
+        measuredOn == other.measuredOn;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, bpm.hashCode);
+    _$hash = $jc(_$hash, measuredOn.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate',
+          )
+          ..add('G__typename', G__typename)
+          ..add('bpm', bpm)
+          ..add('measuredOn', measuredOn))
+        .toString();
+  }
+}
+
+class GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+    implements
+        Builder<
+          GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+          GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+        > {
+  _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  int? _bpm;
+  int? get bpm => _$this._bpm;
+  set bpm(int? bpm) => _$this._bpm = bpm;
+
+  String? _measuredOn;
+  String? get measuredOn => _$this._measuredOn;
+  set measuredOn(String? measuredOn) => _$this._measuredOn = measuredOn;
+
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder() {
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate._initializeBuilder(
+      this,
+    );
+  }
+
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+  get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _bpm = $v.bpm;
+      _measuredOn = $v.measuredOn;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate other,
+  ) {
+    _$v =
+        other
+            as _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate;
+  }
+
+  @override
+  void update(
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder,
+    )?
+    updates,
+  ) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate build() =>
+      _build();
+
+  _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+  _build() {
+    final _$result =
+        _$v ??
+        _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+            G__typename,
+            r'GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate',
+            'G__typename',
+          ),
+          bpm: BuiltValueNullFieldError.checkNotNull(
+            bpm,
+            r'GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate',
+            'bpm',
+          ),
+          measuredOn: BuiltValueNullFieldError.checkNotNull(
+            measuredOn,
+            r'GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate',
+            'measuredOn',
+          ),
+        );
     replace(_$result);
     return _$result;
   }

@@ -36,6 +36,15 @@ abstract class GOnboardingFields_profile {
   _i1.GRaceDistance? get raceDistance;
   int? get targetTimeSeconds;
   String? get goalDate;
+  GOnboardingFields_profile_pastRace? get pastRace;
+  int? get cooperResultMetres;
+  _i1.GWeekday? get longRunDay;
+  bool? get hasCrossTrainingAccess;
+  int? get perceivedAerobicComfort;
+  bool? get hasHeartRateMonitor;
+  GOnboardingFields_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  GOnboardingFields_profile_measuredMaxHeartRate? get measuredMaxHeartRate;
   Map<String, dynamic> toJson();
 }
 
@@ -50,6 +59,28 @@ abstract class GOnboardingFields_profile_injuryHistory {
   String get G__typename;
   bool get noPastInjuries;
   BuiltList<String> get injuries;
+  Map<String, dynamic> toJson();
+}
+
+abstract class GOnboardingFields_profile_pastRace {
+  String get G__typename;
+  _i1.GRaceDistance get distance;
+  int get timeSeconds;
+  String get date;
+  Map<String, dynamic> toJson();
+}
+
+abstract class GOnboardingFields_profile_lactateThresholdHeartRate {
+  String get G__typename;
+  int get bpm;
+  String get measuredOn;
+  Map<String, dynamic> toJson();
+}
+
+abstract class GOnboardingFields_profile_measuredMaxHeartRate {
+  String get G__typename;
+  int get bpm;
+  String get measuredOn;
   Map<String, dynamic> toJson();
 }
 
@@ -132,6 +163,23 @@ abstract class GOnboardingFieldsData_profile
   int? get targetTimeSeconds;
   @override
   String? get goalDate;
+  @override
+  GOnboardingFieldsData_profile_pastRace? get pastRace;
+  @override
+  int? get cooperResultMetres;
+  @override
+  _i1.GWeekday? get longRunDay;
+  @override
+  bool? get hasCrossTrainingAccess;
+  @override
+  int? get perceivedAerobicComfort;
+  @override
+  bool? get hasHeartRateMonitor;
+  @override
+  GOnboardingFieldsData_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  @override
+  GOnboardingFieldsData_profile_measuredMaxHeartRate? get measuredMaxHeartRate;
   static Serializer<GOnboardingFieldsData_profile> get serializer =>
       _$gOnboardingFieldsDataProfileSerializer;
 
@@ -226,6 +274,137 @@ abstract class GOnboardingFieldsData_profile_injuryHistory
     Map<String, dynamic> json,
   ) => _i2.serializers.deserializeWith(
     GOnboardingFieldsData_profile_injuryHistory.serializer,
+    json,
+  );
+}
+
+abstract class GOnboardingFieldsData_profile_pastRace
+    implements
+        Built<
+          GOnboardingFieldsData_profile_pastRace,
+          GOnboardingFieldsData_profile_pastRaceBuilder
+        >,
+        GOnboardingFields_profile_pastRace {
+  GOnboardingFieldsData_profile_pastRace._();
+
+  factory GOnboardingFieldsData_profile_pastRace([
+    void Function(GOnboardingFieldsData_profile_pastRaceBuilder b) updates,
+  ]) = _$GOnboardingFieldsData_profile_pastRace;
+
+  static void _initializeBuilder(
+    GOnboardingFieldsData_profile_pastRaceBuilder b,
+  ) => b..G__typename = 'PastRace';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i1.GRaceDistance get distance;
+  @override
+  int get timeSeconds;
+  @override
+  String get date;
+  static Serializer<GOnboardingFieldsData_profile_pastRace> get serializer =>
+      _$gOnboardingFieldsDataProfilePastRaceSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i2.serializers.serializeWith(
+    GOnboardingFieldsData_profile_pastRace.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GOnboardingFieldsData_profile_pastRace? fromJson(
+    Map<String, dynamic> json,
+  ) => _i2.serializers.deserializeWith(
+    GOnboardingFieldsData_profile_pastRace.serializer,
+    json,
+  );
+}
+
+abstract class GOnboardingFieldsData_profile_lactateThresholdHeartRate
+    implements
+        Built<
+          GOnboardingFieldsData_profile_lactateThresholdHeartRate,
+          GOnboardingFieldsData_profile_lactateThresholdHeartRateBuilder
+        >,
+        GOnboardingFields_profile_lactateThresholdHeartRate {
+  GOnboardingFieldsData_profile_lactateThresholdHeartRate._();
+
+  factory GOnboardingFieldsData_profile_lactateThresholdHeartRate([
+    void Function(
+      GOnboardingFieldsData_profile_lactateThresholdHeartRateBuilder b,
+    )
+    updates,
+  ]) = _$GOnboardingFieldsData_profile_lactateThresholdHeartRate;
+
+  static void _initializeBuilder(
+    GOnboardingFieldsData_profile_lactateThresholdHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GOnboardingFieldsData_profile_lactateThresholdHeartRate>
+  get serializer =>
+      _$gOnboardingFieldsDataProfileLactateThresholdHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i2.serializers.serializeWith(
+    GOnboardingFieldsData_profile_lactateThresholdHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GOnboardingFieldsData_profile_lactateThresholdHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i2.serializers.deserializeWith(
+    GOnboardingFieldsData_profile_lactateThresholdHeartRate.serializer,
+    json,
+  );
+}
+
+abstract class GOnboardingFieldsData_profile_measuredMaxHeartRate
+    implements
+        Built<
+          GOnboardingFieldsData_profile_measuredMaxHeartRate,
+          GOnboardingFieldsData_profile_measuredMaxHeartRateBuilder
+        >,
+        GOnboardingFields_profile_measuredMaxHeartRate {
+  GOnboardingFieldsData_profile_measuredMaxHeartRate._();
+
+  factory GOnboardingFieldsData_profile_measuredMaxHeartRate([
+    void Function(GOnboardingFieldsData_profile_measuredMaxHeartRateBuilder b)
+    updates,
+  ]) = _$GOnboardingFieldsData_profile_measuredMaxHeartRate;
+
+  static void _initializeBuilder(
+    GOnboardingFieldsData_profile_measuredMaxHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GOnboardingFieldsData_profile_measuredMaxHeartRate>
+  get serializer =>
+      _$gOnboardingFieldsDataProfileMeasuredMaxHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i2.serializers.serializeWith(
+    GOnboardingFieldsData_profile_measuredMaxHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GOnboardingFieldsData_profile_measuredMaxHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i2.serializers.deserializeWith(
+    GOnboardingFieldsData_profile_measuredMaxHeartRate.serializer,
     json,
   );
 }

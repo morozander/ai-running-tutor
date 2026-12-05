@@ -132,6 +132,24 @@ abstract class GSaveAvailabilityData_saveAvailability_profile
   int? get targetTimeSeconds;
   @override
   String? get goalDate;
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_pastRace? get pastRace;
+  @override
+  int? get cooperResultMetres;
+  @override
+  _i3.GWeekday? get longRunDay;
+  @override
+  bool? get hasCrossTrainingAccess;
+  @override
+  int? get perceivedAerobicComfort;
+  @override
+  bool? get hasHeartRateMonitor;
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  @override
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate?
+  get measuredMaxHeartRate;
   static Serializer<GSaveAvailabilityData_saveAvailability_profile>
   get serializer => _$gSaveAvailabilityDataSaveAvailabilityProfileSerializer;
 
@@ -237,6 +255,154 @@ abstract class GSaveAvailabilityData_saveAvailability_profile_injuryHistory
     Map<String, dynamic> json,
   ) => _i1.serializers.deserializeWith(
     GSaveAvailabilityData_saveAvailability_profile_injuryHistory.serializer,
+    json,
+  );
+}
+
+abstract class GSaveAvailabilityData_saveAvailability_profile_pastRace
+    implements
+        Built<
+          GSaveAvailabilityData_saveAvailability_profile_pastRace,
+          GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder
+        >,
+        _i2.GOnboardingFields_profile_pastRace {
+  GSaveAvailabilityData_saveAvailability_profile_pastRace._();
+
+  factory GSaveAvailabilityData_saveAvailability_profile_pastRace([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder b,
+    )
+    updates,
+  ]) = _$GSaveAvailabilityData_saveAvailability_profile_pastRace;
+
+  static void _initializeBuilder(
+    GSaveAvailabilityData_saveAvailability_profile_pastRaceBuilder b,
+  ) => b..G__typename = 'PastRace';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i3.GRaceDistance get distance;
+  @override
+  int get timeSeconds;
+  @override
+  String get date;
+  static Serializer<GSaveAvailabilityData_saveAvailability_profile_pastRace>
+  get serializer =>
+      _$gSaveAvailabilityDataSaveAvailabilityProfilePastRaceSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_pastRace.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveAvailabilityData_saveAvailability_profile_pastRace? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_pastRace.serializer,
+    json,
+  );
+}
+
+abstract class GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+    implements
+        Built<
+          GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate,
+          GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_lactateThresholdHeartRate {
+  GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate._();
+
+  factory GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+      b,
+    )
+    updates,
+  ]) =
+      _$GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate;
+
+  static void _initializeBuilder(
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRateBuilder
+    b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+  >
+  get serializer =>
+      _$gSaveAvailabilityDataSaveAvailabilityProfileLactateThresholdHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+        .serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate?
+  fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_lactateThresholdHeartRate
+        .serializer,
+    json,
+  );
+}
+
+abstract class GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+    implements
+        Built<
+          GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate,
+          GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_measuredMaxHeartRate {
+  GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate._();
+
+  factory GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate([
+    void Function(
+      GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+      b,
+    )
+    updates,
+  ]) = _$GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate;
+
+  static void _initializeBuilder(
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRateBuilder
+    b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+  >
+  get serializer =>
+      _$gSaveAvailabilityDataSaveAvailabilityProfileMeasuredMaxHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+        .serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate?
+  fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+    GSaveAvailabilityData_saveAvailability_profile_measuredMaxHeartRate
+        .serializer,
     json,
   );
 }

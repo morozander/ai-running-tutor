@@ -117,6 +117,23 @@ abstract class GSaveGoalData_saveGoal_profile
   int? get targetTimeSeconds;
   @override
   String? get goalDate;
+  @override
+  GSaveGoalData_saveGoal_profile_pastRace? get pastRace;
+  @override
+  int? get cooperResultMetres;
+  @override
+  _i3.GWeekday? get longRunDay;
+  @override
+  bool? get hasCrossTrainingAccess;
+  @override
+  int? get perceivedAerobicComfort;
+  @override
+  bool? get hasHeartRateMonitor;
+  @override
+  GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  @override
+  GSaveGoalData_saveGoal_profile_measuredMaxHeartRate? get measuredMaxHeartRate;
   static Serializer<GSaveGoalData_saveGoal_profile> get serializer =>
       _$gSaveGoalDataSaveGoalProfileSerializer;
 
@@ -212,6 +229,137 @@ abstract class GSaveGoalData_saveGoal_profile_injuryHistory
     Map<String, dynamic> json,
   ) => _i1.serializers.deserializeWith(
     GSaveGoalData_saveGoal_profile_injuryHistory.serializer,
+    json,
+  );
+}
+
+abstract class GSaveGoalData_saveGoal_profile_pastRace
+    implements
+        Built<
+          GSaveGoalData_saveGoal_profile_pastRace,
+          GSaveGoalData_saveGoal_profile_pastRaceBuilder
+        >,
+        _i2.GOnboardingFields_profile_pastRace {
+  GSaveGoalData_saveGoal_profile_pastRace._();
+
+  factory GSaveGoalData_saveGoal_profile_pastRace([
+    void Function(GSaveGoalData_saveGoal_profile_pastRaceBuilder b) updates,
+  ]) = _$GSaveGoalData_saveGoal_profile_pastRace;
+
+  static void _initializeBuilder(
+    GSaveGoalData_saveGoal_profile_pastRaceBuilder b,
+  ) => b..G__typename = 'PastRace';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i3.GRaceDistance get distance;
+  @override
+  int get timeSeconds;
+  @override
+  String get date;
+  static Serializer<GSaveGoalData_saveGoal_profile_pastRace> get serializer =>
+      _$gSaveGoalDataSaveGoalProfilePastRaceSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveGoalData_saveGoal_profile_pastRace.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveGoalData_saveGoal_profile_pastRace? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GSaveGoalData_saveGoal_profile_pastRace.serializer,
+    json,
+  );
+}
+
+abstract class GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate
+    implements
+        Built<
+          GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate,
+          GSaveGoalData_saveGoal_profile_lactateThresholdHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_lactateThresholdHeartRate {
+  GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate._();
+
+  factory GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate([
+    void Function(
+      GSaveGoalData_saveGoal_profile_lactateThresholdHeartRateBuilder b,
+    )
+    updates,
+  ]) = _$GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate;
+
+  static void _initializeBuilder(
+    GSaveGoalData_saveGoal_profile_lactateThresholdHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate>
+  get serializer =>
+      _$gSaveGoalDataSaveGoalProfileLactateThresholdHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GSaveGoalData_saveGoal_profile_lactateThresholdHeartRate.serializer,
+    json,
+  );
+}
+
+abstract class GSaveGoalData_saveGoal_profile_measuredMaxHeartRate
+    implements
+        Built<
+          GSaveGoalData_saveGoal_profile_measuredMaxHeartRate,
+          GSaveGoalData_saveGoal_profile_measuredMaxHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_measuredMaxHeartRate {
+  GSaveGoalData_saveGoal_profile_measuredMaxHeartRate._();
+
+  factory GSaveGoalData_saveGoal_profile_measuredMaxHeartRate([
+    void Function(GSaveGoalData_saveGoal_profile_measuredMaxHeartRateBuilder b)
+    updates,
+  ]) = _$GSaveGoalData_saveGoal_profile_measuredMaxHeartRate;
+
+  static void _initializeBuilder(
+    GSaveGoalData_saveGoal_profile_measuredMaxHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GSaveGoalData_saveGoal_profile_measuredMaxHeartRate>
+  get serializer =>
+      _$gSaveGoalDataSaveGoalProfileMeasuredMaxHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GSaveGoalData_saveGoal_profile_measuredMaxHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GSaveGoalData_saveGoal_profile_measuredMaxHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GSaveGoalData_saveGoal_profile_measuredMaxHeartRate.serializer,
     json,
   );
 }

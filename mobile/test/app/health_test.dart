@@ -387,7 +387,7 @@ void main() {
 
       await press(tester, painStopped);
 
-      expect(find.text('Hello, Ada Runner'), findsOneWidget);
+      expect(home, findsOneWidget);
       expect(find.text('Onboarding is already complete.'), findsOneWidget);
     });
   });

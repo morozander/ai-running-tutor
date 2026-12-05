@@ -139,6 +139,23 @@ abstract class GMeData_me_onboarding_profile
   int? get targetTimeSeconds;
   @override
   String? get goalDate;
+  @override
+  GMeData_me_onboarding_profile_pastRace? get pastRace;
+  @override
+  int? get cooperResultMetres;
+  @override
+  _i3.GWeekday? get longRunDay;
+  @override
+  bool? get hasCrossTrainingAccess;
+  @override
+  int? get perceivedAerobicComfort;
+  @override
+  bool? get hasHeartRateMonitor;
+  @override
+  GMeData_me_onboarding_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  @override
+  GMeData_me_onboarding_profile_measuredMaxHeartRate? get measuredMaxHeartRate;
   static Serializer<GMeData_me_onboarding_profile> get serializer =>
       _$gMeDataMeOnboardingProfileSerializer;
 
@@ -233,6 +250,136 @@ abstract class GMeData_me_onboarding_profile_injuryHistory
     Map<String, dynamic> json,
   ) => _i1.serializers.deserializeWith(
     GMeData_me_onboarding_profile_injuryHistory.serializer,
+    json,
+  );
+}
+
+abstract class GMeData_me_onboarding_profile_pastRace
+    implements
+        Built<
+          GMeData_me_onboarding_profile_pastRace,
+          GMeData_me_onboarding_profile_pastRaceBuilder
+        >,
+        _i2.GOnboardingFields_profile_pastRace {
+  GMeData_me_onboarding_profile_pastRace._();
+
+  factory GMeData_me_onboarding_profile_pastRace([
+    void Function(GMeData_me_onboarding_profile_pastRaceBuilder b) updates,
+  ]) = _$GMeData_me_onboarding_profile_pastRace;
+
+  static void _initializeBuilder(
+    GMeData_me_onboarding_profile_pastRaceBuilder b,
+  ) => b..G__typename = 'PastRace';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i3.GRaceDistance get distance;
+  @override
+  int get timeSeconds;
+  @override
+  String get date;
+  static Serializer<GMeData_me_onboarding_profile_pastRace> get serializer =>
+      _$gMeDataMeOnboardingProfilePastRaceSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GMeData_me_onboarding_profile_pastRace.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GMeData_me_onboarding_profile_pastRace? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GMeData_me_onboarding_profile_pastRace.serializer,
+    json,
+  );
+}
+
+abstract class GMeData_me_onboarding_profile_lactateThresholdHeartRate
+    implements
+        Built<
+          GMeData_me_onboarding_profile_lactateThresholdHeartRate,
+          GMeData_me_onboarding_profile_lactateThresholdHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_lactateThresholdHeartRate {
+  GMeData_me_onboarding_profile_lactateThresholdHeartRate._();
+
+  factory GMeData_me_onboarding_profile_lactateThresholdHeartRate([
+    void Function(
+      GMeData_me_onboarding_profile_lactateThresholdHeartRateBuilder b,
+    )
+    updates,
+  ]) = _$GMeData_me_onboarding_profile_lactateThresholdHeartRate;
+
+  static void _initializeBuilder(
+    GMeData_me_onboarding_profile_lactateThresholdHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GMeData_me_onboarding_profile_lactateThresholdHeartRate>
+  get serializer =>
+      _$gMeDataMeOnboardingProfileLactateThresholdHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GMeData_me_onboarding_profile_lactateThresholdHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GMeData_me_onboarding_profile_lactateThresholdHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GMeData_me_onboarding_profile_lactateThresholdHeartRate.serializer,
+    json,
+  );
+}
+
+abstract class GMeData_me_onboarding_profile_measuredMaxHeartRate
+    implements
+        Built<
+          GMeData_me_onboarding_profile_measuredMaxHeartRate,
+          GMeData_me_onboarding_profile_measuredMaxHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_measuredMaxHeartRate {
+  GMeData_me_onboarding_profile_measuredMaxHeartRate._();
+
+  factory GMeData_me_onboarding_profile_measuredMaxHeartRate([
+    void Function(GMeData_me_onboarding_profile_measuredMaxHeartRateBuilder b)
+    updates,
+  ]) = _$GMeData_me_onboarding_profile_measuredMaxHeartRate;
+
+  static void _initializeBuilder(
+    GMeData_me_onboarding_profile_measuredMaxHeartRateBuilder b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<GMeData_me_onboarding_profile_measuredMaxHeartRate>
+  get serializer => _$gMeDataMeOnboardingProfileMeasuredMaxHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GMeData_me_onboarding_profile_measuredMaxHeartRate.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GMeData_me_onboarding_profile_measuredMaxHeartRate? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GMeData_me_onboarding_profile_measuredMaxHeartRate.serializer,
     json,
   );
 }

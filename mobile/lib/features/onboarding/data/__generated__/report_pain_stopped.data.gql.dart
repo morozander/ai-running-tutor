@@ -132,6 +132,24 @@ abstract class GReportPainStoppedData_reportPainStopped_profile
   int? get targetTimeSeconds;
   @override
   String? get goalDate;
+  @override
+  GReportPainStoppedData_reportPainStopped_profile_pastRace? get pastRace;
+  @override
+  int? get cooperResultMetres;
+  @override
+  _i3.GWeekday? get longRunDay;
+  @override
+  bool? get hasCrossTrainingAccess;
+  @override
+  int? get perceivedAerobicComfort;
+  @override
+  bool? get hasHeartRateMonitor;
+  @override
+  GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate?
+  get lactateThresholdHeartRate;
+  @override
+  GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate?
+  get measuredMaxHeartRate;
   static Serializer<GReportPainStoppedData_reportPainStopped_profile>
   get serializer => _$gReportPainStoppedDataReportPainStoppedProfileSerializer;
 
@@ -237,6 +255,154 @@ abstract class GReportPainStoppedData_reportPainStopped_profile_injuryHistory
   static GReportPainStoppedData_reportPainStopped_profile_injuryHistory?
   fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
     GReportPainStoppedData_reportPainStopped_profile_injuryHistory.serializer,
+    json,
+  );
+}
+
+abstract class GReportPainStoppedData_reportPainStopped_profile_pastRace
+    implements
+        Built<
+          GReportPainStoppedData_reportPainStopped_profile_pastRace,
+          GReportPainStoppedData_reportPainStopped_profile_pastRaceBuilder
+        >,
+        _i2.GOnboardingFields_profile_pastRace {
+  GReportPainStoppedData_reportPainStopped_profile_pastRace._();
+
+  factory GReportPainStoppedData_reportPainStopped_profile_pastRace([
+    void Function(
+      GReportPainStoppedData_reportPainStopped_profile_pastRaceBuilder b,
+    )
+    updates,
+  ]) = _$GReportPainStoppedData_reportPainStopped_profile_pastRace;
+
+  static void _initializeBuilder(
+    GReportPainStoppedData_reportPainStopped_profile_pastRaceBuilder b,
+  ) => b..G__typename = 'PastRace';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i3.GRaceDistance get distance;
+  @override
+  int get timeSeconds;
+  @override
+  String get date;
+  static Serializer<GReportPainStoppedData_reportPainStopped_profile_pastRace>
+  get serializer =>
+      _$gReportPainStoppedDataReportPainStoppedProfilePastRaceSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_pastRace.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GReportPainStoppedData_reportPainStopped_profile_pastRace? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_pastRace.serializer,
+    json,
+  );
+}
+
+abstract class GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate
+    implements
+        Built<
+          GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate,
+          GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_lactateThresholdHeartRate {
+  GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate._();
+
+  factory GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate([
+    void Function(
+      GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRateBuilder
+      b,
+    )
+    updates,
+  ]) =
+      _$GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate;
+
+  static void _initializeBuilder(
+    GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRateBuilder
+    b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<
+    GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate
+  >
+  get serializer =>
+      _$gReportPainStoppedDataReportPainStoppedProfileLactateThresholdHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate
+        .serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate?
+  fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_lactateThresholdHeartRate
+        .serializer,
+    json,
+  );
+}
+
+abstract class GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate
+    implements
+        Built<
+          GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate,
+          GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRateBuilder
+        >,
+        _i2.GOnboardingFields_profile_measuredMaxHeartRate {
+  GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate._();
+
+  factory GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate([
+    void Function(
+      GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRateBuilder
+      b,
+    )
+    updates,
+  ]) = _$GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate;
+
+  static void _initializeBuilder(
+    GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRateBuilder
+    b,
+  ) => b..G__typename = 'HeartRateMeasurement';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  int get bpm;
+  @override
+  String get measuredOn;
+  static Serializer<
+    GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate
+  >
+  get serializer =>
+      _$gReportPainStoppedDataReportPainStoppedProfileMeasuredMaxHeartRateSerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate
+        .serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate?
+  fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+    GReportPainStoppedData_reportPainStopped_profile_measuredMaxHeartRate
+        .serializer,
     json,
   );
 }

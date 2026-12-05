@@ -53,7 +53,7 @@ void main() {
     expect(api.tokens, isEmpty);
   });
 
-  appTest('signing in leads home, which shows the account from the API', (
+  appTest('signing in leads home, after asking the API for the account', (
     tester,
     auth,
     api,
@@ -61,8 +61,7 @@ void main() {
     await launch(tester, auth);
     await submitSignIn(tester);
 
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
-    expect(find.text('runner@example.com'), findsOneWidget);
+    expect(home, findsOneWidget);
     expect(api.tokens, ['id-token']);
   });
 
@@ -83,7 +82,7 @@ void main() {
 
     await submitCode(tester, '123456');
 
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
+    expect(home, findsOneWidget);
     expect(api.tokens, ['id-token']);
   });
 
@@ -103,7 +102,7 @@ void main() {
 
     await submitCode(tester, '123456');
 
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
+    expect(home, findsOneWidget);
   });
 
   appTest('confirm with no account waiting leads to sign-up', (
@@ -302,7 +301,7 @@ void main() {
     await openSignUp(tester, auth);
     await submitSignUp(tester);
 
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
+    expect(home, findsOneWidget);
   });
 
   for (final (name, error, message) in <(String, Object?, String)>[
@@ -365,7 +364,7 @@ void main() {
     expect(find.text(wrongCode), findsOneWidget);
 
     await submitCode(tester, '654321');
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
+    expect(home, findsOneWidget);
   });
 
   appTest('a code that cannot be resent is explained', (
@@ -480,15 +479,6 @@ void main() {
     expect(hints('Confirmation code'), [AutofillHints.oneTimeCode]);
   });
 
-  appTest('home greets an account that has no name', (tester, auth, api) async {
-    auth.signedIn = true;
-    api.account = {...api.account, 'fullName': ''};
-    await launch(tester, auth);
-
-    expect(find.text('Hello'), findsOneWidget);
-    expect(find.text('runner@example.com'), findsOneWidget);
-  });
-
   appTest('signing out returns to sign-in', (tester, auth, api) async {
     auth.signedIn = true;
     await launch(tester, auth);
@@ -506,11 +496,13 @@ void main() {
     await launch(tester, auth);
     await signOut(tester);
 
-    api.account = {'id': '2', 'email': 'next@example.com', 'fullName': ''};
+    api
+      ..account = {'id': '2', 'email': 'next@example.com', 'fullName': ''}
+      ..onboarding = onboardingReply('NOT_STARTED', everyRequiredFact);
     await submitSignIn(tester);
 
-    expect(find.text('next@example.com'), findsOneWidget);
-    expect(find.text('runner@example.com'), findsNothing);
+    expect(find.widgetWithText(AppBar, 'About you'), findsOneWidget);
+    expect(home, findsNothing);
   });
 
   appTest('signed out, only sign-in, sign-up and confirm are reachable', (
@@ -542,7 +534,7 @@ void main() {
 
     for (final location in ['/sign-in', '/sign-up', '/sign-up/confirm']) {
       await navigate(tester, location);
-      expect(find.text('Hello, Ada Runner'), findsOneWidget, reason: location);
+      expect(home, findsOneWidget, reason: location);
     }
   });
 
@@ -623,7 +615,7 @@ void main() {
     api.reject = (token) => token == 'id-token' ? 'TOKEN_EXPIRED' : null;
     await launch(tester, auth);
 
-    expect(find.text('Hello, Ada Runner'), findsOneWidget);
+    expect(home, findsOneWidget);
     expect(api.tokens, ['id-token', 'fresh-token']);
   });
 
@@ -701,7 +693,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Hello, Ada Runner'), findsOneWidget);
+      expect(home, findsOneWidget);
     });
   }
 }

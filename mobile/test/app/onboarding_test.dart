@@ -91,7 +91,7 @@ void main() {
 
         await navigate(tester, location);
 
-        expect(find.text('Hello, Ada Runner'), findsOneWidget);
+        expect(home, findsOneWidget);
       });
     }
 
@@ -151,7 +151,7 @@ void main() {
       api.onboarding = onboardingReply('COMPLETE', const [], '1990-05-17');
       await submitSignIn(tester);
 
-      expect(find.text('Hello, Ada Runner'), findsOneWidget);
+      expect(home, findsOneWidget);
     });
   });
 
@@ -425,7 +425,7 @@ void main() {
       await fill(tester, 'Date of birth', '1990-05-17');
       await press(tester, 'Continue');
 
-      expect(find.text('Hello, Ada Runner'), findsOneWidget);
+      expect(home, findsOneWidget);
       expect(find.text('Onboarding is already complete.'), findsOneWidget);
     });
 

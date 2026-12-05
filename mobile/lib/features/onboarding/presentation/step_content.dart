@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import 'about_you_form.dart';
 import 'availability_form.dart';
+import 'extras_form.dart';
 import 'goal_form.dart';
 import 'health_form.dart';
 import 'onboarding_steps.dart';
@@ -43,17 +44,8 @@ class StepContent extends StatelessWidget {
         onSaved: onSaved,
       ),
       OnboardingStep.goal => GoalForm(onboarding: onboarding, onSaved: onSaved),
-      OnboardingStep.extras => const _UpcomingStep(),
+      // Finishing makes onboarding complete, and the router then leads home.
+      OnboardingStep.extras => ExtrasForm(onboarding: onboarding),
     };
-  }
-}
-
-/// Stands in for a step whose questions are not built yet.
-class _UpcomingStep extends StatelessWidget {
-  const _UpcomingStep();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Text("This step isn't available yet.");
   }
 }
