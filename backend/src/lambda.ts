@@ -6,10 +6,12 @@
  *
  */
 
+// IMPORTANT: Import tracing FIRST so OpenTelemetry instruments modules before they load.
+// Side-effect import = organizeImports boundary, so autofix can't reorder it.
+import '@core/telemetry/tracing';
 import serverlessExpress from '@codegenie/serverless-express';
 import type { AppConfig } from '@config/app.config';
 import { APP_CONFIG_KEY } from '@config/app.config';
-// Import tracing FIRST for OpenTelemetry (if enabled)
 import { otelSDK } from '@core/telemetry/tracing';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';

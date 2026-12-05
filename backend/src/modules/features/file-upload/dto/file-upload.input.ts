@@ -9,10 +9,9 @@ export class PresignedUploadUrlInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @Matches(
-    /^(application\/pdf|image\/(jpeg|png|gif|webp))$/,
-    { message: 'Allowed types: application/pdf, image/jpeg, image/png, image/gif, image/webp' },
-  )
+  @Matches(/^(application\/pdf|image\/(jpeg|png|gif|webp))$/, {
+    message: 'Allowed types: application/pdf, image/jpeg, image/png, image/gif, image/webp',
+  })
   contentType!: string;
 
   @Field({ nullable: true })
