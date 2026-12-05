@@ -10,7 +10,10 @@ Serializers _$serializers =
     (Serializers().toBuilder()
           ..add(FetchPolicy.serializer)
           ..add(GAboutYouInput.serializer)
+          ..add(GAvailabilityDayInput.serializer)
+          ..add(GAvailabilityInput.serializer)
           ..add(GDateTime.serializer)
+          ..add(GDistanceUnit.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
           ..add(GMeReq.serializer)
@@ -19,7 +22,15 @@ Serializers _$serializers =
           ..add(GOnboardingState.serializer)
           ..add(GPresignedDownloadUrlInput.serializer)
           ..add(GPresignedUploadUrlInput.serializer)
-          ..add(GUserRole.serializer))
+          ..add(GRunningNowInput.serializer)
+          ..add(GUserRole.serializer)
+          ..add(GWeekday.serializer)
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [
+              const FullType(GAvailabilityDayInput),
+            ]),
+            () => ListBuilder<GAvailabilityDayInput>(),
+          ))
         .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

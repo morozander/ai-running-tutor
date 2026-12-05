@@ -7,10 +7,32 @@ input AboutYouInput {
   dateOfBirth: String!
 }
 
+type AvailabilityDay {
+  day: Weekday!
+
+  """The time limit of a session on this day"""
+  minutes: Int!
+}
+
+input AvailabilityDayInput {
+  day: Weekday!
+  minutes: Int!
+}
+
+input AvailabilityInput {
+  days: [AvailabilityDayInput!]!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+"""The unit a runner reads distances in"""
+enum DistanceUnit {
+  KILOMETRES
+  MILES
+}
 
 """A required fact the runner has not given yet"""
 enum MissingFact {
@@ -31,6 +53,12 @@ type Mutation {
 
   """Save the About you step of onboarding"""
   saveAboutYou(input: AboutYouInput!): Onboarding!
+
+  """Save the Availability step of onboarding"""
+  saveAvailability(input: AvailabilityInput!): Onboarding!
+
+  """Save the Your running now step of onboarding"""
+  saveRunningNow(input: RunningNowInput!): Onboarding!
 }
 
 type Onboarding {
@@ -83,12 +111,35 @@ type Query {
 }
 
 type RunnerProfile {
+  """In week order"""
+  availability: [AvailabilityDay!]
   createdAt: DateTime!
 
   """YYYY-MM-DD"""
   dateOfBirth: String
+  distanceUnit: DistanceUnit
   id: ID!
+
+  """The longest continuous easy running"""
+  longestEasyMinutes: Int
   updatedAt: DateTime!
+
+  """Null when weekly running is given as time"""
+  weeklyDistanceMetres: Int
+
+  """Null when weekly running is given as distance"""
+  weeklyMinutes: Int
+}
+
+input RunningNowInput {
+  distanceUnit: DistanceUnit!
+  longestEasyMinutes: Int!
+
+  """Give this or weeklyMinutes"""
+  weeklyDistanceMetres: Int
+
+  """Give this or weeklyDistanceMetres"""
+  weeklyMinutes: Int
 }
 
 type User {
@@ -110,4 +161,15 @@ type User {
 enum UserRole {
   ADMIN
   USER
+}
+
+"""A day of the week"""
+enum Weekday {
+  FRIDAY
+  MONDAY
+  SATURDAY
+  SUNDAY
+  THURSDAY
+  TUESDAY
+  WEDNESDAY
 }

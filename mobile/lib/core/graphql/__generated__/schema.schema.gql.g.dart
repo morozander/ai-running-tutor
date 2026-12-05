@@ -6,6 +6,26 @@ part of 'schema.schema.gql.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const GDistanceUnit _$gDistanceUnitKILOMETRES = const GDistanceUnit._(
+  'KILOMETRES',
+);
+const GDistanceUnit _$gDistanceUnitMILES = const GDistanceUnit._('MILES');
+
+GDistanceUnit _$gDistanceUnitValueOf(String name) {
+  switch (name) {
+    case 'KILOMETRES':
+      return _$gDistanceUnitKILOMETRES;
+    case 'MILES':
+      return _$gDistanceUnitMILES;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GDistanceUnit> _$gDistanceUnitValues = BuiltSet<GDistanceUnit>(
+  const <GDistanceUnit>[_$gDistanceUnitKILOMETRES, _$gDistanceUnitMILES],
+);
+
 const GMissingFact _$gMissingFactAVAILABILITY = const GMissingFact._(
   'AVAILABILITY',
 );
@@ -133,8 +153,53 @@ final BuiltSet<GUserRole> _$gUserRoleValues = BuiltSet<GUserRole>(
   const <GUserRole>[_$gUserRoleADMIN, _$gUserRoleUSER],
 );
 
+const GWeekday _$gWeekdayFRIDAY = const GWeekday._('FRIDAY');
+const GWeekday _$gWeekdayMONDAY = const GWeekday._('MONDAY');
+const GWeekday _$gWeekdaySATURDAY = const GWeekday._('SATURDAY');
+const GWeekday _$gWeekdaySUNDAY = const GWeekday._('SUNDAY');
+const GWeekday _$gWeekdayTHURSDAY = const GWeekday._('THURSDAY');
+const GWeekday _$gWeekdayTUESDAY = const GWeekday._('TUESDAY');
+const GWeekday _$gWeekdayWEDNESDAY = const GWeekday._('WEDNESDAY');
+
+GWeekday _$gWeekdayValueOf(String name) {
+  switch (name) {
+    case 'FRIDAY':
+      return _$gWeekdayFRIDAY;
+    case 'MONDAY':
+      return _$gWeekdayMONDAY;
+    case 'SATURDAY':
+      return _$gWeekdaySATURDAY;
+    case 'SUNDAY':
+      return _$gWeekdaySUNDAY;
+    case 'THURSDAY':
+      return _$gWeekdayTHURSDAY;
+    case 'TUESDAY':
+      return _$gWeekdayTUESDAY;
+    case 'WEDNESDAY':
+      return _$gWeekdayWEDNESDAY;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GWeekday> _$gWeekdayValues = BuiltSet<GWeekday>(const <GWeekday>[
+  _$gWeekdayFRIDAY,
+  _$gWeekdayMONDAY,
+  _$gWeekdaySATURDAY,
+  _$gWeekdaySUNDAY,
+  _$gWeekdayTHURSDAY,
+  _$gWeekdayTUESDAY,
+  _$gWeekdayWEDNESDAY,
+]);
+
 Serializer<GAboutYouInput> _$gAboutYouInputSerializer =
     _$GAboutYouInputSerializer();
+Serializer<GAvailabilityDayInput> _$gAvailabilityDayInputSerializer =
+    _$GAvailabilityDayInputSerializer();
+Serializer<GAvailabilityInput> _$gAvailabilityInputSerializer =
+    _$GAvailabilityInputSerializer();
+Serializer<GDistanceUnit> _$gDistanceUnitSerializer =
+    _$GDistanceUnitSerializer();
 Serializer<GMissingFact> _$gMissingFactSerializer = _$GMissingFactSerializer();
 Serializer<GOnboardingState> _$gOnboardingStateSerializer =
     _$GOnboardingStateSerializer();
@@ -142,7 +207,10 @@ Serializer<GPresignedDownloadUrlInput> _$gPresignedDownloadUrlInputSerializer =
     _$GPresignedDownloadUrlInputSerializer();
 Serializer<GPresignedUploadUrlInput> _$gPresignedUploadUrlInputSerializer =
     _$GPresignedUploadUrlInputSerializer();
+Serializer<GRunningNowInput> _$gRunningNowInputSerializer =
+    _$GRunningNowInputSerializer();
 Serializer<GUserRole> _$gUserRoleSerializer = _$GUserRoleSerializer();
+Serializer<GWeekday> _$gWeekdaySerializer = _$GWeekdaySerializer();
 
 class _$GAboutYouInputSerializer
     implements StructuredSerializer<GAboutYouInput> {
@@ -195,6 +263,151 @@ class _$GAboutYouInputSerializer
 
     return result.build();
   }
+}
+
+class _$GAvailabilityDayInputSerializer
+    implements StructuredSerializer<GAvailabilityDayInput> {
+  @override
+  final Iterable<Type> types = const [
+    GAvailabilityDayInput,
+    _$GAvailabilityDayInput,
+  ];
+  @override
+  final String wireName = 'GAvailabilityDayInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GAvailabilityDayInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'day',
+      serializers.serialize(
+        object.day,
+        specifiedType: const FullType(GWeekday),
+      ),
+      'minutes',
+      serializers.serialize(object.minutes, specifiedType: const FullType(int)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GAvailabilityDayInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GAvailabilityDayInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'day':
+          result.day =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(GWeekday),
+                  )!
+                  as GWeekday;
+          break;
+        case 'minutes':
+          result.minutes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GAvailabilityInputSerializer
+    implements StructuredSerializer<GAvailabilityInput> {
+  @override
+  final Iterable<Type> types = const [GAvailabilityInput, _$GAvailabilityInput];
+  @override
+  final String wireName = 'GAvailabilityInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GAvailabilityInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'days',
+      serializers.serialize(
+        object.days,
+        specifiedType: const FullType(BuiltList, const [
+          const FullType(GAvailabilityDayInput),
+        ]),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GAvailabilityInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GAvailabilityInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'days':
+          result.days.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(BuiltList, const [
+                    const FullType(GAvailabilityDayInput),
+                  ]),
+                )!
+                as BuiltList<Object?>,
+          );
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GDistanceUnitSerializer implements PrimitiveSerializer<GDistanceUnit> {
+  @override
+  final Iterable<Type> types = const <Type>[GDistanceUnit];
+  @override
+  final String wireName = 'GDistanceUnit';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GDistanceUnit object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GDistanceUnit deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GDistanceUnit.valueOf(serialized as String);
 }
 
 class _$GMissingFactSerializer implements PrimitiveSerializer<GMissingFact> {
@@ -363,6 +576,96 @@ class _$GPresignedUploadUrlInputSerializer
   }
 }
 
+class _$GRunningNowInputSerializer
+    implements StructuredSerializer<GRunningNowInput> {
+  @override
+  final Iterable<Type> types = const [GRunningNowInput, _$GRunningNowInput];
+  @override
+  final String wireName = 'GRunningNowInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GRunningNowInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'distanceUnit',
+      serializers.serialize(
+        object.distanceUnit,
+        specifiedType: const FullType(GDistanceUnit),
+      ),
+      'longestEasyMinutes',
+      serializers.serialize(
+        object.longestEasyMinutes,
+        specifiedType: const FullType(int),
+      ),
+    ];
+    Object? value;
+    value = object.weeklyDistanceMetres;
+    if (value != null) {
+      result
+        ..add('weeklyDistanceMetres')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.weeklyMinutes;
+    if (value != null) {
+      result
+        ..add('weeklyMinutes')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    return result;
+  }
+
+  @override
+  GRunningNowInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GRunningNowInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'distanceUnit':
+          result.distanceUnit =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(GDistanceUnit),
+                  )!
+                  as GDistanceUnit;
+          break;
+        case 'longestEasyMinutes':
+          result.longestEasyMinutes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+        case 'weeklyDistanceMetres':
+          result.weeklyDistanceMetres = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'weeklyMinutes':
+          result.weeklyMinutes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
 class _$GUserRoleSerializer implements PrimitiveSerializer<GUserRole> {
   @override
   final Iterable<Type> types = const <Type>[GUserRole];
@@ -382,6 +685,27 @@ class _$GUserRoleSerializer implements PrimitiveSerializer<GUserRole> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) => GUserRole.valueOf(serialized as String);
+}
+
+class _$GWeekdaySerializer implements PrimitiveSerializer<GWeekday> {
+  @override
+  final Iterable<Type> types = const <Type>[GWeekday];
+  @override
+  final String wireName = 'GWeekday';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GWeekday object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GWeekday deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GWeekday.valueOf(serialized as String);
 }
 
 class _$GAboutYouInput extends GAboutYouInput {
@@ -463,6 +787,206 @@ class GAboutYouInputBuilder
             'dateOfBirth',
           ),
         );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GAvailabilityDayInput extends GAvailabilityDayInput {
+  @override
+  final GWeekday day;
+  @override
+  final int minutes;
+
+  factory _$GAvailabilityDayInput([
+    void Function(GAvailabilityDayInputBuilder)? updates,
+  ]) => (GAvailabilityDayInputBuilder()..update(updates))._build();
+
+  _$GAvailabilityDayInput._({required this.day, required this.minutes})
+    : super._();
+  @override
+  GAvailabilityDayInput rebuild(
+    void Function(GAvailabilityDayInputBuilder) updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GAvailabilityDayInputBuilder toBuilder() =>
+      GAvailabilityDayInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GAvailabilityDayInput &&
+        day == other.day &&
+        minutes == other.minutes;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, day.hashCode);
+    _$hash = $jc(_$hash, minutes.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GAvailabilityDayInput')
+          ..add('day', day)
+          ..add('minutes', minutes))
+        .toString();
+  }
+}
+
+class GAvailabilityDayInputBuilder
+    implements Builder<GAvailabilityDayInput, GAvailabilityDayInputBuilder> {
+  _$GAvailabilityDayInput? _$v;
+
+  GWeekday? _day;
+  GWeekday? get day => _$this._day;
+  set day(GWeekday? day) => _$this._day = day;
+
+  int? _minutes;
+  int? get minutes => _$this._minutes;
+  set minutes(int? minutes) => _$this._minutes = minutes;
+
+  GAvailabilityDayInputBuilder();
+
+  GAvailabilityDayInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _day = $v.day;
+      _minutes = $v.minutes;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GAvailabilityDayInput other) {
+    _$v = other as _$GAvailabilityDayInput;
+  }
+
+  @override
+  void update(void Function(GAvailabilityDayInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GAvailabilityDayInput build() => _build();
+
+  _$GAvailabilityDayInput _build() {
+    final _$result =
+        _$v ??
+        _$GAvailabilityDayInput._(
+          day: BuiltValueNullFieldError.checkNotNull(
+            day,
+            r'GAvailabilityDayInput',
+            'day',
+          ),
+          minutes: BuiltValueNullFieldError.checkNotNull(
+            minutes,
+            r'GAvailabilityDayInput',
+            'minutes',
+          ),
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GAvailabilityInput extends GAvailabilityInput {
+  @override
+  final BuiltList<GAvailabilityDayInput> days;
+
+  factory _$GAvailabilityInput([
+    void Function(GAvailabilityInputBuilder)? updates,
+  ]) => (GAvailabilityInputBuilder()..update(updates))._build();
+
+  _$GAvailabilityInput._({required this.days}) : super._();
+  @override
+  GAvailabilityInput rebuild(
+    void Function(GAvailabilityInputBuilder) updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GAvailabilityInputBuilder toBuilder() =>
+      GAvailabilityInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GAvailabilityInput && days == other.days;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, days.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+      r'GAvailabilityInput',
+    )..add('days', days)).toString();
+  }
+}
+
+class GAvailabilityInputBuilder
+    implements Builder<GAvailabilityInput, GAvailabilityInputBuilder> {
+  _$GAvailabilityInput? _$v;
+
+  ListBuilder<GAvailabilityDayInput>? _days;
+  ListBuilder<GAvailabilityDayInput> get days =>
+      _$this._days ??= ListBuilder<GAvailabilityDayInput>();
+  set days(ListBuilder<GAvailabilityDayInput>? days) => _$this._days = days;
+
+  GAvailabilityInputBuilder();
+
+  GAvailabilityInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _days = $v.days.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GAvailabilityInput other) {
+    _$v = other as _$GAvailabilityInput;
+  }
+
+  @override
+  void update(void Function(GAvailabilityInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GAvailabilityInput build() => _build();
+
+  _$GAvailabilityInput _build() {
+    _$GAvailabilityInput _$result;
+    try {
+      _$result = _$v ?? _$GAvailabilityInput._(days: days.build());
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'days';
+        days.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GAvailabilityInput',
+          _$failedField,
+          e.toString(),
+        );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }
@@ -734,6 +1258,139 @@ class GPresignedUploadUrlInputBuilder
             'contentType',
           ),
           folder: folder,
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GRunningNowInput extends GRunningNowInput {
+  @override
+  final GDistanceUnit distanceUnit;
+  @override
+  final int longestEasyMinutes;
+  @override
+  final int? weeklyDistanceMetres;
+  @override
+  final int? weeklyMinutes;
+
+  factory _$GRunningNowInput([
+    void Function(GRunningNowInputBuilder)? updates,
+  ]) => (GRunningNowInputBuilder()..update(updates))._build();
+
+  _$GRunningNowInput._({
+    required this.distanceUnit,
+    required this.longestEasyMinutes,
+    this.weeklyDistanceMetres,
+    this.weeklyMinutes,
+  }) : super._();
+  @override
+  GRunningNowInput rebuild(void Function(GRunningNowInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GRunningNowInputBuilder toBuilder() =>
+      GRunningNowInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GRunningNowInput &&
+        distanceUnit == other.distanceUnit &&
+        longestEasyMinutes == other.longestEasyMinutes &&
+        weeklyDistanceMetres == other.weeklyDistanceMetres &&
+        weeklyMinutes == other.weeklyMinutes;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, distanceUnit.hashCode);
+    _$hash = $jc(_$hash, longestEasyMinutes.hashCode);
+    _$hash = $jc(_$hash, weeklyDistanceMetres.hashCode);
+    _$hash = $jc(_$hash, weeklyMinutes.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GRunningNowInput')
+          ..add('distanceUnit', distanceUnit)
+          ..add('longestEasyMinutes', longestEasyMinutes)
+          ..add('weeklyDistanceMetres', weeklyDistanceMetres)
+          ..add('weeklyMinutes', weeklyMinutes))
+        .toString();
+  }
+}
+
+class GRunningNowInputBuilder
+    implements Builder<GRunningNowInput, GRunningNowInputBuilder> {
+  _$GRunningNowInput? _$v;
+
+  GDistanceUnit? _distanceUnit;
+  GDistanceUnit? get distanceUnit => _$this._distanceUnit;
+  set distanceUnit(GDistanceUnit? distanceUnit) =>
+      _$this._distanceUnit = distanceUnit;
+
+  int? _longestEasyMinutes;
+  int? get longestEasyMinutes => _$this._longestEasyMinutes;
+  set longestEasyMinutes(int? longestEasyMinutes) =>
+      _$this._longestEasyMinutes = longestEasyMinutes;
+
+  int? _weeklyDistanceMetres;
+  int? get weeklyDistanceMetres => _$this._weeklyDistanceMetres;
+  set weeklyDistanceMetres(int? weeklyDistanceMetres) =>
+      _$this._weeklyDistanceMetres = weeklyDistanceMetres;
+
+  int? _weeklyMinutes;
+  int? get weeklyMinutes => _$this._weeklyMinutes;
+  set weeklyMinutes(int? weeklyMinutes) =>
+      _$this._weeklyMinutes = weeklyMinutes;
+
+  GRunningNowInputBuilder();
+
+  GRunningNowInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _distanceUnit = $v.distanceUnit;
+      _longestEasyMinutes = $v.longestEasyMinutes;
+      _weeklyDistanceMetres = $v.weeklyDistanceMetres;
+      _weeklyMinutes = $v.weeklyMinutes;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GRunningNowInput other) {
+    _$v = other as _$GRunningNowInput;
+  }
+
+  @override
+  void update(void Function(GRunningNowInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GRunningNowInput build() => _build();
+
+  _$GRunningNowInput _build() {
+    final _$result =
+        _$v ??
+        _$GRunningNowInput._(
+          distanceUnit: BuiltValueNullFieldError.checkNotNull(
+            distanceUnit,
+            r'GRunningNowInput',
+            'distanceUnit',
+          ),
+          longestEasyMinutes: BuiltValueNullFieldError.checkNotNull(
+            longestEasyMinutes,
+            r'GRunningNowInput',
+            'longestEasyMinutes',
+          ),
+          weeklyDistanceMetres: weeklyDistanceMetres,
+          weeklyMinutes: weeklyMinutes,
         );
     replace(_$result);
     return _$result;

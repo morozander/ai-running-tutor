@@ -32,6 +32,47 @@ abstract class GAboutYouInput
       _i1.serializers.deserializeWith(GAboutYouInput.serializer, json);
 }
 
+abstract class GAvailabilityDayInput
+    implements Built<GAvailabilityDayInput, GAvailabilityDayInputBuilder> {
+  GAvailabilityDayInput._();
+
+  factory GAvailabilityDayInput([
+    void Function(GAvailabilityDayInputBuilder b) updates,
+  ]) = _$GAvailabilityDayInput;
+
+  GWeekday get day;
+  int get minutes;
+  static Serializer<GAvailabilityDayInput> get serializer =>
+      _$gAvailabilityDayInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GAvailabilityDayInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GAvailabilityDayInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GAvailabilityDayInput.serializer, json);
+}
+
+abstract class GAvailabilityInput
+    implements Built<GAvailabilityInput, GAvailabilityInputBuilder> {
+  GAvailabilityInput._();
+
+  factory GAvailabilityInput([
+    void Function(GAvailabilityInputBuilder b) updates,
+  ]) = _$GAvailabilityInput;
+
+  BuiltList<GAvailabilityDayInput> get days;
+  static Serializer<GAvailabilityInput> get serializer =>
+      _$gAvailabilityInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GAvailabilityInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GAvailabilityInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GAvailabilityInput.serializer, json);
+}
+
 abstract class GDateTime implements Built<GDateTime, GDateTimeBuilder> {
   GDateTime._();
 
@@ -44,6 +85,20 @@ abstract class GDateTime implements Built<GDateTime, GDateTimeBuilder> {
       _i2.DefaultScalarSerializer<GDateTime>(
         (Object serialized) => GDateTime((serialized as String?)),
       );
+}
+
+class GDistanceUnit extends EnumClass {
+  const GDistanceUnit._(String name) : super(name);
+
+  static const GDistanceUnit KILOMETRES = _$gDistanceUnitKILOMETRES;
+
+  static const GDistanceUnit MILES = _$gDistanceUnitMILES;
+
+  static Serializer<GDistanceUnit> get serializer => _$gDistanceUnitSerializer;
+
+  static BuiltSet<GDistanceUnit> get values => _$gDistanceUnitValues;
+
+  static GDistanceUnit valueOf(String name) => _$gDistanceUnitValueOf(name);
 }
 
 class GMissingFact extends EnumClass {
@@ -142,6 +197,28 @@ abstract class GPresignedUploadUrlInput
       .deserializeWith(GPresignedUploadUrlInput.serializer, json);
 }
 
+abstract class GRunningNowInput
+    implements Built<GRunningNowInput, GRunningNowInputBuilder> {
+  GRunningNowInput._();
+
+  factory GRunningNowInput([void Function(GRunningNowInputBuilder b) updates]) =
+      _$GRunningNowInput;
+
+  GDistanceUnit get distanceUnit;
+  int get longestEasyMinutes;
+  int? get weeklyDistanceMetres;
+  int? get weeklyMinutes;
+  static Serializer<GRunningNowInput> get serializer =>
+      _$gRunningNowInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GRunningNowInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GRunningNowInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GRunningNowInput.serializer, json);
+}
+
 class GUserRole extends EnumClass {
   const GUserRole._(String name) : super(name);
 
@@ -154,6 +231,30 @@ class GUserRole extends EnumClass {
   static BuiltSet<GUserRole> get values => _$gUserRoleValues;
 
   static GUserRole valueOf(String name) => _$gUserRoleValueOf(name);
+}
+
+class GWeekday extends EnumClass {
+  const GWeekday._(String name) : super(name);
+
+  static const GWeekday FRIDAY = _$gWeekdayFRIDAY;
+
+  static const GWeekday MONDAY = _$gWeekdayMONDAY;
+
+  static const GWeekday SATURDAY = _$gWeekdaySATURDAY;
+
+  static const GWeekday SUNDAY = _$gWeekdaySUNDAY;
+
+  static const GWeekday THURSDAY = _$gWeekdayTHURSDAY;
+
+  static const GWeekday TUESDAY = _$gWeekdayTUESDAY;
+
+  static const GWeekday WEDNESDAY = _$gWeekdayWEDNESDAY;
+
+  static Serializer<GWeekday> get serializer => _$gWeekdaySerializer;
+
+  static BuiltSet<GWeekday> get values => _$gWeekdayValues;
+
+  static GWeekday valueOf(String name) => _$gWeekdayValueOf(name);
 }
 
 const Map<String, Set<String>> possibleTypesMap = {};

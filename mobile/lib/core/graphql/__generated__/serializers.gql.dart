@@ -10,12 +10,17 @@ import 'package:gql_code_builder_serializers/gql_code_builder_serializers.dart'
 import 'package:running_tutor/core/graphql/__generated__/schema.schema.gql.dart'
     show
         GAboutYouInput,
+        GAvailabilityDayInput,
+        GAvailabilityInput,
         GDateTime,
+        GDistanceUnit,
         GMissingFact,
         GOnboardingState,
         GPresignedDownloadUrlInput,
         GPresignedUploadUrlInput,
-        GUserRole;
+        GRunningNowInput,
+        GUserRole,
+        GWeekday;
 import 'package:running_tutor/features/home/data/__generated__/me.data.gql.dart'
     show GMeData, GMeData_me;
 import 'package:running_tutor/features/home/data/__generated__/me.req.gql.dart'
@@ -30,7 +35,10 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   ..addPlugin(StandardJsonPlugin());
 @SerializersFor([
   GAboutYouInput,
+  GAvailabilityDayInput,
+  GAvailabilityInput,
   GDateTime,
+  GDistanceUnit,
   GMeData,
   GMeData_me,
   GMeReq,
@@ -39,6 +47,8 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   GOnboardingState,
   GPresignedDownloadUrlInput,
   GPresignedUploadUrlInput,
+  GRunningNowInput,
   GUserRole,
+  GWeekday,
 ])
 final Serializers serializers = _serializersBuilder.build();
