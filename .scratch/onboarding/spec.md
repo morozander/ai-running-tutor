@@ -1,6 +1,6 @@
 # Spec: Onboarding and the runner profile
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Tickets: [issues/](issues/) (8 vertical slices: 01–05 web, 06–08 mobile).
 
