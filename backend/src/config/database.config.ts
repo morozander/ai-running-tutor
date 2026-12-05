@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { registerAs } from '@nestjs/config';
 
-export interface DatabaseConfig {
+export type DatabaseConfig = {
   host: string;
   port: number;
   user: string;
@@ -10,7 +10,7 @@ export interface DatabaseConfig {
   password: string;
   poolMin: number;
   poolMax: number;
-}
+};
 
 export const DATABASE_CONFIG_KEY = 'database';
 

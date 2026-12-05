@@ -1,3 +1,4 @@
+import { UserModule } from '@modules/domain/user/user.module';
 import { Module } from '@nestjs/common';
 import { CognitoWebhookController } from './cognito-webhook.controller';
 import { CognitoWebhookService } from './cognito-webhook.service';
@@ -9,6 +10,7 @@ import { CognitoWebhookService } from './cognito-webhook.service';
  * - POST /webhooks/cognito/user-confirmed - Creates user after signup
  */
 @Module({
+  imports: [UserModule],
   controllers: [CognitoWebhookController],
   providers: [CognitoWebhookService],
 })

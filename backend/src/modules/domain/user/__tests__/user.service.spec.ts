@@ -83,6 +83,25 @@ describe('UserService', () => {
     });
   });
 
+  describe('existsById', () => {
+    it('should return true when a user with the id exists', async () => {
+      mockEm.count.mockResolvedValue(1);
+
+      const result = await service.existsById('cognito-sub-123');
+
+      expect(result).toBe(true);
+      expect(mockEm.count).toHaveBeenCalledWith(User, { id: 'cognito-sub-123' });
+    });
+
+    it('should return false when no user has the id', async () => {
+      mockEm.count.mockResolvedValue(0);
+
+      const result = await service.existsById('missing-sub');
+
+      expect(result).toBe(false);
+    });
+  });
+
   describe('isEmailTaken', () => {
     it('should return true when email exists', async () => {
       mockEm.count.mockResolvedValue(1);

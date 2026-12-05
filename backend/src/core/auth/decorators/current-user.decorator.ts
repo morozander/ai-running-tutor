@@ -1,11 +1,11 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
-export interface CurrentUserPayload {
+export type CurrentUserPayload = {
   userId: string;
   email: string;
   role: string;
-}
+};
 
 /**
  * Decorator to extract the current user from the GraphQL request context

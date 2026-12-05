@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export interface SqsConfig {
+export type SqsConfig = {
   region: string;
   queueUrl: string;
   queueName: string;
@@ -11,7 +11,7 @@ export interface SqsConfig {
   waitTimeSeconds: number;
   maxReceiveCount: number;
   messageRetentionPeriod: number;
-}
+};
 
 export const SQS_CONFIG_KEY = 'sqs';
 

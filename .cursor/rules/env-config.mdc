@@ -47,7 +47,7 @@ const envSchema = z.object({
 export const env = envSchema.parse(import.meta.env);
 ```
 
-- `import.meta.env.*` reads outside this module are a reviewer red flag — e.g. (THIS repo): `frontend/src/graphql/client.ts` and `frontend/src/router/router.tsx` read it directly today; migrate reads to `env.` as they're touched.
+- `import.meta.env.*` reads outside this module are a reviewer red flag — e.g. (THIS repo): `frontend/src/shared/config/env.ts` is the module; `graphql/client.ts`, `router/router.tsx` and `aws-exports.js` read `env.` from it. (`vite.config.ts` runs in Node and reads `process.env.VITE_BASE_PATH` directly — that is fine.)
 - The schema joins `.env.example` and `vite-env.d.ts` as a third copy of the var list — keep all three in the same diff. The parse failure is the drift detector the other two can't be.
 - `@t3-oss/env-*` does this for Next.js; in a Vite app a plain `z.object().parse` is the entire pattern — don't add a dependency for it.
 

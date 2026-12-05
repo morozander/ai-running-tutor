@@ -76,7 +76,7 @@ services:
     # sign-in/sign-up without real AWS. Seeded pool + client + test user are copied from
     # cognito-local/seed/ into the gitignored cognito-local/.cognito-data/ by `mise run cognito-up`.
     # NOTE: Google federation can't be emulated here — Google OAuth stays UI-only locally.
-    # Seeded test user: test@conflead.local / Test1234!
+    # Seeded test user: test@ai-running-tutor.local / Test1234!
     image: jagregory/cognito-local:latest
     ports:
       - 9229:9229

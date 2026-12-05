@@ -121,7 +121,7 @@ description = "Analyze and test the Flutter app"
 run = "cd mobile && flutter analyze && flutter test"
 
 [tasks.cognito-up]
-description = "Start local Cognito (cognito-local) fresh from the committed seed (pool + client + test user test@conflead.local/Test1234!)"
+description = "Start local Cognito (cognito-local) fresh from the committed seed (pool + client + test user test@ai-running-tutor.local/Test1234!)"
 run = [
   "docker compose rm -sf cognito-local",
   "rm -rf cognito-local/.cognito-data && mkdir -p cognito-local/.cognito-data",

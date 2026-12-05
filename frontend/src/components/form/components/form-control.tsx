@@ -1,7 +1,7 @@
 import { Slot } from "@radix-ui/react-slot"
 import type { ComponentProps } from "react"
 
-import useFormField from "@/components/form/hooks/useFormField"
+import useFormField from "@/components/form/hooks/use-form-field"
 
 type FormControlProps = ComponentProps<typeof Slot>
 

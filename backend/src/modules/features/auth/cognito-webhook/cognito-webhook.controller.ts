@@ -1,3 +1,4 @@
+import appConfig from '@config/app.config';
 import cognitoConfig from '@config/cognito.config';
 import {
   Body,
@@ -25,6 +26,8 @@ export class CognitoWebhookController {
     private readonly cognitoWebhookService: CognitoWebhookService,
     @Inject(cognitoConfig.KEY)
     private readonly cognitoConf: ConfigType<typeof cognitoConfig>,
+    @Inject(appConfig.KEY)
+    private readonly appConf: ConfigType<typeof appConfig>,
   ) {}
 
   /**
@@ -53,7 +56,7 @@ export class CognitoWebhookController {
    * which is ignored in production — absence of config is never a bypass.
    */
   private verifyWebhookSecret(providedSecret: string): void {
-    if (this.cognitoConf.webhookAllowUnverified && process.env.NODE_ENV !== 'production') {
+    if (this.cognitoConf.webhookAllowUnverified && this.appConf.nodeEnv !== 'production') {
       return;
     }
 

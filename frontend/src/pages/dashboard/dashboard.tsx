@@ -1,13 +1,11 @@
-import { useQuery } from "@apollo/client/react"
 import { useEffect } from "react"
 import { toast } from "sonner"
 
 import Loader from "@/components/ui/loader"
-import type { MeQuery, MeQueryVariables } from "@/graphql/generated/graphql"
-import { FIND_MY_USER } from "@/graphql/queries/user"
+import { useMe } from "@/features/user/hooks/use-me"
 
 const Dashboard = () => {
-  const { data, error, loading } = useQuery<MeQuery, MeQueryVariables>(FIND_MY_USER)
+  const { me, error, isLoading } = useMe()
 
   useEffect(() => {
     if (error) {
@@ -18,12 +16,12 @@ const Dashboard = () => {
   return (
     <section className="container mx-auto p-2">
       <h1 className="mb-1">Dashboard page</h1>
-      {loading ? (
+      {isLoading ? (
         <Loader />
       ) : (
-        data?.me && (
+        me && (
           <ul>
-            <li>id: {data.me.id}</li>
+            <li>id: {me.id}</li>
           </ul>
         )
       )}

@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export interface AppConfig {
+export type AppConfig = {
   nodeEnv: string;
   port: number;
   /**
@@ -10,7 +10,7 @@ export interface AppConfig {
    */
   corsOrigin: string;
   logLevel: string;
-}
+};
 
 export const APP_CONFIG_KEY = 'app';
 

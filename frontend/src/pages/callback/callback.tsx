@@ -1,6 +1,6 @@
 import { Navigate } from "react-router"
 
-import useAuth from "@/context/auth-provider/useAuth"
+import useAuth from "@/context/auth-provider/use-auth"
 
 /**
  * Handles the OAuth redirect from Cognito Hosted UI.
