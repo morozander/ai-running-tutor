@@ -21,14 +21,6 @@ final runningNowScreen = find.widgetWithText(AppBar, 'Your running now');
 final dateOfBirthField = find.widgetWithText(TextField, 'Date of birth');
 
 const dateOfBirthRange = 'Date of birth must be from 1900-01-01 up to today.';
-const saveFailed = "We couldn't save your answer. Try again.";
-
-/// `days` from today, on the runner's own calendar.
-String localDate(int days) {
-  final now = DateTime.now();
-  final date = DateTime(now.year, now.month, now.day + days);
-  return date.toIso8601String().substring(0, 10);
-}
 
 Finder fieldError(String message) =>
     find.descendant(of: dateOfBirthField, matching: find.text(message));
@@ -266,7 +258,7 @@ void main() {
     ) async {
       api
         ..onboarding = newRunner
-        ..saveReplies.add(saved(aboutYouSaved));
+        ..saveReplies.add(saved('saveAboutYou', aboutYouSaved));
 
       await giveDateOfBirth(tester, auth, ' 1990-05-17 ');
 
@@ -321,7 +313,7 @@ void main() {
       appTest('accepts $name as a date of birth', (tester, auth, api) async {
         api
           ..onboarding = newRunner
-          ..saveReplies.add(saved(aboutYouSaved));
+          ..saveReplies.add(saved('saveAboutYou', aboutYouSaved));
 
         await giveDateOfBirth(tester, auth, value);
 
@@ -389,7 +381,7 @@ void main() {
 
         api
           ..offline = false
-          ..saveReplies.add(saved(aboutYouSaved));
+          ..saveReplies.add(saved('saveAboutYou', aboutYouSaved));
         await press(tester, 'Continue');
 
         expect(runningNowScreen, findsOneWidget);
@@ -401,7 +393,7 @@ void main() {
       auth.signedIn = true;
       api
         ..onboarding = newRunner
-        ..saveReplies.add(saved(aboutYouSaved));
+        ..saveReplies.add(saved('saveAboutYou', aboutYouSaved));
       await launch(tester, auth);
       await fill(tester, 'Date of birth', '1990-05-17');
 
@@ -465,7 +457,7 @@ void main() {
     ) async {
       api
         ..onboarding = newRunner
-        ..saveReplies.add(saved(minor));
+        ..saveReplies.add(saved('saveAboutYou', minor));
 
       await giveDateOfBirth(tester, auth, '2015-03-04');
 
@@ -502,7 +494,7 @@ void main() {
       auth.signedIn = true;
       api
         ..onboarding = minor
-        ..saveReplies.add(saved(aboutYouSaved));
+        ..saveReplies.add(saved('saveAboutYou', aboutYouSaved));
       await launch(tester, auth);
       expect(find.widgetWithText(TextField, '2015-03-04'), findsOneWidget);
 

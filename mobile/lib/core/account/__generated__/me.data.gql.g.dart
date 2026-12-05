@@ -13,6 +13,12 @@ Serializer<GMeData_me_onboarding> _$gMeDataMeOnboardingSerializer =
 Serializer<GMeData_me_onboarding_profile>
 _$gMeDataMeOnboardingProfileSerializer =
     _$GMeData_me_onboarding_profileSerializer();
+Serializer<GMeData_me_onboarding_profile_availability>
+_$gMeDataMeOnboardingProfileAvailabilitySerializer =
+    _$GMeData_me_onboarding_profile_availabilitySerializer();
+Serializer<GMeData_me_onboarding_profile_injuryHistory>
+_$gMeDataMeOnboardingProfileInjuryHistorySerializer =
+    _$GMeData_me_onboarding_profile_injuryHistorySerializer();
 
 class _$GMeDataSerializer implements StructuredSerializer<GMeData> {
   @override
@@ -323,6 +329,108 @@ class _$GMeData_me_onboarding_profileSerializer
           serializers.serialize(value, specifiedType: const FullType(String)),
         );
     }
+    value = object.distanceUnit;
+    if (value != null) {
+      result
+        ..add('distanceUnit')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(_i3.GDistanceUnit),
+          ),
+        );
+    }
+    value = object.weeklyDistanceMetres;
+    if (value != null) {
+      result
+        ..add('weeklyDistanceMetres')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.weeklyMinutes;
+    if (value != null) {
+      result
+        ..add('weeklyMinutes')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.longestEasyMinutes;
+    if (value != null) {
+      result
+        ..add('longestEasyMinutes')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.availability;
+    if (value != null) {
+      result
+        ..add('availability')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(BuiltList, const [
+              const FullType(GMeData_me_onboarding_profile_availability),
+            ]),
+          ),
+        );
+    }
+    value = object.injuryHistory;
+    if (value != null) {
+      result
+        ..add('injuryHistory')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(
+              GMeData_me_onboarding_profile_injuryHistory,
+            ),
+          ),
+        );
+    }
+    value = object.currentPain;
+    if (value != null) {
+      result
+        ..add('currentPain')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(_i3.GCurrentPain),
+          ),
+        );
+    }
+    value = object.goalTrack;
+    if (value != null) {
+      result
+        ..add('goalTrack')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(_i3.GGoalTrack),
+          ),
+        );
+    }
+    value = object.raceDistance;
+    if (value != null) {
+      result
+        ..add('raceDistance')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(_i3.GRaceDistance),
+          ),
+        );
+    }
+    value = object.targetTimeSeconds;
+    if (value != null) {
+      result
+        ..add('targetTimeSeconds')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.goalDate;
+    if (value != null) {
+      result
+        ..add('goalDate')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(String)),
+        );
+    }
     return result;
   }
 
@@ -361,6 +469,250 @@ class _$GMeData_me_onboarding_profileSerializer
             value,
             specifiedType: const FullType(String),
           ) as String?;
+          break;
+        case 'distanceUnit':
+          result.distanceUnit = serializers.deserialize(
+            value,
+            specifiedType: const FullType(_i3.GDistanceUnit),
+          ) as _i3.GDistanceUnit?;
+          break;
+        case 'weeklyDistanceMetres':
+          result.weeklyDistanceMetres = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'weeklyMinutes':
+          result.weeklyMinutes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'longestEasyMinutes':
+          result.longestEasyMinutes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'availability':
+          result.availability.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(BuiltList, const [
+                    const FullType(GMeData_me_onboarding_profile_availability),
+                  ]),
+                )!
+                as BuiltList<Object?>,
+          );
+          break;
+        case 'injuryHistory':
+          result.injuryHistory.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(
+                    GMeData_me_onboarding_profile_injuryHistory,
+                  ),
+                )!
+                as GMeData_me_onboarding_profile_injuryHistory,
+          );
+          break;
+        case 'currentPain':
+          result.currentPain = serializers.deserialize(
+            value,
+            specifiedType: const FullType(_i3.GCurrentPain),
+          ) as _i3.GCurrentPain?;
+          break;
+        case 'goalTrack':
+          result.goalTrack = serializers.deserialize(
+            value,
+            specifiedType: const FullType(_i3.GGoalTrack),
+          ) as _i3.GGoalTrack?;
+          break;
+        case 'raceDistance':
+          result.raceDistance = serializers.deserialize(
+            value,
+            specifiedType: const FullType(_i3.GRaceDistance),
+          ) as _i3.GRaceDistance?;
+          break;
+        case 'targetTimeSeconds':
+          result.targetTimeSeconds = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'goalDate':
+          result.goalDate = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String?;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GMeData_me_onboarding_profile_availabilitySerializer
+    implements
+        StructuredSerializer<GMeData_me_onboarding_profile_availability> {
+  @override
+  final Iterable<Type> types = const [
+    GMeData_me_onboarding_profile_availability,
+    _$GMeData_me_onboarding_profile_availability,
+  ];
+  @override
+  final String wireName = 'GMeData_me_onboarding_profile_availability';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GMeData_me_onboarding_profile_availability object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(
+        object.G__typename,
+        specifiedType: const FullType(String),
+      ),
+      'day',
+      serializers.serialize(
+        object.day,
+        specifiedType: const FullType(_i3.GWeekday),
+      ),
+      'minutes',
+      serializers.serialize(object.minutes, specifiedType: const FullType(int)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GMeData_me_onboarding_profile_availability deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GMeData_me_onboarding_profile_availabilityBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'day':
+          result.day =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(_i3.GWeekday),
+                  )!
+                  as _i3.GWeekday;
+          break;
+        case 'minutes':
+          result.minutes =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GMeData_me_onboarding_profile_injuryHistorySerializer
+    implements
+        StructuredSerializer<GMeData_me_onboarding_profile_injuryHistory> {
+  @override
+  final Iterable<Type> types = const [
+    GMeData_me_onboarding_profile_injuryHistory,
+    _$GMeData_me_onboarding_profile_injuryHistory,
+  ];
+  @override
+  final String wireName = 'GMeData_me_onboarding_profile_injuryHistory';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GMeData_me_onboarding_profile_injuryHistory object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(
+        object.G__typename,
+        specifiedType: const FullType(String),
+      ),
+      'noPastInjuries',
+      serializers.serialize(
+        object.noPastInjuries,
+        specifiedType: const FullType(bool),
+      ),
+      'injuries',
+      serializers.serialize(
+        object.injuries,
+        specifiedType: const FullType(BuiltList, const [
+          const FullType(String),
+        ]),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GMeData_me_onboarding_profile_injuryHistory deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GMeData_me_onboarding_profile_injuryHistoryBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'noPastInjuries':
+          result.noPastInjuries =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )!
+                  as bool;
+          break;
+        case 'injuries':
+          result.injuries.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(BuiltList, const [
+                    const FullType(String),
+                  ]),
+                )!
+                as BuiltList<Object?>,
+          );
           break;
       }
     }
@@ -805,6 +1157,28 @@ class _$GMeData_me_onboarding_profile extends GMeData_me_onboarding_profile {
   final String id;
   @override
   final String? dateOfBirth;
+  @override
+  final _i3.GDistanceUnit? distanceUnit;
+  @override
+  final int? weeklyDistanceMetres;
+  @override
+  final int? weeklyMinutes;
+  @override
+  final int? longestEasyMinutes;
+  @override
+  final BuiltList<GMeData_me_onboarding_profile_availability>? availability;
+  @override
+  final GMeData_me_onboarding_profile_injuryHistory? injuryHistory;
+  @override
+  final _i3.GCurrentPain? currentPain;
+  @override
+  final _i3.GGoalTrack? goalTrack;
+  @override
+  final _i3.GRaceDistance? raceDistance;
+  @override
+  final int? targetTimeSeconds;
+  @override
+  final String? goalDate;
 
   factory _$GMeData_me_onboarding_profile([
     void Function(GMeData_me_onboarding_profileBuilder)? updates,
@@ -814,6 +1188,17 @@ class _$GMeData_me_onboarding_profile extends GMeData_me_onboarding_profile {
     required this.G__typename,
     required this.id,
     this.dateOfBirth,
+    this.distanceUnit,
+    this.weeklyDistanceMetres,
+    this.weeklyMinutes,
+    this.longestEasyMinutes,
+    this.availability,
+    this.injuryHistory,
+    this.currentPain,
+    this.goalTrack,
+    this.raceDistance,
+    this.targetTimeSeconds,
+    this.goalDate,
   }) : super._();
   @override
   GMeData_me_onboarding_profile rebuild(
@@ -830,7 +1215,18 @@ class _$GMeData_me_onboarding_profile extends GMeData_me_onboarding_profile {
     return other is GMeData_me_onboarding_profile &&
         G__typename == other.G__typename &&
         id == other.id &&
-        dateOfBirth == other.dateOfBirth;
+        dateOfBirth == other.dateOfBirth &&
+        distanceUnit == other.distanceUnit &&
+        weeklyDistanceMetres == other.weeklyDistanceMetres &&
+        weeklyMinutes == other.weeklyMinutes &&
+        longestEasyMinutes == other.longestEasyMinutes &&
+        availability == other.availability &&
+        injuryHistory == other.injuryHistory &&
+        currentPain == other.currentPain &&
+        goalTrack == other.goalTrack &&
+        raceDistance == other.raceDistance &&
+        targetTimeSeconds == other.targetTimeSeconds &&
+        goalDate == other.goalDate;
   }
 
   @override
@@ -839,6 +1235,17 @@ class _$GMeData_me_onboarding_profile extends GMeData_me_onboarding_profile {
     _$hash = $jc(_$hash, G__typename.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, dateOfBirth.hashCode);
+    _$hash = $jc(_$hash, distanceUnit.hashCode);
+    _$hash = $jc(_$hash, weeklyDistanceMetres.hashCode);
+    _$hash = $jc(_$hash, weeklyMinutes.hashCode);
+    _$hash = $jc(_$hash, longestEasyMinutes.hashCode);
+    _$hash = $jc(_$hash, availability.hashCode);
+    _$hash = $jc(_$hash, injuryHistory.hashCode);
+    _$hash = $jc(_$hash, currentPain.hashCode);
+    _$hash = $jc(_$hash, goalTrack.hashCode);
+    _$hash = $jc(_$hash, raceDistance.hashCode);
+    _$hash = $jc(_$hash, targetTimeSeconds.hashCode);
+    _$hash = $jc(_$hash, goalDate.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -848,7 +1255,18 @@ class _$GMeData_me_onboarding_profile extends GMeData_me_onboarding_profile {
     return (newBuiltValueToStringHelper(r'GMeData_me_onboarding_profile')
           ..add('G__typename', G__typename)
           ..add('id', id)
-          ..add('dateOfBirth', dateOfBirth))
+          ..add('dateOfBirth', dateOfBirth)
+          ..add('distanceUnit', distanceUnit)
+          ..add('weeklyDistanceMetres', weeklyDistanceMetres)
+          ..add('weeklyMinutes', weeklyMinutes)
+          ..add('longestEasyMinutes', longestEasyMinutes)
+          ..add('availability', availability)
+          ..add('injuryHistory', injuryHistory)
+          ..add('currentPain', currentPain)
+          ..add('goalTrack', goalTrack)
+          ..add('raceDistance', raceDistance)
+          ..add('targetTimeSeconds', targetTimeSeconds)
+          ..add('goalDate', goalDate))
         .toString();
   }
 }
@@ -873,6 +1291,65 @@ class GMeData_me_onboarding_profileBuilder
   String? get dateOfBirth => _$this._dateOfBirth;
   set dateOfBirth(String? dateOfBirth) => _$this._dateOfBirth = dateOfBirth;
 
+  _i3.GDistanceUnit? _distanceUnit;
+  _i3.GDistanceUnit? get distanceUnit => _$this._distanceUnit;
+  set distanceUnit(_i3.GDistanceUnit? distanceUnit) =>
+      _$this._distanceUnit = distanceUnit;
+
+  int? _weeklyDistanceMetres;
+  int? get weeklyDistanceMetres => _$this._weeklyDistanceMetres;
+  set weeklyDistanceMetres(int? weeklyDistanceMetres) =>
+      _$this._weeklyDistanceMetres = weeklyDistanceMetres;
+
+  int? _weeklyMinutes;
+  int? get weeklyMinutes => _$this._weeklyMinutes;
+  set weeklyMinutes(int? weeklyMinutes) =>
+      _$this._weeklyMinutes = weeklyMinutes;
+
+  int? _longestEasyMinutes;
+  int? get longestEasyMinutes => _$this._longestEasyMinutes;
+  set longestEasyMinutes(int? longestEasyMinutes) =>
+      _$this._longestEasyMinutes = longestEasyMinutes;
+
+  ListBuilder<GMeData_me_onboarding_profile_availability>? _availability;
+  ListBuilder<GMeData_me_onboarding_profile_availability> get availability =>
+      _$this._availability ??=
+          ListBuilder<GMeData_me_onboarding_profile_availability>();
+  set availability(
+    ListBuilder<GMeData_me_onboarding_profile_availability>? availability,
+  ) => _$this._availability = availability;
+
+  GMeData_me_onboarding_profile_injuryHistoryBuilder? _injuryHistory;
+  GMeData_me_onboarding_profile_injuryHistoryBuilder get injuryHistory =>
+      _$this._injuryHistory ??=
+          GMeData_me_onboarding_profile_injuryHistoryBuilder();
+  set injuryHistory(
+    GMeData_me_onboarding_profile_injuryHistoryBuilder? injuryHistory,
+  ) => _$this._injuryHistory = injuryHistory;
+
+  _i3.GCurrentPain? _currentPain;
+  _i3.GCurrentPain? get currentPain => _$this._currentPain;
+  set currentPain(_i3.GCurrentPain? currentPain) =>
+      _$this._currentPain = currentPain;
+
+  _i3.GGoalTrack? _goalTrack;
+  _i3.GGoalTrack? get goalTrack => _$this._goalTrack;
+  set goalTrack(_i3.GGoalTrack? goalTrack) => _$this._goalTrack = goalTrack;
+
+  _i3.GRaceDistance? _raceDistance;
+  _i3.GRaceDistance? get raceDistance => _$this._raceDistance;
+  set raceDistance(_i3.GRaceDistance? raceDistance) =>
+      _$this._raceDistance = raceDistance;
+
+  int? _targetTimeSeconds;
+  int? get targetTimeSeconds => _$this._targetTimeSeconds;
+  set targetTimeSeconds(int? targetTimeSeconds) =>
+      _$this._targetTimeSeconds = targetTimeSeconds;
+
+  String? _goalDate;
+  String? get goalDate => _$this._goalDate;
+  set goalDate(String? goalDate) => _$this._goalDate = goalDate;
+
   GMeData_me_onboarding_profileBuilder() {
     GMeData_me_onboarding_profile._initializeBuilder(this);
   }
@@ -883,6 +1360,17 @@ class GMeData_me_onboarding_profileBuilder
       _G__typename = $v.G__typename;
       _id = $v.id;
       _dateOfBirth = $v.dateOfBirth;
+      _distanceUnit = $v.distanceUnit;
+      _weeklyDistanceMetres = $v.weeklyDistanceMetres;
+      _weeklyMinutes = $v.weeklyMinutes;
+      _longestEasyMinutes = $v.longestEasyMinutes;
+      _availability = $v.availability?.toBuilder();
+      _injuryHistory = $v.injuryHistory?.toBuilder();
+      _currentPain = $v.currentPain;
+      _goalTrack = $v.goalTrack;
+      _raceDistance = $v.raceDistance;
+      _targetTimeSeconds = $v.targetTimeSeconds;
+      _goalDate = $v.goalDate;
       _$v = null;
     }
     return this;
@@ -902,21 +1390,332 @@ class GMeData_me_onboarding_profileBuilder
   GMeData_me_onboarding_profile build() => _build();
 
   _$GMeData_me_onboarding_profile _build() {
+    _$GMeData_me_onboarding_profile _$result;
+    try {
+      _$result =
+          _$v ??
+          _$GMeData_me_onboarding_profile._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GMeData_me_onboarding_profile',
+              'G__typename',
+            ),
+            id: BuiltValueNullFieldError.checkNotNull(
+              id,
+              r'GMeData_me_onboarding_profile',
+              'id',
+            ),
+            dateOfBirth: dateOfBirth,
+            distanceUnit: distanceUnit,
+            weeklyDistanceMetres: weeklyDistanceMetres,
+            weeklyMinutes: weeklyMinutes,
+            longestEasyMinutes: longestEasyMinutes,
+            availability: _availability?.build(),
+            injuryHistory: _injuryHistory?.build(),
+            currentPain: currentPain,
+            goalTrack: goalTrack,
+            raceDistance: raceDistance,
+            targetTimeSeconds: targetTimeSeconds,
+            goalDate: goalDate,
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'availability';
+        _availability?.build();
+        _$failedField = 'injuryHistory';
+        _injuryHistory?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GMeData_me_onboarding_profile',
+          _$failedField,
+          e.toString(),
+        );
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GMeData_me_onboarding_profile_availability
+    extends GMeData_me_onboarding_profile_availability {
+  @override
+  final String G__typename;
+  @override
+  final _i3.GWeekday day;
+  @override
+  final int minutes;
+
+  factory _$GMeData_me_onboarding_profile_availability([
+    void Function(GMeData_me_onboarding_profile_availabilityBuilder)? updates,
+  ]) => (GMeData_me_onboarding_profile_availabilityBuilder()..update(updates))
+      ._build();
+
+  _$GMeData_me_onboarding_profile_availability._({
+    required this.G__typename,
+    required this.day,
+    required this.minutes,
+  }) : super._();
+  @override
+  GMeData_me_onboarding_profile_availability rebuild(
+    void Function(GMeData_me_onboarding_profile_availabilityBuilder) updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GMeData_me_onboarding_profile_availabilityBuilder toBuilder() =>
+      GMeData_me_onboarding_profile_availabilityBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GMeData_me_onboarding_profile_availability &&
+        G__typename == other.G__typename &&
+        day == other.day &&
+        minutes == other.minutes;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, day.hashCode);
+    _$hash = $jc(_$hash, minutes.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GMeData_me_onboarding_profile_availability',
+          )
+          ..add('G__typename', G__typename)
+          ..add('day', day)
+          ..add('minutes', minutes))
+        .toString();
+  }
+}
+
+class GMeData_me_onboarding_profile_availabilityBuilder
+    implements
+        Builder<
+          GMeData_me_onboarding_profile_availability,
+          GMeData_me_onboarding_profile_availabilityBuilder
+        > {
+  _$GMeData_me_onboarding_profile_availability? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  _i3.GWeekday? _day;
+  _i3.GWeekday? get day => _$this._day;
+  set day(_i3.GWeekday? day) => _$this._day = day;
+
+  int? _minutes;
+  int? get minutes => _$this._minutes;
+  set minutes(int? minutes) => _$this._minutes = minutes;
+
+  GMeData_me_onboarding_profile_availabilityBuilder() {
+    GMeData_me_onboarding_profile_availability._initializeBuilder(this);
+  }
+
+  GMeData_me_onboarding_profile_availabilityBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _day = $v.day;
+      _minutes = $v.minutes;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GMeData_me_onboarding_profile_availability other) {
+    _$v = other as _$GMeData_me_onboarding_profile_availability;
+  }
+
+  @override
+  void update(
+    void Function(GMeData_me_onboarding_profile_availabilityBuilder)? updates,
+  ) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GMeData_me_onboarding_profile_availability build() => _build();
+
+  _$GMeData_me_onboarding_profile_availability _build() {
     final _$result =
         _$v ??
-        _$GMeData_me_onboarding_profile._(
+        _$GMeData_me_onboarding_profile_availability._(
           G__typename: BuiltValueNullFieldError.checkNotNull(
             G__typename,
-            r'GMeData_me_onboarding_profile',
+            r'GMeData_me_onboarding_profile_availability',
             'G__typename',
           ),
-          id: BuiltValueNullFieldError.checkNotNull(
-            id,
-            r'GMeData_me_onboarding_profile',
-            'id',
+          day: BuiltValueNullFieldError.checkNotNull(
+            day,
+            r'GMeData_me_onboarding_profile_availability',
+            'day',
           ),
-          dateOfBirth: dateOfBirth,
+          minutes: BuiltValueNullFieldError.checkNotNull(
+            minutes,
+            r'GMeData_me_onboarding_profile_availability',
+            'minutes',
+          ),
         );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GMeData_me_onboarding_profile_injuryHistory
+    extends GMeData_me_onboarding_profile_injuryHistory {
+  @override
+  final String G__typename;
+  @override
+  final bool noPastInjuries;
+  @override
+  final BuiltList<String> injuries;
+
+  factory _$GMeData_me_onboarding_profile_injuryHistory([
+    void Function(GMeData_me_onboarding_profile_injuryHistoryBuilder)? updates,
+  ]) => (GMeData_me_onboarding_profile_injuryHistoryBuilder()..update(updates))
+      ._build();
+
+  _$GMeData_me_onboarding_profile_injuryHistory._({
+    required this.G__typename,
+    required this.noPastInjuries,
+    required this.injuries,
+  }) : super._();
+  @override
+  GMeData_me_onboarding_profile_injuryHistory rebuild(
+    void Function(GMeData_me_onboarding_profile_injuryHistoryBuilder) updates,
+  ) => (toBuilder()..update(updates)).build();
+
+  @override
+  GMeData_me_onboarding_profile_injuryHistoryBuilder toBuilder() =>
+      GMeData_me_onboarding_profile_injuryHistoryBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GMeData_me_onboarding_profile_injuryHistory &&
+        G__typename == other.G__typename &&
+        noPastInjuries == other.noPastInjuries &&
+        injuries == other.injuries;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, noPastInjuries.hashCode);
+    _$hash = $jc(_$hash, injuries.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GMeData_me_onboarding_profile_injuryHistory',
+          )
+          ..add('G__typename', G__typename)
+          ..add('noPastInjuries', noPastInjuries)
+          ..add('injuries', injuries))
+        .toString();
+  }
+}
+
+class GMeData_me_onboarding_profile_injuryHistoryBuilder
+    implements
+        Builder<
+          GMeData_me_onboarding_profile_injuryHistory,
+          GMeData_me_onboarding_profile_injuryHistoryBuilder
+        > {
+  _$GMeData_me_onboarding_profile_injuryHistory? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  bool? _noPastInjuries;
+  bool? get noPastInjuries => _$this._noPastInjuries;
+  set noPastInjuries(bool? noPastInjuries) =>
+      _$this._noPastInjuries = noPastInjuries;
+
+  ListBuilder<String>? _injuries;
+  ListBuilder<String> get injuries =>
+      _$this._injuries ??= ListBuilder<String>();
+  set injuries(ListBuilder<String>? injuries) => _$this._injuries = injuries;
+
+  GMeData_me_onboarding_profile_injuryHistoryBuilder() {
+    GMeData_me_onboarding_profile_injuryHistory._initializeBuilder(this);
+  }
+
+  GMeData_me_onboarding_profile_injuryHistoryBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _noPastInjuries = $v.noPastInjuries;
+      _injuries = $v.injuries.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GMeData_me_onboarding_profile_injuryHistory other) {
+    _$v = other as _$GMeData_me_onboarding_profile_injuryHistory;
+  }
+
+  @override
+  void update(
+    void Function(GMeData_me_onboarding_profile_injuryHistoryBuilder)? updates,
+  ) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GMeData_me_onboarding_profile_injuryHistory build() => _build();
+
+  _$GMeData_me_onboarding_profile_injuryHistory _build() {
+    _$GMeData_me_onboarding_profile_injuryHistory _$result;
+    try {
+      _$result =
+          _$v ??
+          _$GMeData_me_onboarding_profile_injuryHistory._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GMeData_me_onboarding_profile_injuryHistory',
+              'G__typename',
+            ),
+            noPastInjuries: BuiltValueNullFieldError.checkNotNull(
+              noPastInjuries,
+              r'GMeData_me_onboarding_profile_injuryHistory',
+              'noPastInjuries',
+            ),
+            injuries: injuries.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'injuries';
+        injuries.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GMeData_me_onboarding_profile_injuryHistory',
+          _$failedField,
+          e.toString(),
+        );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

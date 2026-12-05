@@ -117,6 +117,28 @@ abstract class GMeData_me_onboarding_profile
   String get id;
   @override
   String? get dateOfBirth;
+  @override
+  _i3.GDistanceUnit? get distanceUnit;
+  @override
+  int? get weeklyDistanceMetres;
+  @override
+  int? get weeklyMinutes;
+  @override
+  int? get longestEasyMinutes;
+  @override
+  BuiltList<GMeData_me_onboarding_profile_availability>? get availability;
+  @override
+  GMeData_me_onboarding_profile_injuryHistory? get injuryHistory;
+  @override
+  _i3.GCurrentPain? get currentPain;
+  @override
+  _i3.GGoalTrack? get goalTrack;
+  @override
+  _i3.GRaceDistance? get raceDistance;
+  @override
+  int? get targetTimeSeconds;
+  @override
+  String? get goalDate;
   static Serializer<GMeData_me_onboarding_profile> get serializer =>
       _$gMeDataMeOnboardingProfileSerializer;
 
@@ -131,4 +153,86 @@ abstract class GMeData_me_onboarding_profile
         GMeData_me_onboarding_profile.serializer,
         json,
       );
+}
+
+abstract class GMeData_me_onboarding_profile_availability
+    implements
+        Built<
+          GMeData_me_onboarding_profile_availability,
+          GMeData_me_onboarding_profile_availabilityBuilder
+        >,
+        _i2.GOnboardingFields_profile_availability {
+  GMeData_me_onboarding_profile_availability._();
+
+  factory GMeData_me_onboarding_profile_availability([
+    void Function(GMeData_me_onboarding_profile_availabilityBuilder b) updates,
+  ]) = _$GMeData_me_onboarding_profile_availability;
+
+  static void _initializeBuilder(
+    GMeData_me_onboarding_profile_availabilityBuilder b,
+  ) => b..G__typename = 'AvailabilityDay';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i3.GWeekday get day;
+  @override
+  int get minutes;
+  static Serializer<GMeData_me_onboarding_profile_availability>
+  get serializer => _$gMeDataMeOnboardingProfileAvailabilitySerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GMeData_me_onboarding_profile_availability.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GMeData_me_onboarding_profile_availability? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GMeData_me_onboarding_profile_availability.serializer,
+    json,
+  );
+}
+
+abstract class GMeData_me_onboarding_profile_injuryHistory
+    implements
+        Built<
+          GMeData_me_onboarding_profile_injuryHistory,
+          GMeData_me_onboarding_profile_injuryHistoryBuilder
+        >,
+        _i2.GOnboardingFields_profile_injuryHistory {
+  GMeData_me_onboarding_profile_injuryHistory._();
+
+  factory GMeData_me_onboarding_profile_injuryHistory([
+    void Function(GMeData_me_onboarding_profile_injuryHistoryBuilder b) updates,
+  ]) = _$GMeData_me_onboarding_profile_injuryHistory;
+
+  static void _initializeBuilder(
+    GMeData_me_onboarding_profile_injuryHistoryBuilder b,
+  ) => b..G__typename = 'InjuryHistory';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  bool get noPastInjuries;
+  @override
+  BuiltList<String> get injuries;
+  static Serializer<GMeData_me_onboarding_profile_injuryHistory>
+  get serializer => _$gMeDataMeOnboardingProfileInjuryHistorySerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GMeData_me_onboarding_profile_injuryHistory.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GMeData_me_onboarding_profile_injuryHistory? fromJson(
+    Map<String, dynamic> json,
+  ) => _i1.serializers.deserializeWith(
+    GMeData_me_onboarding_profile_injuryHistory.serializer,
+    json,
+  );
 }

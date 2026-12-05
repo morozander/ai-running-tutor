@@ -25,6 +25,31 @@ abstract class GOnboardingFields_profile {
   String get G__typename;
   String get id;
   String? get dateOfBirth;
+  _i1.GDistanceUnit? get distanceUnit;
+  int? get weeklyDistanceMetres;
+  int? get weeklyMinutes;
+  int? get longestEasyMinutes;
+  BuiltList<GOnboardingFields_profile_availability>? get availability;
+  GOnboardingFields_profile_injuryHistory? get injuryHistory;
+  _i1.GCurrentPain? get currentPain;
+  _i1.GGoalTrack? get goalTrack;
+  _i1.GRaceDistance? get raceDistance;
+  int? get targetTimeSeconds;
+  String? get goalDate;
+  Map<String, dynamic> toJson();
+}
+
+abstract class GOnboardingFields_profile_availability {
+  String get G__typename;
+  _i1.GWeekday get day;
+  int get minutes;
+  Map<String, dynamic> toJson();
+}
+
+abstract class GOnboardingFields_profile_injuryHistory {
+  String get G__typename;
+  bool get noPastInjuries;
+  BuiltList<String> get injuries;
   Map<String, dynamic> toJson();
 }
 
@@ -85,6 +110,28 @@ abstract class GOnboardingFieldsData_profile
   String get id;
   @override
   String? get dateOfBirth;
+  @override
+  _i1.GDistanceUnit? get distanceUnit;
+  @override
+  int? get weeklyDistanceMetres;
+  @override
+  int? get weeklyMinutes;
+  @override
+  int? get longestEasyMinutes;
+  @override
+  BuiltList<GOnboardingFieldsData_profile_availability>? get availability;
+  @override
+  GOnboardingFieldsData_profile_injuryHistory? get injuryHistory;
+  @override
+  _i1.GCurrentPain? get currentPain;
+  @override
+  _i1.GGoalTrack? get goalTrack;
+  @override
+  _i1.GRaceDistance? get raceDistance;
+  @override
+  int? get targetTimeSeconds;
+  @override
+  String? get goalDate;
   static Serializer<GOnboardingFieldsData_profile> get serializer =>
       _$gOnboardingFieldsDataProfileSerializer;
 
@@ -99,4 +146,86 @@ abstract class GOnboardingFieldsData_profile
         GOnboardingFieldsData_profile.serializer,
         json,
       );
+}
+
+abstract class GOnboardingFieldsData_profile_availability
+    implements
+        Built<
+          GOnboardingFieldsData_profile_availability,
+          GOnboardingFieldsData_profile_availabilityBuilder
+        >,
+        GOnboardingFields_profile_availability {
+  GOnboardingFieldsData_profile_availability._();
+
+  factory GOnboardingFieldsData_profile_availability([
+    void Function(GOnboardingFieldsData_profile_availabilityBuilder b) updates,
+  ]) = _$GOnboardingFieldsData_profile_availability;
+
+  static void _initializeBuilder(
+    GOnboardingFieldsData_profile_availabilityBuilder b,
+  ) => b..G__typename = 'AvailabilityDay';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  _i1.GWeekday get day;
+  @override
+  int get minutes;
+  static Serializer<GOnboardingFieldsData_profile_availability>
+  get serializer => _$gOnboardingFieldsDataProfileAvailabilitySerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i2.serializers.serializeWith(
+    GOnboardingFieldsData_profile_availability.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GOnboardingFieldsData_profile_availability? fromJson(
+    Map<String, dynamic> json,
+  ) => _i2.serializers.deserializeWith(
+    GOnboardingFieldsData_profile_availability.serializer,
+    json,
+  );
+}
+
+abstract class GOnboardingFieldsData_profile_injuryHistory
+    implements
+        Built<
+          GOnboardingFieldsData_profile_injuryHistory,
+          GOnboardingFieldsData_profile_injuryHistoryBuilder
+        >,
+        GOnboardingFields_profile_injuryHistory {
+  GOnboardingFieldsData_profile_injuryHistory._();
+
+  factory GOnboardingFieldsData_profile_injuryHistory([
+    void Function(GOnboardingFieldsData_profile_injuryHistoryBuilder b) updates,
+  ]) = _$GOnboardingFieldsData_profile_injuryHistory;
+
+  static void _initializeBuilder(
+    GOnboardingFieldsData_profile_injuryHistoryBuilder b,
+  ) => b..G__typename = 'InjuryHistory';
+
+  @override
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  @override
+  bool get noPastInjuries;
+  @override
+  BuiltList<String> get injuries;
+  static Serializer<GOnboardingFieldsData_profile_injuryHistory>
+  get serializer => _$gOnboardingFieldsDataProfileInjuryHistorySerializer;
+
+  @override
+  Map<String, dynamic> toJson() => (_i2.serializers.serializeWith(
+    GOnboardingFieldsData_profile_injuryHistory.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GOnboardingFieldsData_profile_injuryHistory? fromJson(
+    Map<String, dynamic> json,
+  ) => _i2.serializers.deserializeWith(
+    GOnboardingFieldsData_profile_injuryHistory.serializer,
+    json,
+  );
 }

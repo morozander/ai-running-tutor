@@ -4,5 +4,22 @@ fragment OnboardingFields on Onboarding {
   profile {
     id
     dateOfBirth
+    distanceUnit
+    weeklyDistanceMetres
+    weeklyMinutes
+    longestEasyMinutes
+    availability {
+      day
+      minutes
+    }
+    injuryHistory {
+      noPastInjuries
+      injuries
+    }
+    currentPain
+    goalTrack
+    raceDistance
+    targetTimeSeconds
+    goalDate
   }
 }

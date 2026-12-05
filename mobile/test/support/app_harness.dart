@@ -95,11 +95,13 @@ const everyRequiredFact = [
   'GOAL_TRACK',
 ];
 
-/// An `Onboarding` as the API sends it. A [dateOfBirth] comes with a profile.
+/// An `Onboarding` as the API sends it. A [dateOfBirth] comes with a profile,
+/// which holds [facts] and nothing else that was not given.
 Map<String, Object?> onboardingReply(
   String state, [
   List<String> missingFacts = const [],
   String? dateOfBirth,
+  Map<String, Object?> facts = const {},
 ]) => {
   '__typename': 'Onboarding',
   'state': state,
@@ -110,13 +112,46 @@ Map<String, Object?> onboardingReply(
           '__typename': 'RunnerProfile',
           'id': 'profile-1',
           'dateOfBirth': dateOfBirth,
+          'distanceUnit': null,
+          'weeklyDistanceMetres': null,
+          'weeklyMinutes': null,
+          'longestEasyMinutes': null,
+          'availability': null,
+          'injuryHistory': null,
+          'currentPain': null,
+          'goalTrack': null,
+          'raceDistance': null,
+          'targetTimeSeconds': null,
+          'goalDate': null,
+          ...facts,
         },
 };
 
-/// The API's answer to a save of About you that it accepted.
-Map<String, Object?> saved(Map<String, Object?> onboarding) => {
-  'data': {'__typename': 'Mutation', 'saveAboutYou': onboarding},
+/// A profile's `availability` as the API sends it.
+List<Object?> availabilityReply(Map<String, int> minutesByDay) => [
+  for (final MapEntry(:key, :value) in minutesByDay.entries)
+    {'__typename': 'AvailabilityDay', 'day': key, 'minutes': value},
+];
+
+/// A profile's health facts as the API sends them. No [injuries] is the answer
+/// "none".
+Map<String, Object?> healthReply(
+  String currentPain, [
+  List<String> injuries = const [],
+]) => {
+  'injuryHistory': {
+    '__typename': 'InjuryHistory',
+    'noPastInjuries': injuries.isEmpty,
+    'injuries': injuries,
+  },
+  'currentPain': currentPain,
 };
+
+/// The API's answer to a [mutation] it accepted.
+Map<String, Object?> saved(String mutation, Map<String, Object?> onboarding) =>
+    {
+      'data': {'__typename': 'Mutation', mutation: onboarding},
+    };
 
 /// The API's answer to a request it refused.
 Map<String, Object?> refused(String code, {String? field, String? message}) => {
@@ -252,10 +287,37 @@ Future<void> signOut(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Taps a radio button or checkbox by its label.
+Future<void> choose(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label));
+  await tester.pump();
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
+Finder textField(String label) => find.widgetWithText(TextField, label);
+
+/// [message] as shown by the field labelled [label].
+Finder errorBeside(String label, String message) =>
+    find.descendant(of: textField(label), matching: find.text(message));
+
+/// What the field labelled [label] holds.
+String typed(WidgetTester tester, String label) =>
+    tester.widget<TextField>(textField(label)).controller!.text;
+
+/// `days` from today, on the runner's own calendar.
+String localDate(int days) {
+  final now = DateTime.now();
+  final date = DateTime(now.year, now.month, now.day + days);
+  return date.toIso8601String().substring(0, 10);
+}
+
 /// What a deep link would do.
 Future<void> navigate(WidgetTester tester, String location) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(location);
   await tester.pumpAndSettle();
 }
+
+const saveFailed = "We couldn't save your answer. Try again.";
 
 final signInScreen = find.widgetWithText(AppBar, 'Sign in');
