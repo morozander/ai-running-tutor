@@ -16,7 +16,11 @@ import {
   OnboardingStep,
   Weekday,
 } from './onboarding.enums';
-import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
+import {
+  FACTS_MISSING_REFUSAL,
+  ONBOARDING_REFUSALS,
+  OnboardingRefusedException,
+} from './onboarding-refused.exception';
 import { PastRace, type PastRaceAnswer } from './past-race.entity';
 import { assertRaceTime, RaceDistance } from './race-distance';
 
@@ -186,6 +190,10 @@ export class RunnerProfile extends BaseEntity {
   @Embedded(() => HeartRateMeasurement, { nullable: true, object: true })
   measuredMaxHeartRate?: HeartRateMeasurement | null;
 
+  /** When the runner pressed Finish. The onboarding state says what it means. */
+  @Property({ type: 'datetime', nullable: true })
+  finishedAt?: Date;
+
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
     profile.account = accountId;
@@ -212,6 +220,7 @@ export class RunnerProfile extends BaseEntity {
   onboardingState(now: Date): OnboardingState {
     if (this.isUnder18(now)) return OnboardingState.UNDER_18;
     if (this.currentPain === CurrentPain.SHARP) return OnboardingState.SHARP_PAIN;
+    if (this.finishedAt && this.missingFacts().length === 0) return OnboardingState.COMPLETE;
     return OnboardingState.IN_PROGRESS;
   }
 
@@ -333,6 +342,18 @@ export class RunnerProfile extends BaseEntity {
     this.hasHeartRateMonitor = input.hasHeartRateMonitor ?? null;
     this.lactateThresholdHeartRate = lactateThresholdHeartRate;
     this.measuredMaxHeartRate = measuredMaxHeartRate;
+  }
+
+  /**
+   * Completes onboarding. Refused while a required fact is missing. Pressing it again
+   * changes nothing, so it is safe to repeat.
+   */
+  finish(now: Date): void {
+    this.assertAccepts(OnboardingStep.FINISH, now);
+    if (this.missingFacts().length > 0) {
+      throw new OnboardingRefusedException(FACTS_MISSING_REFUSAL);
+    }
+    this.finishedAt ??= now;
   }
 
   private trainsOn(day: Weekday): boolean {

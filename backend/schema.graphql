@@ -119,6 +119,9 @@ enum MissingFact {
 }
 
 type Mutation {
+  """Press Finish, which completes onboarding"""
+  finishOnboarding: Onboarding!
+
   """Generate a presigned URL for uploading a file directly to S3"""
   getPresignedUploadUrl(input: PresignedUploadUrlInput!): PresignedUploadUrlResponse!
 
