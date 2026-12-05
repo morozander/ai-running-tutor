@@ -44,9 +44,6 @@ describe('Authentication (e2e)', () => {
 
     // Hand the verifier the public key, so no request leaves the test.
     app.get<IdTokenVerifier>(ID_TOKEN_VERIFIER).cacheJwks(testJwks);
-
-    const em = app.get(MikroORM).em.fork();
-    await em.persistAndFlush(User.create({ id: sub, email, firstName: 'Test' }));
   });
 
   afterAll(async () => {

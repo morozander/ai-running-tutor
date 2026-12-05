@@ -82,7 +82,7 @@ type Query {
   """Generate a presigned URL for downloading a file from S3"""
   getPresignedDownloadUrl(input: PresignedDownloadUrlInput!): PresignedDownloadUrlResponse!
 
-  """Get the currently authenticated user"""
+  """Get the currently authenticated user, creating it on first use"""
   me: User!
 
   """Get a user by ID (admin only)"""
@@ -114,11 +114,11 @@ input ResendVerificationInput {
 type User {
   createdAt: DateTime!
   email: String!
-  firstName: String!
+  firstName: String
   fullName: String!
   id: ID!
   lastLoginAt: DateTime
-  lastName: String!
+  lastName: String
   role: UserRole!
   updatedAt: DateTime!
 }

@@ -5,14 +5,6 @@ import { User, UserRole } from '@modules/domain/user/entities/user.entity';
 export class UserSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const users = [
-      // The cognito-local seed account (cognito-local/seed/): the id is its `sub`.
-      {
-        id: '8b9f4f03-2a3f-4aa0-8af9-57c5ac0479bc',
-        email: 'test@ai-running-tutor.local',
-        firstName: 'Test',
-        lastName: 'Runner',
-        role: UserRole.USER,
-      },
       {
         id: '5a0c7a2a-c8b5-4434-85b9-b7c959de7c20',
         email: 'admin@example.com',

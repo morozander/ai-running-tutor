@@ -98,14 +98,17 @@ describe('User Entity', () => {
       expect(user.role).toBe(UserRole.ADMIN);
     });
 
-    it('should handle empty lastName', () => {
-      const user = User.create({
-        id: 'cognito-sub-123',
-        email: 'test@example.com',
-        firstName: 'Test',
-      });
+    it('should need only an id and an email', () => {
+      const user = User.create({ id: 'cognito-sub-123', email: 'test@example.com' });
 
-      expect(user.lastName).toBe('');
+      expect(user.firstName).toBeUndefined();
+      expect(user.lastName).toBeUndefined();
+    });
+
+    it('should treat a blank lastName as none', () => {
+      const user = User.create({ ...validUserParams, lastName: '  ' });
+
+      expect(user.lastName).toBeUndefined();
     });
   });
 
@@ -115,13 +118,14 @@ describe('User Entity', () => {
       expect(user.fullName).toBe('Test User');
     });
 
-    it('should handle empty lastName', () => {
-      const user = User.create({
-        id: 'cognito-sub-123',
-        email: 'test@example.com',
-        firstName: 'Test',
-      });
-      expect(user.fullName).toBe('Test');
+    it.each([
+      [{ firstName: 'Test' }, 'Test'],
+      [{ lastName: 'User' }, 'User'],
+      [{}, ''],
+    ])('should handle missing names: %o', (names, expected) => {
+      const user = User.create({ id: 'cognito-sub-123', email: 'test@example.com', ...names });
+
+      expect(user.fullName).toBe(expected);
     });
   });
 

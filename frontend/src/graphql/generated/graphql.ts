@@ -118,7 +118,7 @@ export type Query = {
   __typename?: "Query"
   /** Generate a presigned URL for downloading a file from S3 */
   getPresignedDownloadUrl: PresignedDownloadUrlResponse
-  /** Get the currently authenticated user */
+  /** Get the currently authenticated user, creating it on first use */
   me: User
   /** Get a user by ID (admin only) */
   user: User
@@ -159,11 +159,11 @@ export type User = {
   __typename?: "User"
   createdAt: Scalars["DateTime"]["output"]
   email: Scalars["String"]["output"]
-  firstName: Scalars["String"]["output"]
+  firstName?: Maybe<Scalars["String"]["output"]>
   fullName: Scalars["String"]["output"]
   id: Scalars["ID"]["output"]
   lastLoginAt?: Maybe<Scalars["DateTime"]["output"]>
-  lastName: Scalars["String"]["output"]
+  lastName?: Maybe<Scalars["String"]["output"]>
   role: UserRole
   updatedAt: Scalars["DateTime"]["output"]
 }

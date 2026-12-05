@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { Hub } from "aws-amplify/utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -27,6 +27,7 @@ const meReply = () => reply({ data: { me: { __typename: "User", id: "account-1" 
 const rejection = (code: string) => () => reply({ data: null, errors: [{ message: "Rejected", extensions: { code } }] })
 
 const sentTokens = () => fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers).get("authorization"))
+const sentOperations = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).operationName)
 
 function signedIn() {
   amplify.getCurrentUser.mockResolvedValue({ userId: "account-1", username: "account-1" })
@@ -161,6 +162,30 @@ describe("signing in", () => {
 
     expect(await screen.findByText("id: account-1")).toBeInTheDocument()
     expect(amplify.signIn).toHaveBeenCalledWith({ username: "test@ai-running-tutor.local", password: "Test1234!" })
+  })
+
+  it("asks the API who the account is after every sign-in, not once per page load", async () => {
+    await renderApp("/login")
+    await submitSignIn()
+    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
+    await submitSignIn()
+
+    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    await waitFor(() => expect(sentOperations()).toEqual(["Me", "Me"]))
+  })
+
+  it("asks the API who the account is even when sign-in lands on a page that doesn't need it", async () => {
+    await renderApp("/blog")
+    await screen.findByRole("button", { name: "Login" })
+    expect(sentOperations()).toEqual([])
+
+    signedIn()
+    act(() => Hub.dispatch("auth", { event: "signedIn" }))
+
+    await waitFor(() => expect(sentOperations()).toEqual(["Me"]))
+    expect(sentTokens()).toEqual(["Bearer id-token"])
   })
 
   it("uses the flow type from the env when one is set", async () => {

@@ -1,4 +1,3 @@
-import { CurrentUser, type CurrentUserPayload } from '@core/auth/decorators/current-user.decorator';
 import { Roles } from '@core/auth/decorators/roles.decorator';
 import { AuthGuard } from '@core/auth/guards/auth.guard';
 import { RolesGuard } from '@core/auth/guards/roles.guard';
@@ -18,7 +17,7 @@ import { RegistrationService } from '../services/registration.service';
 /**
  * GraphQL resolver for registration feature
  *
- * Handles user registration, email verification, and user queries.
+ * Handles user registration, email verification, and the admin user query.
  */
 @Resolver(() => User)
 export class RegistrationResolver {
@@ -66,19 +65,6 @@ export class RegistrationResolver {
     @Args('input') input: ResendVerificationInput,
   ): Promise<ConfirmationResponse> {
     return this.registrationService.resendVerificationCode(input);
-  }
-
-  /**
-   * Get current user profile
-   *
-   * Requires authentication.
-   */
-  @Query(() => User, {
-    description: 'Get the currently authenticated user',
-  })
-  @UseGuards(AuthGuard)
-  async me(@CurrentUser() currentUser: CurrentUserPayload): Promise<User> {
-    return this.userService.findById(currentUser.userId);
   }
 
   /**
