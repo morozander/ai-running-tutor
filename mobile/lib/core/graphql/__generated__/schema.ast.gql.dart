@@ -105,6 +105,66 @@ const DistanceUnit = _i1.EnumTypeDefinitionNode(
     ),
   ],
 );
+const GoalInput = _i1.InputObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'GoalInput'),
+  directives: [],
+  fields: [
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'goalDate'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: false,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'goalTrack'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'GoalTrack'),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'raceDistance'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'RaceDistance'),
+        isNonNull: false,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'targetTimeSeconds'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Int'),
+        isNonNull: false,
+      ),
+      defaultValue: null,
+    ),
+  ],
+);
+const GoalTrack = _i1.EnumTypeDefinitionNode(
+  name: _i1.NameNode(value: 'GoalTrack'),
+  directives: [],
+  values: [
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'FINISH_LINE'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'LONGEVITY'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'PERFORMANCE'),
+      directives: [],
+    ),
+  ],
+);
 const MissingFact = _i1.EnumTypeDefinitionNode(
   name: _i1.NameNode(value: 'MissingFact'),
   directives: [],
@@ -199,6 +259,25 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
           directives: [],
           type: _i1.NamedTypeNode(
             name: _i1.NameNode(value: 'AvailabilityInput'),
+            isNonNull: true,
+          ),
+          defaultValue: null,
+        ),
+      ],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Onboarding'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'saveGoal'),
+      directives: [],
+      args: [
+        _i1.InputValueDefinitionNode(
+          name: _i1.NameNode(value: 'input'),
+          directives: [],
+          type: _i1.NamedTypeNode(
+            name: _i1.NameNode(value: 'GoalInput'),
             isNonNull: true,
           ),
           defaultValue: null,
@@ -454,6 +533,28 @@ const Query = _i1.ObjectTypeDefinitionNode(
     ),
   ],
 );
+const RaceDistance = _i1.EnumTypeDefinitionNode(
+  name: _i1.NameNode(value: 'RaceDistance'),
+  directives: [],
+  values: [
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'FIVE_K'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'HALF_MARATHON'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'MARATHON'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'TEN_K'),
+      directives: [],
+    ),
+  ],
+);
 const RunnerProfile = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'RunnerProfile'),
   directives: [],
@@ -499,6 +600,24 @@ const RunnerProfile = _i1.ObjectTypeDefinitionNode(
       ),
     ),
     _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'goalDate'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: false,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'goalTrack'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'GoalTrack'),
+        isNonNull: false,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'id'),
       directives: [],
       args: [],
@@ -506,6 +625,24 @@ const RunnerProfile = _i1.ObjectTypeDefinitionNode(
     ),
     _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'longestEasyMinutes'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Int'),
+        isNonNull: false,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'raceDistance'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'RaceDistance'),
+        isNonNull: false,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'targetTimeSeconds'),
       directives: [],
       args: [],
       type: _i1.NamedTypeNode(
@@ -734,6 +871,8 @@ const document = _i1.DocumentNode(
     AvailabilityInput,
     DateTime,
     DistanceUnit,
+    GoalInput,
+    GoalTrack,
     MissingFact,
     Mutation,
     Onboarding,
@@ -743,6 +882,7 @@ const document = _i1.DocumentNode(
     PresignedUploadUrlInput,
     PresignedUploadUrlResponse,
     Query,
+    RaceDistance,
     RunnerProfile,
     RunningNowInput,
     User,

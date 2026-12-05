@@ -34,6 +34,21 @@ enum DistanceUnit {
   MILES
 }
 
+input GoalInput {
+  """YYYY-MM-DD, after today"""
+  goalDate: String
+  goalTrack: GoalTrack!
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
+}
+
+"""The runner's current intent"""
+enum GoalTrack {
+  FINISH_LINE
+  LONGEVITY
+  PERFORMANCE
+}
+
 """A required fact the runner has not given yet"""
 enum MissingFact {
   AVAILABILITY
@@ -56,6 +71,9 @@ type Mutation {
 
   """Save the Availability step of onboarding"""
   saveAvailability(input: AvailabilityInput!): Onboarding!
+
+  """Save the Goal step of onboarding"""
+  saveGoal(input: GoalInput!): Onboarding!
 
   """Save the Your running now step of onboarding"""
   saveRunningNow(input: RunningNowInput!): Onboarding!
@@ -110,6 +128,14 @@ type Query {
   user(id: ID!): User!
 }
 
+"""A race distance"""
+enum RaceDistance {
+  FIVE_K
+  HALF_MARATHON
+  MARATHON
+  TEN_K
+}
+
 type RunnerProfile {
   """In week order"""
   availability: [AvailabilityDay!]
@@ -118,10 +144,16 @@ type RunnerProfile {
   """YYYY-MM-DD"""
   dateOfBirth: String
   distanceUnit: DistanceUnit
+
+  """YYYY-MM-DD"""
+  goalDate: String
+  goalTrack: GoalTrack
   id: ID!
 
   """The longest continuous easy running"""
   longestEasyMinutes: Int
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
   updatedAt: DateTime!
 
   """Null when weekly running is given as time"""

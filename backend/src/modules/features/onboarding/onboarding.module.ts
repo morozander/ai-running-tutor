@@ -3,6 +3,7 @@ import { UserModule } from '@modules/domain/user/user.module';
 import { Module } from '@nestjs/common';
 import { AboutYouResolver } from './resolvers/about-you.resolver';
 import { AvailabilityResolver } from './resolvers/availability.resolver';
+import { GoalResolver } from './resolvers/goal.resolver';
 import { RunningNowResolver } from './resolvers/running-now.resolver';
 import { UserOnboardingResolver } from './resolvers/user-onboarding.resolver';
 import { OnboardingService } from './services/onboarding.service';
@@ -20,6 +21,7 @@ import { OnboardingService } from './services/onboarding.service';
     AboutYouResolver,
     RunningNowResolver,
     AvailabilityResolver,
+    GoalResolver,
   ],
 })
 export class OnboardingModule {}

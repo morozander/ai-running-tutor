@@ -42,6 +42,17 @@ export type AvailabilityInput = {
 /** The unit a runner reads distances in */
 export type DistanceUnit = "KILOMETRES" | "MILES"
 
+export type GoalInput = {
+  /** YYYY-MM-DD, after today */
+  goalDate?: InputMaybe<Scalars["String"]["input"]>
+  goalTrack: GoalTrack
+  raceDistance?: InputMaybe<RaceDistance>
+  targetTimeSeconds?: InputMaybe<Scalars["Int"]["input"]>
+}
+
+/** The runner's current intent */
+export type GoalTrack = "FINISH_LINE" | "LONGEVITY" | "PERFORMANCE"
+
 /** A required fact the runner has not given yet */
 export type MissingFact =
   | "AVAILABILITY"
@@ -62,6 +73,8 @@ export type Mutation = {
   saveAboutYou: Onboarding
   /** Save the Availability step of onboarding */
   saveAvailability: Onboarding
+  /** Save the Goal step of onboarding */
+  saveGoal: Onboarding
   /** Save the Your running now step of onboarding */
   saveRunningNow: Onboarding
 }
@@ -76,6 +89,10 @@ export type MutationsaveAboutYouArgs = {
 
 export type MutationsaveAvailabilityArgs = {
   input: AvailabilityInput
+}
+
+export type MutationsaveGoalArgs = {
+  input: GoalInput
 }
 
 export type MutationsaveRunningNowArgs = {
@@ -134,6 +151,9 @@ export type QueryuserArgs = {
   id: Scalars["ID"]["input"]
 }
 
+/** A race distance */
+export type RaceDistance = "FIVE_K" | "HALF_MARATHON" | "MARATHON" | "TEN_K"
+
 export type RunnerProfile = {
   __typename?: "RunnerProfile"
   /** In week order */
@@ -142,9 +162,14 @@ export type RunnerProfile = {
   /** YYYY-MM-DD */
   dateOfBirth?: Maybe<Scalars["String"]["output"]>
   distanceUnit?: Maybe<DistanceUnit>
+  /** YYYY-MM-DD */
+  goalDate?: Maybe<Scalars["String"]["output"]>
+  goalTrack?: Maybe<GoalTrack>
   id: Scalars["ID"]["output"]
   /** The longest continuous easy running */
   longestEasyMinutes?: Maybe<Scalars["Int"]["output"]>
+  raceDistance?: Maybe<RaceDistance>
+  targetTimeSeconds?: Maybe<Scalars["Int"]["output"]>
   updatedAt: Scalars["DateTime"]["output"]
   /** Null when weekly running is given as time */
   weeklyDistanceMetres?: Maybe<Scalars["Int"]["output"]>
@@ -200,6 +225,12 @@ export type SaveAvailabilityMutationVariables = Exact<{
 
 export type SaveAvailabilityMutation = { __typename?: "Mutation"; saveAvailability: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
 
+export type SaveGoalMutationVariables = Exact<{
+  input: GoalInput
+}>
+
+export type SaveGoalMutation = { __typename?: "Mutation"; saveGoal: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
 export type OnboardingFieldsFragment = {
   __typename?: "Onboarding"
   state: OnboardingState
@@ -212,6 +243,10 @@ export type OnboardingFieldsFragment = {
     weeklyDistanceMetres?: number | null
     weeklyMinutes?: number | null
     longestEasyMinutes?: number | null
+    goalTrack?: GoalTrack | null
+    raceDistance?: RaceDistance | null
+    targetTimeSeconds?: number | null
+    goalDate?: string | null
     availability?: Array<{ __typename?: "AvailabilityDay"; day: Weekday; minutes: number }> | null
   } | null
 }
@@ -260,6 +295,10 @@ export const OnboardingFieldsFragmentDoc = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -337,6 +376,10 @@ export const SaveAboutYouDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -403,6 +446,10 @@ export const SaveRunningNowDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -469,6 +516,10 @@ export const SaveAvailabilityDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -477,6 +528,76 @@ export const SaveAvailabilityDocument = {
     },
   ],
 } as unknown as DocumentNode<SaveAvailabilityMutation, SaveAvailabilityMutationVariables>
+export const SaveGoalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveGoal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GoalInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveGoal" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveGoalMutation, SaveGoalMutationVariables>
 export const MeDocument = {
   kind: "Document",
   definitions: [
@@ -543,6 +664,10 @@ export const MeDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },

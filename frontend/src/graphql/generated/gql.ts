@@ -18,7 +18,8 @@ type Documents = {
   "\n  \n  mutation SaveAboutYou($input: AboutYouInput!) {\n    saveAboutYou(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": typeof types.SaveAboutYouDocument
   "\n  \n  mutation SaveRunningNow($input: RunningNowInput!) {\n    saveRunningNow(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": typeof types.SaveRunningNowDocument
   "\n  \n  mutation SaveAvailability($input: AvailabilityInput!) {\n    saveAvailability(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": typeof types.SaveAvailabilityDocument
-  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n    }\n  }\n": typeof types.OnboardingFields
+  "\n  \n  mutation SaveGoal($input: GoalInput!) {\n    saveGoal(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": typeof types.SaveGoalDocument
+  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n      goalTrack\n      raceDistance\n      targetTimeSeconds\n      goalDate\n    }\n  }\n": typeof types.OnboardingFields
   "\n  fragment UserFields on User {\n    id\n  }\n": typeof types.UserFields
   "\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n": typeof types.MeDocument
 }
@@ -29,7 +30,8 @@ const documents: Documents = {
     types.SaveRunningNowDocument,
   "\n  \n  mutation SaveAvailability($input: AvailabilityInput!) {\n    saveAvailability(input: $input) {\n      ...OnboardingFields\n    }\n  }\n":
     types.SaveAvailabilityDocument,
-  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n    }\n  }\n":
+  "\n  \n  mutation SaveGoal($input: GoalInput!) {\n    saveGoal(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": types.SaveGoalDocument,
+  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n      goalTrack\n      raceDistance\n      targetTimeSeconds\n      goalDate\n    }\n  }\n":
     types.OnboardingFields,
   "\n  fragment UserFields on User {\n    id\n  }\n": types.UserFields,
   "\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n": types.MeDocument,
@@ -71,8 +73,14 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n    }\n  }\n"]
+  source: "\n  \n  mutation SaveGoal($input: GoalInput!) {\n    saveGoal(input: $input) {\n      ...OnboardingFields\n    }\n  }\n",
+): (typeof documents)["\n  \n  mutation SaveGoal($input: GoalInput!) {\n    saveGoal(input: $input) {\n      ...OnboardingFields\n    }\n  }\n"]
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n      goalTrack\n      raceDistance\n      targetTimeSeconds\n      goalDate\n    }\n  }\n",
+): (typeof documents)["\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n      distanceUnit\n      weeklyDistanceMetres\n      weeklyMinutes\n      longestEasyMinutes\n      availability {\n        day\n        minutes\n      }\n      goalTrack\n      raceDistance\n      targetTimeSeconds\n      goalDate\n    }\n  }\n"]
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -19,6 +19,10 @@ export const ONBOARDING_FIELDS = gql`
         day
         minutes
       }
+      goalTrack
+      raceDistance
+      targetTimeSeconds
+      goalDate
     }
   }
 `

@@ -1,4 +1,4 @@
-import type { MissingFact, OnboardingState, RunnerProfile } from "@/graphql/generated/graphql"
+import type { GoalTrack, MissingFact, OnboardingState, RaceDistance, RunnerProfile } from "@/graphql/generated/graphql"
 
 export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "DATE_OF_BIRTH",
@@ -10,7 +10,20 @@ export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "GOAL_TRACK",
 ]
 
-type ProfileFacts = Partial<Pick<RunnerProfile, "distanceUnit" | "weeklyDistanceMetres" | "weeklyMinutes" | "longestEasyMinutes" | "availability">>
+type ProfileFacts = Partial<
+  Pick<
+    RunnerProfile,
+    | "distanceUnit"
+    | "weeklyDistanceMetres"
+    | "weeklyMinutes"
+    | "longestEasyMinutes"
+    | "availability"
+    | "goalTrack"
+    | "raceDistance"
+    | "targetTimeSeconds"
+    | "goalDate"
+  >
+>
 
 export const profileReply = (dateOfBirth: string | null, facts: ProfileFacts = {}) => ({
   __typename: "RunnerProfile",
@@ -21,6 +34,10 @@ export const profileReply = (dateOfBirth: string | null, facts: ProfileFacts = {
   weeklyMinutes: null,
   longestEasyMinutes: null,
   availability: null,
+  goalTrack: null as GoalTrack | null,
+  raceDistance: null as RaceDistance | null,
+  targetTimeSeconds: null as number | null,
+  goalDate: null as string | null,
   ...facts,
 })
 
