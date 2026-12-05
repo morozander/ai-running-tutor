@@ -11,7 +11,17 @@ export async function migrateTestDatabase(): Promise<void> {
     migrations: { ...config.migrations, snapshot: false },
   });
   try {
-    await orm.getMigrator().up();
+    const connection = orm.em.getConnection();
+    // Test files start together: one migrates while the others wait their turn.
+    await connection.transactional(async (lock) => {
+      await connection.execute(
+        "select pg_advisory_xact_lock(hashtext('test-migrations'))",
+        [],
+        'run',
+        lock,
+      );
+      await orm.getMigrator().up();
+    });
   } finally {
     await orm.close();
   }

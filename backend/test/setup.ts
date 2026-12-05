@@ -13,7 +13,8 @@ process.env.RDS_DATABASE_HOST = 'localhost';
 process.env.RDS_DATABASE_PORT = '5433';
 process.env.RDS_DATABASE_USERNAME = 'postgres';
 process.env.RDS_DATABASE_PASSWORD = 'postgres';
-process.env.RDS_DATABASE_NAME = 'app_database_test';
+// A run beside others names its own database, so they don't share rows or migrations.
+process.env.RDS_DATABASE_NAME ||= 'app_database_test';
 process.env.LOG_LEVEL = 'error';
 
 // Suppress console output during tests (optional)
