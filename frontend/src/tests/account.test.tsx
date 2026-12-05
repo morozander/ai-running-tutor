@@ -3,6 +3,7 @@ import { Hub } from "aws-amplify/utils"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { graphqlResponse, meData } from "@/tests/onboarding-fixtures"
 import renderApp from "@/tests/render-app"
 
 // Only Amplify's auth module (Cognito) and the network are faked.
@@ -23,8 +24,7 @@ const fetchMock = vi.fn<typeof fetch>()
 const EMAIL = "runner@example.test"
 const PASSWORD = "Passw0rdx"
 
-const meReply = () =>
-  Promise.resolve(new Response(JSON.stringify({ data: { me: { __typename: "User", id: "account-1" } } }), { headers: { "content-type": "application/json" } }))
+const meReply = () => graphqlResponse({ data: meData() })
 const sentOperations = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).operationName)
 
 function signedIn() {

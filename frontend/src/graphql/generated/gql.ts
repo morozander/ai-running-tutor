@@ -15,12 +15,18 @@ import * as types from "./graphql"
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+  "\n  \n  mutation SaveAboutYou($input: AboutYouInput!) {\n    saveAboutYou(input: $input) {\n      ...OnboardingFields\n    }\n  }\n": typeof types.SaveAboutYouDocument
+  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n    }\n  }\n": typeof types.OnboardingFields
   "\n  fragment UserFields on User {\n    id\n  }\n": typeof types.UserFields
-  "\n  \n  query Me {\n    me {\n      ...UserFields\n    }\n  }\n": typeof types.MeDocument
+  "\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n": typeof types.MeDocument
 }
 const documents: Documents = {
+  "\n  \n  mutation SaveAboutYou($input: AboutYouInput!) {\n    saveAboutYou(input: $input) {\n      ...OnboardingFields\n    }\n  }\n":
+    types.SaveAboutYouDocument,
+  "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n    }\n  }\n":
+    types.OnboardingFields,
   "\n  fragment UserFields on User {\n    id\n  }\n": types.UserFields,
-  "\n  \n  query Me {\n    me {\n      ...UserFields\n    }\n  }\n": types.MeDocument,
+  "\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n": types.MeDocument,
 }
 
 /**
@@ -40,13 +46,25 @@ export function graphql(source: string): unknown
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(
+  source: "\n  \n  mutation SaveAboutYou($input: AboutYouInput!) {\n    saveAboutYou(input: $input) {\n      ...OnboardingFields\n    }\n  }\n",
+): (typeof documents)["\n  \n  mutation SaveAboutYou($input: AboutYouInput!) {\n    saveAboutYou(input: $input) {\n      ...OnboardingFields\n    }\n  }\n"]
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n    }\n  }\n",
+): (typeof documents)["\n  fragment OnboardingFields on Onboarding {\n    state\n    missingFacts\n    profile {\n      id\n      dateOfBirth\n    }\n  }\n"]
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  fragment UserFields on User {\n    id\n  }\n"): (typeof documents)["\n  fragment UserFields on User {\n    id\n  }\n"]
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: "\n  \n  query Me {\n    me {\n      ...UserFields\n    }\n  }\n",
-): (typeof documents)["\n  \n  query Me {\n    me {\n      ...UserFields\n    }\n  }\n"]
+  source: "\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n",
+): (typeof documents)["\n  \n  \n  query Me {\n    me {\n      ...UserFields\n      onboarding {\n        ...OnboardingFields\n      }\n    }\n  }\n"]
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {}

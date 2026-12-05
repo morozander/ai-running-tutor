@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { Hub } from "aws-amplify/utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { meData } from "@/tests/onboarding-fixtures"
 import renderApp from "@/tests/render-app"
 
 // Only Amplify's auth module (Cognito) and the network are faked.
@@ -23,7 +24,7 @@ const session = (idToken: string) => ({
 })
 
 const reply = (body: object) => Promise.resolve(new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } }))
-const meReply = () => reply({ data: { me: { __typename: "User", id: "account-1" } } })
+const meReply = () => reply({ data: meData() })
 const rejection = (code: string) => () => reply({ data: null, errors: [{ message: "Rejected", extensions: { code } }] })
 
 const sentTokens = () => fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers).get("authorization"))
@@ -170,8 +171,7 @@ describe("the dashboard's guarded API call", () => {
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("Error occurred.")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Dashboard page" })).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't load your account.")
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(amplify.signOut).not.toHaveBeenCalled()
   })
@@ -241,7 +241,7 @@ describe("signing in", () => {
     fetchMock.mockImplementation(() => new Promise<Response>(() => {}))
     await submitSignIn()
 
-    expect(await screen.findByRole("heading", { name: "Dashboard page" })).toBeInTheDocument()
+    expect(await screen.findByRole("img", { name: "Loading" })).toBeInTheDocument()
     expect(screen.queryByText("id: account-1")).not.toBeInTheDocument()
   })
 

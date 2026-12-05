@@ -72,7 +72,13 @@ const errorLink = new ErrorLink(({ error, result, forward, operation }) => {
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, httpLink]),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      // Only ever the signed-in account's own, and it has no id: one entry, so a
+      // mutation's answer is what `me` reads next.
+      Onboarding: { keyFields: [] },
+    },
+  }),
 })
 
 // Nothing one account was told may answer for the next one.

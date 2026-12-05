@@ -18,15 +18,49 @@ export type Scalars = {
   DateTime: { input: any; output: any }
 }
 
+export type AboutYouInput = {
+  /** YYYY-MM-DD */
+  dateOfBirth: Scalars["String"]["input"]
+}
+
+/** A required fact the runner has not given yet */
+export type MissingFact =
+  | "AVAILABILITY"
+  | "CURRENT_PAIN"
+  | "DATE_OF_BIRTH"
+  | "GOAL_TRACK"
+  | "INJURY_HISTORY"
+  | "LONGEST_EASY_TIME"
+  | "RACE_DISTANCE"
+  | "TARGET_TIME"
+  | "WEEKLY_VOLUME"
+
 export type Mutation = {
   __typename?: "Mutation"
   /** Generate a presigned URL for uploading a file directly to S3 */
   getPresignedUploadUrl: PresignedUploadUrlResponse
+  /** Save the About you step of onboarding */
+  saveAboutYou: Onboarding
 }
 
 export type MutationgetPresignedUploadUrlArgs = {
   input: PresignedUploadUrlInput
 }
+
+export type MutationsaveAboutYouArgs = {
+  input: AboutYouInput
+}
+
+export type Onboarding = {
+  __typename?: "Onboarding"
+  missingFacts: Array<MissingFact>
+  /** Null while not started */
+  profile?: Maybe<RunnerProfile>
+  state: OnboardingState
+}
+
+/** Where an account stands in onboarding */
+export type OnboardingState = "COMPLETE" | "IN_PROGRESS" | "NOT_STARTED" | "SHARP_PAIN" | "UNDER_18"
 
 export type PresignedDownloadUrlInput = {
   key: Scalars["String"]["input"]
@@ -69,6 +103,15 @@ export type QueryuserArgs = {
   id: Scalars["ID"]["input"]
 }
 
+export type RunnerProfile = {
+  __typename?: "RunnerProfile"
+  createdAt: Scalars["DateTime"]["output"]
+  /** YYYY-MM-DD */
+  dateOfBirth?: Maybe<Scalars["String"]["output"]>
+  id: Scalars["ID"]["output"]
+  updatedAt: Scalars["DateTime"]["output"]
+}
+
 export type User = {
   __typename?: "User"
   createdAt: Scalars["DateTime"]["output"]
@@ -78,6 +121,8 @@ export type User = {
   id: Scalars["ID"]["output"]
   lastLoginAt?: Maybe<Scalars["DateTime"]["output"]>
   lastName?: Maybe<Scalars["String"]["output"]>
+  /** Readable by the account itself only */
+  onboarding: Onboarding
   role: UserRole
   updatedAt: Scalars["DateTime"]["output"]
 }
@@ -85,12 +130,56 @@ export type User = {
 /** User role for access control */
 export type UserRole = "ADMIN" | "USER"
 
+export type SaveAboutYouMutationVariables = Exact<{
+  input: AboutYouInput
+}>
+
+export type SaveAboutYouMutation = { __typename?: "Mutation"; saveAboutYou: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
+export type OnboardingFieldsFragment = {
+  __typename?: "Onboarding"
+  state: OnboardingState
+  missingFacts: Array<MissingFact>
+  profile?: { __typename?: "RunnerProfile"; id: string; dateOfBirth?: string | null } | null
+}
+
 export type UserFieldsFragment = { __typename?: "User"; id: string }
 
 export type MeQueryVariables = Exact<{ [key: string]: never }>
 
-export type MeQuery = { __typename?: "Query"; me: { __typename?: "User" } & UserFieldsFragment }
+export type MeQuery = {
+  __typename?: "Query"
+  me: { __typename?: "User"; onboarding: { __typename?: "Onboarding" } & OnboardingFieldsFragment } & UserFieldsFragment
+}
 
+export const OnboardingFieldsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OnboardingFieldsFragment, unknown>
 export const UserFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -102,6 +191,57 @@ export const UserFieldsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<UserFieldsFragment, unknown>
+export const SaveAboutYouDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveAboutYou" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "AboutYouInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveAboutYou" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveAboutYouMutation, SaveAboutYouMutationVariables>
 export const MeDocument = {
   kind: "Document",
   definitions: [
@@ -115,7 +255,17 @@ export const MeDocument = {
           {
             kind: "Field",
             name: { kind: "Name", value: "me" },
-            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "UserFields" } }] },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "UserFields" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "onboarding" },
+                  selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+                },
+              ],
+            },
           },
         ],
       },
@@ -125,6 +275,29 @@ export const MeDocument = {
       name: { kind: "Name", value: "UserFields" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "User" } },
       selectionSet: { kind: "SelectionSet", selections: [{ kind: "Field", name: { kind: "Name", value: "id" } }] },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+              ],
+            },
+          },
+        ],
+      },
     },
   ],
 } as unknown as DocumentNode<MeQuery, MeQueryVariables>

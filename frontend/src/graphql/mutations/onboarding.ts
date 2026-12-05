@@ -1,0 +1,12 @@
+import { gql } from "@apollo/client/core"
+
+import { ONBOARDING_FIELDS } from "@/graphql/queries/onboarding"
+
+export const SAVE_ABOUT_YOU = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveAboutYou($input: AboutYouInput!) {
+    saveAboutYou(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
