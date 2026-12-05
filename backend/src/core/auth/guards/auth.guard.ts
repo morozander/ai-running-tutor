@@ -46,6 +46,7 @@ export class AuthGuard implements CanActivate {
 
     const authHeader = request.headers.authorization || request.headers.Authorization;
     if (!authHeader) {
+      this.logger.log('Rejected a request without a token');
       throw new TokenRejectedException('TOKEN_NOT_PROVIDED');
     }
 
@@ -72,6 +73,7 @@ export class AuthGuard implements CanActivate {
     const [type, token] = authHeader.split(' ');
 
     if (type !== 'Bearer' || !token) {
+      this.logger.warn('Rejected a malformed authorization header');
       throw new TokenRejectedException('TOKEN_INVALID');
     }
 

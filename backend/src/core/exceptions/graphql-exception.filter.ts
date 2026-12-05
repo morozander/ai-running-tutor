@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, HttpException, HttpStatus, Logger } from '@n
 import { BaseExceptionFilter } from '@nestjs/core';
 import { GqlArgumentsHost, type GqlContextType } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
+import { TokenRejectedException } from '../auth/exceptions/token-rejected.exception';
 import { DomainException } from './domain.exceptions';
 import { redactEmails } from './redact-emails';
 
@@ -34,8 +35,8 @@ export class GraphQLExceptionFilter extends BaseExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      // Guards log their own unauthenticated rejections.
-      if (status !== HttpStatus.UNAUTHORIZED) {
+      // The guard logs each token it rejects.
+      if (!(exception instanceof TokenRejectedException)) {
         this.logger.warn(
           `HTTP exception in ${fieldName}: ${redactEmails(exception.message)} [${status}]`,
         );
