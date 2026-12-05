@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
-import '../data/__generated__/save_running_now.req.gql.dart';
 import 'choice_field.dart';
 import 'distance.dart';
 import 'onboarding_save_controller.dart';
@@ -59,18 +58,13 @@ class _RunningNowFormState extends State<RunningNowForm> {
 
   Future<bool> _send(OnboardingSaveController save) {
     final volume = _volume.text.trim();
-    return save.save(
-      GSaveRunningNowReq((b) {
-        final input = b.vars.input
-          ..distanceUnit = _unit
-          ..longestEasyMinutes = int.parse(_longestEasy.text.trim());
-        if (_isTimed) {
-          input.weeklyMinutes = int.parse(volume);
-        } else {
-          input.weeklyDistanceMetres = toMetres(double.parse(volume), _unit);
-        }
-      }),
-      (data) => data.saveRunningNow,
+    return save.saveRunningNow(
+      distanceUnit: _unit,
+      longestEasyMinutes: int.parse(_longestEasy.text.trim()),
+      weeklyMinutes: _isTimed ? int.parse(volume) : null,
+      weeklyDistanceMetres: _isTimed
+          ? null
+          : toMetres(double.parse(volume), _unit),
     );
   }
 

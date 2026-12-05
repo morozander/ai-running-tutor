@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/sign_out_button.dart';
 import '../../../core/widgets/form_error_text.dart';
 import '../../../core/widgets/submit_button.dart';
-import '../data/__generated__/report_pain_stopped.req.gql.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
 import 'save_failure_listener.dart';
@@ -49,12 +48,7 @@ class StopScreen extends ConsumerWidget {
               label: 'My pain has stopped',
               busyLabel: 'Saving',
               busy: busy,
-              onPressed: () => ref
-                  .read(report.notifier)
-                  .save(
-                    GReportPainStoppedReq(),
-                    (data) => data.reportPainStopped,
-                  ),
+              onPressed: () => ref.read(report.notifier).reportPainStopped(),
             ),
           ],
         ),

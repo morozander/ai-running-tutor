@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
-import '../data/__generated__/finish_onboarding.req.gql.dart';
-import '../data/__generated__/save_extras.req.gql.dart';
 import 'heart_rate_fields.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
@@ -94,27 +92,26 @@ class _ExtrasFormState extends State<ExtrasForm> {
   }
 
   /// The step as answered. A question left blank is left out, which clears it.
-  GSaveExtrasReq _extras() {
+  Future<bool> _saveAnswers(OnboardingSaveController save) {
     final cooper = _cooper.text.trim();
-    return GSaveExtrasReq(
-      (b) => b.vars.input
-        ..pastRace = _race.input?.toBuilder()
-        ..cooperResultMetres = cooper.isEmpty ? null : int.parse(cooper)
-        ..longRunDay = _longRunDay
-        ..hasCrossTrainingAccess = _crossTraining
-        ..perceivedAerobicComfort = _comfort
-        ..hasHeartRateMonitor = _hasMonitor
-        ..lactateThresholdHeartRate = _threshold.input?.toBuilder()
-        ..measuredMaxHeartRate = _maximum.input?.toBuilder(),
+    return save.saveExtras(
+      pastRace: _race.answer,
+      cooperResultMetres: cooper.isEmpty ? null : int.parse(cooper),
+      longRunDay: _longRunDay,
+      hasCrossTrainingAccess: _crossTraining,
+      perceivedAerobicComfort: _comfort,
+      hasHeartRateMonitor: _hasMonitor,
+      lactateThresholdHeartRate: _threshold.answer,
+      measuredMaxHeartRate: _maximum.answer,
     );
   }
 
   /// The answers are saved first, since no step is accepted after Finish.
   Future<bool> _send(OnboardingSaveController save) async {
-    final saved = await save.save(_extras(), (data) => data.saveExtras);
+    final saved = await _saveAnswers(save);
     // A runner who left the step meanwhile has not asked to finish from here.
     if (!saved || !mounted) return false;
-    return save.save(GFinishOnboardingReq(), (data) => data.finishOnboarding);
+    return save.finish();
   }
 
   @override

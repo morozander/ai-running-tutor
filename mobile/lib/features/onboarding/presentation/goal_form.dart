@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
-import '../data/__generated__/save_goal.req.gql.dart';
 import 'choice_field.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
@@ -49,17 +48,11 @@ class _GoalFormState extends State<GoalForm> {
   /// Only the answers the chosen track uses are sent, which clears the rest.
   Future<bool> _send(OnboardingSaveController save) {
     final date = _date.text.trim();
-    return save.save(
-      GSaveGoalReq(
-        (b) => b.vars.input
-          ..goalTrack = _track
-          ..raceDistance = _aimsAtRace ? _distance : null
-          ..targetTimeSeconds = _aimsAtTime
-              ? parseRaceTime(_targetTime.text)
-              : null
-          ..goalDate = _aimsAtRace && date.isNotEmpty ? date : null,
-      ),
-      (data) => data.saveGoal,
+    return save.saveGoal(
+      goalTrack: _track!,
+      raceDistance: _aimsAtRace ? _distance : null,
+      targetTimeSeconds: _aimsAtTime ? parseRaceTime(_targetTime.text) : null,
+      goalDate: _aimsAtRace && date.isNotEmpty ? date : null,
     );
   }
 

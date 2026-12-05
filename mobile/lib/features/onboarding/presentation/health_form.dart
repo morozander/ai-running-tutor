@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
-import '../data/__generated__/save_health.req.gql.dart';
 import 'choice_field.dart';
 import 'injury_list.dart';
 import 'onboarding_save_controller.dart';
@@ -68,16 +67,10 @@ class _HealthFormState extends State<HealthForm> {
     }
   }
 
-  Future<bool> _send(OnboardingSaveController save) => save.save(
-    GSaveHealthReq((b) {
-      b.vars.input
-        ..noPastInjuries = _history == _History.none
-        ..currentPain = _pain;
-      b.vars.input.injuries.replace([
-        for (final controller in _injuries) controller.text.trim(),
-      ]);
-    }),
-    (data) => data.saveHealth,
+  Future<bool> _send(OnboardingSaveController save) => save.saveHealth(
+    noPastInjuries: _history == _History.none,
+    injuries: [for (final controller in _injuries) controller.text.trim()],
+    currentPain: _pain!,
   );
 
   @override

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
+import 'onboarding_save_controller.dart';
 import 'onboarding_validators.dart';
 import 'optional_choice_field.dart';
 import 'question_group.dart';
@@ -27,12 +28,11 @@ class PastRaceAnswer {
       date.text.trim().isNotEmpty;
 
   /// The race to send. To be read once the answers have passed their rules.
-  GPastRaceInput? get input => isGiven
-      ? GPastRaceInput(
-          (b) => b
-            ..distance = distance
-            ..timeSeconds = parseRaceTime(time.text)
-            ..date = date.text.trim(),
+  PastRace? get answer => isGiven
+      ? (
+          distance: distance!,
+          timeSeconds: parseRaceTime(time.text)!,
+          date: date.text.trim(),
         )
       : null;
 

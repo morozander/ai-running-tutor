@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/graphql/__generated__/schema.schema.gql.dart';
+import 'onboarding_save_controller.dart';
 import 'onboarding_validators.dart';
 import 'step_form.dart';
 
-/// A heart-rate figure with the date it was measured: left blank altogether, or
-/// whole.
+/// A heart-rate figure with the date it was measured, as typed: left blank
+/// altogether, or whole.
 class HeartRateAnswer {
   HeartRateAnswer({int? bpm, String? measuredOn})
     : bpm = TextEditingController(text: bpm?.toString()),
@@ -18,12 +18,8 @@ class HeartRateAnswer {
       bpm.text.trim().isNotEmpty || measuredOn.text.trim().isNotEmpty;
 
   /// The figure to send. To be read once the answers have passed their rules.
-  GHeartRateInput? get input => isGiven
-      ? GHeartRateInput(
-          (b) => b
-            ..bpm = int.parse(bpm.text.trim())
-            ..measuredOn = measuredOn.text.trim(),
-        )
+  HeartRate? get answer => isGiven
+      ? (bpm: int.parse(bpm.text.trim()), measuredOn: measuredOn.text.trim())
       : null;
 
   void dispose() {

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
-import '../data/__generated__/save_about_you.req.gql.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
 import 'onboarding_validators.dart';
@@ -35,12 +34,8 @@ class _AboutYouFormState extends State<AboutYouForm> {
     super.dispose();
   }
 
-  Future<bool> _send(OnboardingSaveController save) => save.save(
-    GSaveAboutYouReq(
-      (b) => b..vars.input.dateOfBirth = _dateOfBirth.text.trim(),
-    ),
-    (data) => data.saveAboutYou,
-  );
+  Future<bool> _send(OnboardingSaveController save) =>
+      save.saveAboutYou(dateOfBirth: _dateOfBirth.text.trim());
 
   @override
   Widget build(BuildContext context) {

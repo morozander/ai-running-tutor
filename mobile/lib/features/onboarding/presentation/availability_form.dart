@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
-import '../data/__generated__/save_availability.req.gql.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
 import 'onboarding_validators.dart';
@@ -54,19 +53,10 @@ class _AvailabilityFormState extends State<AvailabilityForm> {
 
   Future<bool> _send(OnboardingSaveController save) {
     _sent = weekdayNames.keys.where(_chosen.contains).toList();
-    return save.save(
-      GSaveAvailabilityReq(
-        (b) => b.vars.input.days.addAll([
-          for (final day in _sent)
-            GAvailabilityDayInput(
-              (d) => d
-                ..day = day
-                ..minutes = int.parse(_minutes[day]!.text.trim()),
-            ),
-        ]),
-      ),
-      (data) => data.saveAvailability,
-    );
+    return save.saveAvailability([
+      for (final day in _sent)
+        (day: day, minutes: int.parse(_minutes[day]!.text.trim())),
+    ]);
   }
 
   /// The day whose limit the server named [serverField].
