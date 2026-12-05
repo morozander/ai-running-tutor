@@ -39,6 +39,7 @@ export enum OnboardingStep {
   HEALTH = 'HEALTH',
   GOAL = 'GOAL',
   EXTRAS = 'EXTRAS',
+  FINISH = 'FINISH',
   /** "My pain has stopped", offered with the stop message. */
   PAIN_STOPPED = 'PAIN_STOPPED',
 }

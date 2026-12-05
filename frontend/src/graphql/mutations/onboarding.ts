@@ -55,3 +55,21 @@ export const SAVE_GOAL = gql`
     }
   }
 `
+
+export const SAVE_EXTRAS = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveExtras($input: ExtrasInput!) {
+    saveExtras(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
+
+export const FINISH_ONBOARDING = gql`
+  ${ONBOARDING_FIELDS}
+  mutation FinishOnboarding {
+    finishOnboarding {
+      ...OnboardingFields
+    }
+  }
+`

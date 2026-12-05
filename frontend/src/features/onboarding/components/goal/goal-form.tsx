@@ -1,11 +1,11 @@
 import InputField from "@/components/form/components/input-field"
 import Form from "@/components/form/form"
 import Button from "@/components/ui/button"
+import { RaceDistanceField } from "@/features/onboarding/components/race-distance-field"
 import { aimsAtRace, aimsAtTime } from "@/features/onboarding/model/goal-track"
 import type { OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
 import { GoalTrackField } from "./goal-track-field"
-import { RaceDistanceField } from "./race-distance-field"
 import { useGoalForm } from "./use-goal-form"
 
 type GoalFormProps = {
@@ -22,7 +22,7 @@ export function GoalForm({ onboarding, onSaved }: GoalFormProps) {
     <Form {...form}>
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <GoalTrackField control={control} />
-        {aimsAtRace(goalTrack) && <RaceDistanceField control={control} />}
+        {aimsAtRace(goalTrack) && <RaceDistanceField control={control} name="raceDistance" label="Race distance" />}
         {aimsAtTime(goalTrack) && <InputField control={control} name="targetTimeSeconds" label="Target time (h:mm:ss)" placeholder="0:55:00" />}
         {aimsAtRace(goalTrack) && (
           <InputField

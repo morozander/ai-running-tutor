@@ -1,3 +1,5 @@
+import { DomainValidationException } from '@core/exceptions/domain.exceptions';
+
 /**
  * Dates without a time of day, as `YYYY-MM-DD` strings, which compare correctly as
  * strings. "Today" is the date in UTC.
@@ -21,4 +23,18 @@ export function isCalendarDate(value: string): boolean {
  */
 export function addYears(date: string, years: number): string {
   return `${Number(date.slice(0, 4)) + years}${date.slice(4)}`;
+}
+
+/** Refuses anything but a date of today or earlier. `label` names the answer in the rule. */
+export function assertUpToToday(
+  value: string,
+  now: Date,
+  { field, label }: { field: string; label: string },
+): void {
+  if (!isCalendarDate(value)) {
+    throw new DomainValidationException(`${label} must be a date as YYYY-MM-DD`, field);
+  }
+  if (value > toCalendarDate(now)) {
+    throw new DomainValidationException(`${label} must be today or earlier`, field);
+  }
 }

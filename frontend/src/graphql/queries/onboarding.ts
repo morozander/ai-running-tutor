@@ -28,6 +28,24 @@ export const ONBOARDING_FIELDS = gql`
       raceDistance
       targetTimeSeconds
       goalDate
+      pastRace {
+        distance
+        timeSeconds
+        date
+      }
+      cooperResultMetres
+      longRunDay
+      hasCrossTrainingAccess
+      perceivedAerobicComfort
+      hasHeartRateMonitor
+      lactateThresholdHeartRate {
+        bpm
+        measuredOn
+      }
+      measuredMaxHeartRate {
+        bpm
+        measuredOn
+      }
     }
   }
 `

@@ -282,12 +282,17 @@ Serializer<GAvailabilityInput> _$gAvailabilityInputSerializer =
 Serializer<GCurrentPain> _$gCurrentPainSerializer = _$GCurrentPainSerializer();
 Serializer<GDistanceUnit> _$gDistanceUnitSerializer =
     _$GDistanceUnitSerializer();
+Serializer<GExtrasInput> _$gExtrasInputSerializer = _$GExtrasInputSerializer();
 Serializer<GGoalInput> _$gGoalInputSerializer = _$GGoalInputSerializer();
 Serializer<GGoalTrack> _$gGoalTrackSerializer = _$GGoalTrackSerializer();
 Serializer<GHealthInput> _$gHealthInputSerializer = _$GHealthInputSerializer();
+Serializer<GHeartRateInput> _$gHeartRateInputSerializer =
+    _$GHeartRateInputSerializer();
 Serializer<GMissingFact> _$gMissingFactSerializer = _$GMissingFactSerializer();
 Serializer<GOnboardingState> _$gOnboardingStateSerializer =
     _$GOnboardingStateSerializer();
+Serializer<GPastRaceInput> _$gPastRaceInputSerializer =
+    _$GPastRaceInputSerializer();
 Serializer<GPresignedDownloadUrlInput> _$gPresignedDownloadUrlInputSerializer =
     _$GPresignedDownloadUrlInputSerializer();
 Serializer<GPresignedUploadUrlInput> _$gPresignedUploadUrlInputSerializer =
@@ -518,6 +523,170 @@ class _$GDistanceUnitSerializer implements PrimitiveSerializer<GDistanceUnit> {
   }) => GDistanceUnit.valueOf(serialized as String);
 }
 
+class _$GExtrasInputSerializer implements StructuredSerializer<GExtrasInput> {
+  @override
+  final Iterable<Type> types = const [GExtrasInput, _$GExtrasInput];
+  @override
+  final String wireName = 'GExtrasInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GExtrasInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[];
+    Object? value;
+    value = object.cooperResultMetres;
+    if (value != null) {
+      result
+        ..add('cooperResultMetres')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    value = object.hasCrossTrainingAccess;
+    if (value != null) {
+      result
+        ..add('hasCrossTrainingAccess')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(bool)),
+        );
+    }
+    value = object.hasHeartRateMonitor;
+    if (value != null) {
+      result
+        ..add('hasHeartRateMonitor')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(bool)),
+        );
+    }
+    value = object.lactateThresholdHeartRate;
+    if (value != null) {
+      result
+        ..add('lactateThresholdHeartRate')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(GHeartRateInput),
+          ),
+        );
+    }
+    value = object.longRunDay;
+    if (value != null) {
+      result
+        ..add('longRunDay')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(GWeekday)),
+        );
+    }
+    value = object.measuredMaxHeartRate;
+    if (value != null) {
+      result
+        ..add('measuredMaxHeartRate')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(GHeartRateInput),
+          ),
+        );
+    }
+    value = object.pastRace;
+    if (value != null) {
+      result
+        ..add('pastRace')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(GPastRaceInput),
+          ),
+        );
+    }
+    value = object.perceivedAerobicComfort;
+    if (value != null) {
+      result
+        ..add('perceivedAerobicComfort')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    return result;
+  }
+
+  @override
+  GExtrasInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GExtrasInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'cooperResultMetres':
+          result.cooperResultMetres = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+        case 'hasCrossTrainingAccess':
+          result.hasCrossTrainingAccess = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool?;
+          break;
+        case 'hasHeartRateMonitor':
+          result.hasHeartRateMonitor = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool?;
+          break;
+        case 'lactateThresholdHeartRate':
+          result.lactateThresholdHeartRate.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(GHeartRateInput),
+                )!
+                as GHeartRateInput,
+          );
+          break;
+        case 'longRunDay':
+          result.longRunDay = serializers.deserialize(
+            value,
+            specifiedType: const FullType(GWeekday),
+          ) as GWeekday?;
+          break;
+        case 'measuredMaxHeartRate':
+          result.measuredMaxHeartRate.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(GHeartRateInput),
+                )!
+                as GHeartRateInput,
+          );
+          break;
+        case 'pastRace':
+          result.pastRace.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(GPastRaceInput),
+                )!
+                as GPastRaceInput,
+          );
+          break;
+        case 'perceivedAerobicComfort':
+          result.perceivedAerobicComfort = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
 class _$GGoalInputSerializer implements StructuredSerializer<GGoalInput> {
   @override
   final Iterable<Type> types = const [GGoalInput, _$GGoalInput];
@@ -717,6 +886,69 @@ class _$GHealthInputSerializer implements StructuredSerializer<GHealthInput> {
   }
 }
 
+class _$GHeartRateInputSerializer
+    implements StructuredSerializer<GHeartRateInput> {
+  @override
+  final Iterable<Type> types = const [GHeartRateInput, _$GHeartRateInput];
+  @override
+  final String wireName = 'GHeartRateInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GHeartRateInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'bpm',
+      serializers.serialize(object.bpm, specifiedType: const FullType(int)),
+      'measuredOn',
+      serializers.serialize(
+        object.measuredOn,
+        specifiedType: const FullType(String),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GHeartRateInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GHeartRateInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'bpm':
+          result.bpm =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+        case 'measuredOn':
+          result.measuredOn =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
 class _$GMissingFactSerializer implements PrimitiveSerializer<GMissingFact> {
   @override
   final Iterable<Type> types = const <Type>[GMissingFact];
@@ -758,6 +990,82 @@ class _$GOnboardingStateSerializer
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) => GOnboardingState.valueOf(serialized as String);
+}
+
+class _$GPastRaceInputSerializer
+    implements StructuredSerializer<GPastRaceInput> {
+  @override
+  final Iterable<Type> types = const [GPastRaceInput, _$GPastRaceInput];
+  @override
+  final String wireName = 'GPastRaceInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GPastRaceInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'date',
+      serializers.serialize(object.date, specifiedType: const FullType(String)),
+      'distance',
+      serializers.serialize(
+        object.distance,
+        specifiedType: const FullType(GRaceDistance),
+      ),
+      'timeSeconds',
+      serializers.serialize(
+        object.timeSeconds,
+        specifiedType: const FullType(int),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPastRaceInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GPastRaceInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'date':
+          result.date =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+        case 'distance':
+          result.distance =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(GRaceDistance),
+                  )!
+                  as GRaceDistance;
+          break;
+        case 'timeSeconds':
+          result.timeSeconds =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(int),
+                  )!
+                  as int;
+          break;
+      }
+    }
+
+    return result.build();
+  }
 }
 
 class _$GPresignedDownloadUrlInputSerializer
@@ -1403,6 +1711,204 @@ class GDateTimeBuilder implements Builder<GDateTime, GDateTimeBuilder> {
   }
 }
 
+class _$GExtrasInput extends GExtrasInput {
+  @override
+  final int? cooperResultMetres;
+  @override
+  final bool? hasCrossTrainingAccess;
+  @override
+  final bool? hasHeartRateMonitor;
+  @override
+  final GHeartRateInput? lactateThresholdHeartRate;
+  @override
+  final GWeekday? longRunDay;
+  @override
+  final GHeartRateInput? measuredMaxHeartRate;
+  @override
+  final GPastRaceInput? pastRace;
+  @override
+  final int? perceivedAerobicComfort;
+
+  factory _$GExtrasInput([void Function(GExtrasInputBuilder)? updates]) =>
+      (GExtrasInputBuilder()..update(updates))._build();
+
+  _$GExtrasInput._({
+    this.cooperResultMetres,
+    this.hasCrossTrainingAccess,
+    this.hasHeartRateMonitor,
+    this.lactateThresholdHeartRate,
+    this.longRunDay,
+    this.measuredMaxHeartRate,
+    this.pastRace,
+    this.perceivedAerobicComfort,
+  }) : super._();
+  @override
+  GExtrasInput rebuild(void Function(GExtrasInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GExtrasInputBuilder toBuilder() => GExtrasInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GExtrasInput &&
+        cooperResultMetres == other.cooperResultMetres &&
+        hasCrossTrainingAccess == other.hasCrossTrainingAccess &&
+        hasHeartRateMonitor == other.hasHeartRateMonitor &&
+        lactateThresholdHeartRate == other.lactateThresholdHeartRate &&
+        longRunDay == other.longRunDay &&
+        measuredMaxHeartRate == other.measuredMaxHeartRate &&
+        pastRace == other.pastRace &&
+        perceivedAerobicComfort == other.perceivedAerobicComfort;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, cooperResultMetres.hashCode);
+    _$hash = $jc(_$hash, hasCrossTrainingAccess.hashCode);
+    _$hash = $jc(_$hash, hasHeartRateMonitor.hashCode);
+    _$hash = $jc(_$hash, lactateThresholdHeartRate.hashCode);
+    _$hash = $jc(_$hash, longRunDay.hashCode);
+    _$hash = $jc(_$hash, measuredMaxHeartRate.hashCode);
+    _$hash = $jc(_$hash, pastRace.hashCode);
+    _$hash = $jc(_$hash, perceivedAerobicComfort.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GExtrasInput')
+          ..add('cooperResultMetres', cooperResultMetres)
+          ..add('hasCrossTrainingAccess', hasCrossTrainingAccess)
+          ..add('hasHeartRateMonitor', hasHeartRateMonitor)
+          ..add('lactateThresholdHeartRate', lactateThresholdHeartRate)
+          ..add('longRunDay', longRunDay)
+          ..add('measuredMaxHeartRate', measuredMaxHeartRate)
+          ..add('pastRace', pastRace)
+          ..add('perceivedAerobicComfort', perceivedAerobicComfort))
+        .toString();
+  }
+}
+
+class GExtrasInputBuilder
+    implements Builder<GExtrasInput, GExtrasInputBuilder> {
+  _$GExtrasInput? _$v;
+
+  int? _cooperResultMetres;
+  int? get cooperResultMetres => _$this._cooperResultMetres;
+  set cooperResultMetres(int? cooperResultMetres) =>
+      _$this._cooperResultMetres = cooperResultMetres;
+
+  bool? _hasCrossTrainingAccess;
+  bool? get hasCrossTrainingAccess => _$this._hasCrossTrainingAccess;
+  set hasCrossTrainingAccess(bool? hasCrossTrainingAccess) =>
+      _$this._hasCrossTrainingAccess = hasCrossTrainingAccess;
+
+  bool? _hasHeartRateMonitor;
+  bool? get hasHeartRateMonitor => _$this._hasHeartRateMonitor;
+  set hasHeartRateMonitor(bool? hasHeartRateMonitor) =>
+      _$this._hasHeartRateMonitor = hasHeartRateMonitor;
+
+  GHeartRateInputBuilder? _lactateThresholdHeartRate;
+  GHeartRateInputBuilder get lactateThresholdHeartRate =>
+      _$this._lactateThresholdHeartRate ??= GHeartRateInputBuilder();
+  set lactateThresholdHeartRate(
+    GHeartRateInputBuilder? lactateThresholdHeartRate,
+  ) => _$this._lactateThresholdHeartRate = lactateThresholdHeartRate;
+
+  GWeekday? _longRunDay;
+  GWeekday? get longRunDay => _$this._longRunDay;
+  set longRunDay(GWeekday? longRunDay) => _$this._longRunDay = longRunDay;
+
+  GHeartRateInputBuilder? _measuredMaxHeartRate;
+  GHeartRateInputBuilder get measuredMaxHeartRate =>
+      _$this._measuredMaxHeartRate ??= GHeartRateInputBuilder();
+  set measuredMaxHeartRate(GHeartRateInputBuilder? measuredMaxHeartRate) =>
+      _$this._measuredMaxHeartRate = measuredMaxHeartRate;
+
+  GPastRaceInputBuilder? _pastRace;
+  GPastRaceInputBuilder get pastRace =>
+      _$this._pastRace ??= GPastRaceInputBuilder();
+  set pastRace(GPastRaceInputBuilder? pastRace) => _$this._pastRace = pastRace;
+
+  int? _perceivedAerobicComfort;
+  int? get perceivedAerobicComfort => _$this._perceivedAerobicComfort;
+  set perceivedAerobicComfort(int? perceivedAerobicComfort) =>
+      _$this._perceivedAerobicComfort = perceivedAerobicComfort;
+
+  GExtrasInputBuilder();
+
+  GExtrasInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _cooperResultMetres = $v.cooperResultMetres;
+      _hasCrossTrainingAccess = $v.hasCrossTrainingAccess;
+      _hasHeartRateMonitor = $v.hasHeartRateMonitor;
+      _lactateThresholdHeartRate = $v.lactateThresholdHeartRate?.toBuilder();
+      _longRunDay = $v.longRunDay;
+      _measuredMaxHeartRate = $v.measuredMaxHeartRate?.toBuilder();
+      _pastRace = $v.pastRace?.toBuilder();
+      _perceivedAerobicComfort = $v.perceivedAerobicComfort;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GExtrasInput other) {
+    _$v = other as _$GExtrasInput;
+  }
+
+  @override
+  void update(void Function(GExtrasInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GExtrasInput build() => _build();
+
+  _$GExtrasInput _build() {
+    _$GExtrasInput _$result;
+    try {
+      _$result =
+          _$v ??
+          _$GExtrasInput._(
+            cooperResultMetres: cooperResultMetres,
+            hasCrossTrainingAccess: hasCrossTrainingAccess,
+            hasHeartRateMonitor: hasHeartRateMonitor,
+            lactateThresholdHeartRate: _lactateThresholdHeartRate?.build(),
+            longRunDay: longRunDay,
+            measuredMaxHeartRate: _measuredMaxHeartRate?.build(),
+            pastRace: _pastRace?.build(),
+            perceivedAerobicComfort: perceivedAerobicComfort,
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'lactateThresholdHeartRate';
+        _lactateThresholdHeartRate?.build();
+
+        _$failedField = 'measuredMaxHeartRate';
+        _measuredMaxHeartRate?.build();
+        _$failedField = 'pastRace';
+        _pastRace?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GExtrasInput',
+          _$failedField,
+          e.toString(),
+        );
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
 class _$GGoalInput extends GGoalInput {
   @override
   final String? goalDate;
@@ -1656,6 +2162,226 @@ class GHealthInputBuilder
       }
       rethrow;
     }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GHeartRateInput extends GHeartRateInput {
+  @override
+  final int bpm;
+  @override
+  final String measuredOn;
+
+  factory _$GHeartRateInput([void Function(GHeartRateInputBuilder)? updates]) =>
+      (GHeartRateInputBuilder()..update(updates))._build();
+
+  _$GHeartRateInput._({required this.bpm, required this.measuredOn})
+    : super._();
+  @override
+  GHeartRateInput rebuild(void Function(GHeartRateInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GHeartRateInputBuilder toBuilder() => GHeartRateInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GHeartRateInput &&
+        bpm == other.bpm &&
+        measuredOn == other.measuredOn;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, bpm.hashCode);
+    _$hash = $jc(_$hash, measuredOn.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GHeartRateInput')
+          ..add('bpm', bpm)
+          ..add('measuredOn', measuredOn))
+        .toString();
+  }
+}
+
+class GHeartRateInputBuilder
+    implements Builder<GHeartRateInput, GHeartRateInputBuilder> {
+  _$GHeartRateInput? _$v;
+
+  int? _bpm;
+  int? get bpm => _$this._bpm;
+  set bpm(int? bpm) => _$this._bpm = bpm;
+
+  String? _measuredOn;
+  String? get measuredOn => _$this._measuredOn;
+  set measuredOn(String? measuredOn) => _$this._measuredOn = measuredOn;
+
+  GHeartRateInputBuilder();
+
+  GHeartRateInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _bpm = $v.bpm;
+      _measuredOn = $v.measuredOn;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GHeartRateInput other) {
+    _$v = other as _$GHeartRateInput;
+  }
+
+  @override
+  void update(void Function(GHeartRateInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GHeartRateInput build() => _build();
+
+  _$GHeartRateInput _build() {
+    final _$result =
+        _$v ??
+        _$GHeartRateInput._(
+          bpm: BuiltValueNullFieldError.checkNotNull(
+            bpm,
+            r'GHeartRateInput',
+            'bpm',
+          ),
+          measuredOn: BuiltValueNullFieldError.checkNotNull(
+            measuredOn,
+            r'GHeartRateInput',
+            'measuredOn',
+          ),
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPastRaceInput extends GPastRaceInput {
+  @override
+  final String date;
+  @override
+  final GRaceDistance distance;
+  @override
+  final int timeSeconds;
+
+  factory _$GPastRaceInput([void Function(GPastRaceInputBuilder)? updates]) =>
+      (GPastRaceInputBuilder()..update(updates))._build();
+
+  _$GPastRaceInput._({
+    required this.date,
+    required this.distance,
+    required this.timeSeconds,
+  }) : super._();
+  @override
+  GPastRaceInput rebuild(void Function(GPastRaceInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPastRaceInputBuilder toBuilder() => GPastRaceInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPastRaceInput &&
+        date == other.date &&
+        distance == other.distance &&
+        timeSeconds == other.timeSeconds;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, date.hashCode);
+    _$hash = $jc(_$hash, distance.hashCode);
+    _$hash = $jc(_$hash, timeSeconds.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GPastRaceInput')
+          ..add('date', date)
+          ..add('distance', distance)
+          ..add('timeSeconds', timeSeconds))
+        .toString();
+  }
+}
+
+class GPastRaceInputBuilder
+    implements Builder<GPastRaceInput, GPastRaceInputBuilder> {
+  _$GPastRaceInput? _$v;
+
+  String? _date;
+  String? get date => _$this._date;
+  set date(String? date) => _$this._date = date;
+
+  GRaceDistance? _distance;
+  GRaceDistance? get distance => _$this._distance;
+  set distance(GRaceDistance? distance) => _$this._distance = distance;
+
+  int? _timeSeconds;
+  int? get timeSeconds => _$this._timeSeconds;
+  set timeSeconds(int? timeSeconds) => _$this._timeSeconds = timeSeconds;
+
+  GPastRaceInputBuilder();
+
+  GPastRaceInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _date = $v.date;
+      _distance = $v.distance;
+      _timeSeconds = $v.timeSeconds;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPastRaceInput other) {
+    _$v = other as _$GPastRaceInput;
+  }
+
+  @override
+  void update(void Function(GPastRaceInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPastRaceInput build() => _build();
+
+  _$GPastRaceInput _build() {
+    final _$result =
+        _$v ??
+        _$GPastRaceInput._(
+          date: BuiltValueNullFieldError.checkNotNull(
+            date,
+            r'GPastRaceInput',
+            'date',
+          ),
+          distance: BuiltValueNullFieldError.checkNotNull(
+            distance,
+            r'GPastRaceInput',
+            'distance',
+          ),
+          timeSeconds: BuiltValueNullFieldError.checkNotNull(
+            timeSeconds,
+            r'GPastRaceInput',
+            'timeSeconds',
+          ),
+        );
     replace(_$result);
     return _$result;
   }

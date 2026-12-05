@@ -117,7 +117,7 @@ describe("guarded and guest pages", () => {
 
     await submitSignIn()
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/dashboard")
   })
 
@@ -138,7 +138,7 @@ describe("guarded and guest pages", () => {
 
     const { router } = await renderApp(path)
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/dashboard")
   })
 
@@ -199,7 +199,7 @@ describe("creating an account", () => {
     expect(screen.getByLabelText("Confirmation code")).toHaveAttribute("autocomplete", "one-time-code")
     await submitCode("123456")
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
     expect(amplify.signUp).toHaveBeenCalledWith({ username: EMAIL, password: PASSWORD, options: { userAttributes: { email: EMAIL } } })
     expect(amplify.confirmSignUp).toHaveBeenCalledWith({ username: EMAIL, confirmationCode: "123456" })
     expect(amplify.signIn).toHaveBeenCalledWith({ username: EMAIL, password: PASSWORD })
@@ -223,7 +223,7 @@ describe("creating an account", () => {
 
     await submitSignUp()
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
   })
 
   it("hints at sign-in when the email already has an account", async () => {

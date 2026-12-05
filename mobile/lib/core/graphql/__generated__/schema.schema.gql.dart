@@ -117,6 +117,31 @@ class GDistanceUnit extends EnumClass {
   static GDistanceUnit valueOf(String name) => _$gDistanceUnitValueOf(name);
 }
 
+abstract class GExtrasInput
+    implements Built<GExtrasInput, GExtrasInputBuilder> {
+  GExtrasInput._();
+
+  factory GExtrasInput([void Function(GExtrasInputBuilder b) updates]) =
+      _$GExtrasInput;
+
+  int? get cooperResultMetres;
+  bool? get hasCrossTrainingAccess;
+  bool? get hasHeartRateMonitor;
+  GHeartRateInput? get lactateThresholdHeartRate;
+  GWeekday? get longRunDay;
+  GHeartRateInput? get measuredMaxHeartRate;
+  GPastRaceInput? get pastRace;
+  int? get perceivedAerobicComfort;
+  static Serializer<GExtrasInput> get serializer => _$gExtrasInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GExtrasInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GExtrasInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GExtrasInput.serializer, json);
+}
+
 abstract class GGoalInput implements Built<GGoalInput, GGoalInputBuilder> {
   GGoalInput._();
 
@@ -173,6 +198,26 @@ abstract class GHealthInput
       _i1.serializers.deserializeWith(GHealthInput.serializer, json);
 }
 
+abstract class GHeartRateInput
+    implements Built<GHeartRateInput, GHeartRateInputBuilder> {
+  GHeartRateInput._();
+
+  factory GHeartRateInput([void Function(GHeartRateInputBuilder b) updates]) =
+      _$GHeartRateInput;
+
+  int get bpm;
+  String get measuredOn;
+  static Serializer<GHeartRateInput> get serializer =>
+      _$gHeartRateInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GHeartRateInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GHeartRateInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GHeartRateInput.serializer, json);
+}
+
 class GMissingFact extends EnumClass {
   const GMissingFact._(String name) : super(name);
 
@@ -221,6 +266,27 @@ class GOnboardingState extends EnumClass {
 
   static GOnboardingState valueOf(String name) =>
       _$gOnboardingStateValueOf(name);
+}
+
+abstract class GPastRaceInput
+    implements Built<GPastRaceInput, GPastRaceInputBuilder> {
+  GPastRaceInput._();
+
+  factory GPastRaceInput([void Function(GPastRaceInputBuilder b) updates]) =
+      _$GPastRaceInput;
+
+  String get date;
+  GRaceDistance get distance;
+  int get timeSeconds;
+  static Serializer<GPastRaceInput> get serializer =>
+      _$gPastRaceInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GPastRaceInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GPastRaceInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GPastRaceInput.serializer, json);
 }
 
 abstract class GPresignedDownloadUrlInput

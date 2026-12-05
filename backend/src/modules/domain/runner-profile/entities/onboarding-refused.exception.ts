@@ -18,13 +18,20 @@ export const ONBOARDING_REFUSALS: Partial<Record<OnboardingState, Refusal>> = {
   [OnboardingState.COMPLETE]: {
     code: 'ONBOARDING_COMPLETE',
     rule: 'Onboarding is already complete',
-    accepts: [],
+    // Finish changes nothing by then, and a client whose answer was lost sends it again.
+    accepts: [OnboardingStep.FINISH],
   },
+};
+
+/** What Finish is told while a required fact is missing. */
+export const FACTS_MISSING_REFUSAL = {
+  code: 'ONBOARDING_FACTS_MISSING',
+  rule: 'Onboarding cannot be finished while a required fact is missing',
 };
 
 /** A step the onboarding state does not accept. Clients tell refusals apart by `code`. */
 export class OnboardingRefusedException extends BusinessRuleViolationException {
-  constructor({ rule, code }: Refusal) {
+  constructor({ rule, code }: Pick<Refusal, 'rule' | 'code'>) {
     super(rule, undefined, code);
   }
 }

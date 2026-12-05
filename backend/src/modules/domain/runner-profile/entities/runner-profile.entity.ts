@@ -6,6 +6,7 @@ import { BaseEntity } from '@shared/database/base.entity';
 import { AvailabilityDay } from './availability-day.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
 import { aimsAtRace, aimsAtTime, GoalTrack } from './goal-track';
+import { type HeartRateAnswer, HeartRateMeasurement } from './heart-rate-measurement.entity';
 import { InjuryHistory, type InjuryHistoryAnswer } from './injury-history.entity';
 import {
   CurrentPain,
@@ -15,7 +16,12 @@ import {
   OnboardingStep,
   Weekday,
 } from './onboarding.enums';
-import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
+import {
+  FACTS_MISSING_REFUSAL,
+  ONBOARDING_REFUSALS,
+  OnboardingRefusedException,
+} from './onboarding-refused.exception';
+import { PastRace, type PastRaceAnswer } from './past-race.entity';
 import { assertRaceTime, RaceDistance } from './race-distance';
 
 const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
@@ -25,6 +31,10 @@ const MAX_WEEKLY_MINUTES = 1500;
 const MAX_LONGEST_EASY_MINUTES = 300;
 const MIN_DAY_MINUTES = 10;
 const MAX_DAY_MINUTES = 300;
+const MIN_COOPER_METRES = 1000;
+const MAX_COOPER_METRES = 5000;
+const MIN_COMFORT = 1;
+const MAX_COMFORT = 5;
 const WEEK = Object.values(Weekday);
 
 type TrainingDay = { day: Weekday; minutes: number };
@@ -34,6 +44,18 @@ type RunningNow = {
   weeklyDistanceMetres?: number | null;
   weeklyMinutes?: number | null;
   longestEasyMinutes: number;
+};
+
+/** The whole Optional extras step. What is left out is cleared. */
+type Extras = {
+  pastRace?: PastRaceAnswer | null;
+  cooperResultMetres?: number | null;
+  longRunDay?: Weekday | null;
+  hasCrossTrainingAccess?: boolean | null;
+  perceivedAerobicComfort?: number | null;
+  hasHeartRateMonitor?: boolean | null;
+  lactateThresholdHeartRate?: HeartRateAnswer | null;
+  measuredMaxHeartRate?: HeartRateAnswer | null;
 };
 
 type RequiredFact = { fact: MissingFact; isMissing: (profile: RunnerProfile) => boolean };
@@ -133,6 +155,45 @@ export class RunnerProfile extends BaseEntity {
   @Property({ type: 'date', nullable: true })
   goalDate?: string | null;
 
+  @Field(() => PastRace, { nullable: true })
+  @Embedded(() => PastRace, { nullable: true, object: true })
+  pastRace?: PastRace | null;
+
+  @Field(() => Int, { nullable: true, description: 'The distance covered in a Cooper test' })
+  @Property({ type: 'integer', nullable: true })
+  cooperResultMetres?: number | null;
+
+  @Field(() => Weekday, { nullable: true, description: 'One of the available days' })
+  @Enum({ items: () => Weekday, nullable: true })
+  longRunDay?: Weekday | null;
+
+  @Field(() => Boolean, { nullable: true })
+  @Property({ type: 'boolean', nullable: true })
+  hasCrossTrainingAccess?: boolean | null;
+
+  @Field(() => Int, {
+    nullable: true,
+    description: 'How the usual easy run feels, from 1 (could chat all day) to 5',
+  })
+  @Property({ type: 'integer', nullable: true })
+  perceivedAerobicComfort?: number | null;
+
+  @Field(() => Boolean, { nullable: true })
+  @Property({ type: 'boolean', nullable: true })
+  hasHeartRateMonitor?: boolean | null;
+
+  @Field(() => HeartRateMeasurement, { nullable: true })
+  @Embedded(() => HeartRateMeasurement, { nullable: true, object: true })
+  lactateThresholdHeartRate?: HeartRateMeasurement | null;
+
+  @Field(() => HeartRateMeasurement, { nullable: true })
+  @Embedded(() => HeartRateMeasurement, { nullable: true, object: true })
+  measuredMaxHeartRate?: HeartRateMeasurement | null;
+
+  /** When the runner pressed Finish. The onboarding state says what it means. */
+  @Property({ type: 'datetime', nullable: true })
+  finishedAt?: Date;
+
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
     profile.account = accountId;
@@ -159,6 +220,7 @@ export class RunnerProfile extends BaseEntity {
   onboardingState(now: Date): OnboardingState {
     if (this.isUnder18(now)) return OnboardingState.UNDER_18;
     if (this.currentPain === CurrentPain.SHARP) return OnboardingState.SHARP_PAIN;
+    if (this.finishedAt && this.missingFacts().length === 0) return OnboardingState.COMPLETE;
     return OnboardingState.IN_PROGRESS;
   }
 
@@ -192,6 +254,7 @@ export class RunnerProfile extends BaseEntity {
     this.availability = input.days
       .map(({ day, minutes }) => AvailabilityDay.of(day, minutes))
       .sort((a, b) => WEEK.indexOf(a.day) - WEEK.indexOf(b.day));
+    if (this.longRunDay && !this.trainsOn(this.longRunDay)) this.longRunDay = null;
   }
 
   saveHealth(input: InjuryHistoryAnswer & { currentPain: CurrentPain }, now: Date): void {
@@ -240,6 +303,61 @@ export class RunnerProfile extends BaseEntity {
     this.raceDistance = raceDistance;
     this.targetTimeSeconds = targetTimeSeconds;
     this.goalDate = goalDate;
+  }
+
+  /** Replaces the extras. Every one of them is optional. */
+  saveExtras(input: Extras, now: Date): void {
+    this.assertAccepts(OnboardingStep.EXTRAS, now);
+    const cooperResultMetres = input.cooperResultMetres ?? null;
+    const longRunDay = input.longRunDay ?? null;
+    const perceivedAerobicComfort = input.perceivedAerobicComfort ?? null;
+
+    if (cooperResultMetres !== null) RunnerProfile.validateCooperResult(cooperResultMetres);
+    if (longRunDay !== null && !this.trainsOn(longRunDay)) {
+      throw new DomainValidationException(
+        'The long-run day must be one of the available days',
+        'longRunDay',
+      );
+    }
+    if (perceivedAerobicComfort !== null) RunnerProfile.validateComfort(perceivedAerobicComfort);
+    const pastRace = input.pastRace ? PastRace.from(input.pastRace, now) : null;
+    const lactateThresholdHeartRate = input.lactateThresholdHeartRate
+      ? HeartRateMeasurement.from(input.lactateThresholdHeartRate, now, {
+          field: 'lactateThresholdHeartRate',
+          label: 'Lactate-threshold heart rate',
+        })
+      : null;
+    const measuredMaxHeartRate = input.measuredMaxHeartRate
+      ? HeartRateMeasurement.from(input.measuredMaxHeartRate, now, {
+          field: 'measuredMaxHeartRate',
+          label: 'Measured maximum heart rate',
+        })
+      : null;
+
+    this.pastRace = pastRace;
+    this.cooperResultMetres = cooperResultMetres;
+    this.longRunDay = longRunDay;
+    this.hasCrossTrainingAccess = input.hasCrossTrainingAccess ?? null;
+    this.perceivedAerobicComfort = perceivedAerobicComfort;
+    this.hasHeartRateMonitor = input.hasHeartRateMonitor ?? null;
+    this.lactateThresholdHeartRate = lactateThresholdHeartRate;
+    this.measuredMaxHeartRate = measuredMaxHeartRate;
+  }
+
+  /**
+   * Completes onboarding. Refused while a required fact is missing. Pressing it again
+   * changes nothing, so it is safe to repeat.
+   */
+  finish(now: Date): void {
+    this.assertAccepts(OnboardingStep.FINISH, now);
+    if (this.missingFacts().length > 0) {
+      throw new OnboardingRefusedException(FACTS_MISSING_REFUSAL);
+    }
+    this.finishedAt ??= now;
+  }
+
+  private trainsOn(day: Weekday): boolean {
+    return this.availability?.some((available) => available.day === day) ?? false;
   }
 
   private isUnder18(now: Date): boolean {
@@ -315,6 +433,24 @@ export class RunnerProfile extends BaseEntity {
       throw new DomainValidationException(
         `A day's time limit must be from ${MIN_DAY_MINUTES} to ${MAX_DAY_MINUTES} minutes`,
         `days.${refused}.minutes`,
+      );
+    }
+  }
+
+  private static validateCooperResult(metres: number): void {
+    if (metres < MIN_COOPER_METRES || !isWithin(metres, MAX_COOPER_METRES)) {
+      throw new DomainValidationException(
+        `A Cooper result must be from ${MIN_COOPER_METRES} to ${MAX_COOPER_METRES} m`,
+        'cooperResultMetres',
+      );
+    }
+  }
+
+  private static validateComfort(rating: number): void {
+    if (rating < MIN_COMFORT || !isWithin(rating, MAX_COMFORT)) {
+      throw new DomainValidationException(
+        `Perceived aerobic comfort must be from ${MIN_COMFORT} to ${MAX_COMFORT}`,
+        'perceivedAerobicComfort',
       );
     }
   }

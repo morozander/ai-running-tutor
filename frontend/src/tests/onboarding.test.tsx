@@ -125,7 +125,7 @@ describe("the onboarding gate", () => {
 
     const { router } = await renderApp(path)
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/dashboard")
   })
 
@@ -289,7 +289,7 @@ describe("the wizard", () => {
     typeDateOfBirth("1990-05-17")
     press("Continue")
 
-    expect(await heading("Dashboard page")).toBeInTheDocument()
+    expect(await heading("Your plan is being prepared")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/dashboard")
     expect(screen.getByText("Onboarding is already complete.")).toBeInTheDocument()
   })

@@ -33,6 +33,14 @@ type ProfileFacts = Partial<
       | "raceDistance"
       | "targetTimeSeconds"
       | "goalDate"
+      | "pastRace"
+      | "cooperResultMetres"
+      | "longRunDay"
+      | "hasCrossTrainingAccess"
+      | "perceivedAerobicComfort"
+      | "hasHeartRateMonitor"
+      | "lactateThresholdHeartRate"
+      | "measuredMaxHeartRate"
     >
 >
 
@@ -51,6 +59,14 @@ export const profileReply = (dateOfBirth: string | null, facts: ProfileFacts = {
   goalDate: null as string | null,
   injuryHistory: null as HealthReply["injuryHistory"],
   currentPain: null as CurrentPain | null,
+  pastRace: null,
+  cooperResultMetres: null,
+  longRunDay: null,
+  hasCrossTrainingAccess: null,
+  perceivedAerobicComfort: null,
+  hasHeartRateMonitor: null,
+  lactateThresholdHeartRate: null,
+  measuredMaxHeartRate: null,
   ...facts,
 })
 
