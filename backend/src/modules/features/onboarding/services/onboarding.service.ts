@@ -1,22 +1,13 @@
 import { withoutStatementValues } from '@core/database/without-statement-values';
 import { EntityNotFoundException } from '@core/exceptions/domain.exceptions';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { RunnerProfile } from '@modules/domain/runner-profile/entities/runner-profile.entity';
 import { RunnerProfileService } from '@modules/domain/runner-profile/services/runner-profile.service';
-import { UserService } from '@modules/domain/user/services/user.service';
+import { User } from '@modules/domain/user/entities/user.entity';
 import { Injectable } from '@nestjs/common';
 import { Span } from 'nestjs-otel';
 import { Onboarding } from '../dto/onboarding.dto';
-
-const ONE_PROFILE_PER_ACCOUNT = 'runner_profiles_account_id_unique';
-
-/** The driver exception carries Postgres's constraint name; its class means SQLSTATE 23505. */
-function isSecondProfile(error: unknown): boolean {
-  if (!(error instanceof UniqueConstraintViolationException)) return false;
-  const { constraint } = error as UniqueConstraintViolationException & { constraint?: string };
-  return constraint === ONE_PROFILE_PER_ACCOUNT;
-}
 
 /** Applies one step to a profile. The profile's method for the step accepts or refuses it. */
 export type ApplyStep = (profile: RunnerProfile, now: Date) => void;
@@ -27,13 +18,11 @@ export class OnboardingService {
   constructor(
     private readonly em: EntityManager,
     private readonly runnerProfileService: RunnerProfileService,
-    private readonly userService: UserService,
   ) {}
 
   /**
    * The account's onboarding state, missing facts and profile
    */
-  @Span('onboarding.read')
   async onboardingOf(accountId: string): Promise<Onboarding> {
     const profile = await this.runnerProfileService.findByAccountId(accountId);
     return Onboarding.of(profile, new Date());
@@ -45,15 +34,7 @@ export class OnboardingService {
    */
   @Span('onboarding.saveStep')
   async saveStep(accountId: string, apply: ApplyStep): Promise<Onboarding> {
-    const now = new Date();
-    const existing = await this.runnerProfileService.findByAccountId(accountId);
-    if (!existing) {
-      return Onboarding.of(await this.createWith(accountId, apply, now), now);
-    }
-
-    apply(existing, now);
-    await this.flush();
-    return Onboarding.of(existing, now);
+    return this.write(accountId, apply, { startsProfile: true });
   }
 
   /**
@@ -61,49 +42,44 @@ export class OnboardingService {
    */
   @Span('onboarding.changeProfile')
   async changeProfile(accountId: string, apply: ApplyStep): Promise<Onboarding> {
+    return this.write(accountId, apply, { startsProfile: false });
+  }
+
+  /**
+   * Writes to one account's profile take turns, so each is judged against what the one
+   * before it left. The turn is a lock on the account's user row, which is there before
+   * the profile is, so first saves take turns too.
+   */
+  private async write(
+    accountId: string,
+    apply: ApplyStep,
+    { startsProfile }: { startsProfile: boolean },
+  ): Promise<Onboarding> {
     const now = new Date();
-    const profile = await this.runnerProfileService.findByAccountId(accountId);
-    if (profile) {
-      apply(profile, now);
-      await this.flush();
-    }
-    return Onboarding.of(profile, now);
-  }
-
-  /** Safe to race: whoever loses the insert saves its step on the winner's profile. */
-  private async createWith(accountId: string, apply: ApplyStep, now: Date): Promise<RunnerProfile> {
-    // The row `me` creates on first use (ADR 0001).
-    if (!(await this.userService.existsById(accountId))) {
-      throw new EntityNotFoundException('User', accountId);
-    }
-
-    const profile = RunnerProfile.startFor(accountId);
-    apply(profile, now);
-
     try {
-      await this.em.persistAndFlush(profile);
-      return profile;
+      const written = await this.em.transactional(
+        async (em) => {
+          const account = await em.findOne(
+            User,
+            { id: accountId },
+            { lockMode: LockMode.PESSIMISTIC_WRITE },
+          );
+          let profile = await this.runnerProfileService.findByAccountId(accountId);
+          if (!profile && startsProfile) {
+            // The row `me` creates on first use (ADR 0001).
+            if (!account) throw new EntityNotFoundException('User', accountId);
+            profile = RunnerProfile.startFor(accountId);
+            em.persist(profile);
+          }
+          if (profile) apply(profile, now);
+          return profile;
+        },
+        // Nothing read before the turn began stands in for what is stored now.
+        { clear: true },
+      );
+      return Onboarding.of(written, now);
     } catch (error) {
-      if (!isSecondProfile(error)) {
-        throw withoutStatementValues(error);
-      }
-      // The failed insert is still queued in this unit of work.
-      this.em.clear();
-      const winner = await this.runnerProfileService.findByAccountId(accountId);
-      if (!winner) {
-        throw withoutStatementValues(error);
-      }
-      apply(winner, now);
-      await this.flush();
-      return winner;
-    }
-  }
-
-  /** The statements carry health facts, so a failed one is reported without them. */
-  private async flush(): Promise<void> {
-    try {
-      await this.em.flush();
-    } catch (error) {
+      // The statements carry health facts, so a failed one is reported without them.
       throw withoutStatementValues(error);
     }
   }

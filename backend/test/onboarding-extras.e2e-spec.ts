@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { MikroORM } from '@mikro-orm/postgresql';
+import { LockMode, MikroORM } from '@mikro-orm/postgresql';
+import { RunnerProfile } from '@modules/domain/runner-profile/entities/runner-profile.entity';
 import { User } from '@modules/domain/user/entities/user.entity';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -116,6 +117,59 @@ describe('Onboarding: Optional extras (e2e)', () => {
     const account = await newAccount();
     await saveAvailability(account, DAYS);
     return account;
+  };
+
+  /** Resolves once `count` statements naming one of `ids` wait for a lock. */
+  const untilWaiting = async (count: number, ids: string[]) => {
+    const connection = app.get(MikroORM).em.fork().getConnection();
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const [{ waiting }] = await connection.execute<{ waiting: number }[]>(
+        `select count(*)::int as waiting from pg_stat_activity
+         where datname = current_database() and wait_event_type = 'Lock'
+         and query ~ ?`,
+        [ids.join('|')],
+      );
+      if (waiting >= count) return;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    throw new Error(`Never saw ${count} statements waiting`);
+  };
+
+  /**
+   * Sends the saves while the account's profile is held locked, and lets go once all of
+   * them wait, so that they are certain to overlap.
+   */
+  const overlapping = async (account: Account, ...saves: (() => Promise<unknown>)[]) => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let held = (_profileId: string) => {};
+    const holding = new Promise<string>((resolve) => {
+      held = resolve;
+    });
+    const holder = app
+      .get(MikroORM)
+      .em.fork()
+      .transactional(async (em) => {
+        const { id } = await em.findOneOrFail(
+          RunnerProfile,
+          { account: account.sub },
+          { lockMode: LockMode.PESSIMISTIC_WRITE },
+        );
+        held(id);
+        await released;
+      });
+    const profileId = await holding;
+    // Sent from out here: a request sent from inside would join the holder's transaction.
+    const sent = Promise.all(saves.map((save) => save()));
+    try {
+      await untilWaiting(saves.length, [account.sub, profileId]);
+    } finally {
+      release();
+      await holder;
+    }
+    return sent;
   };
 
   beforeAll(async () => {
@@ -247,6 +301,20 @@ describe('Onboarding: Optional extras (e2e)', () => {
 
     expect(body.data.saveAvailability.profile).toEqual({ ...NO_EXTRAS, cooperResultMetres: 2000 });
     expect((await onboarding(account)).profile.longRunDay).toBeNull();
+  });
+
+  it('never leaves the long-run day outside availability when saves overlap', async () => {
+    const account = await trainingAccount();
+
+    await overlapping(
+      account,
+      () => saveAvailability(account, [{ day: 'TUESDAY', minutes: 45 }]),
+      () => saveExtras(account, { longRunDay: 'SUNDAY' }),
+    );
+
+    // Whichever went first, the other was judged against what it left.
+    const { profile } = await onboarding(account);
+    expect(profile.longRunDay).toBeNull();
   });
 
   it.each([

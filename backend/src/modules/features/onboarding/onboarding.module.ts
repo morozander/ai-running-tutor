@@ -1,5 +1,4 @@
 import { RunnerProfileModule } from '@modules/domain/runner-profile/runner-profile.module';
-import { UserModule } from '@modules/domain/user/user.module';
 import { Module } from '@nestjs/common';
 import { AboutYouResolver } from './resolvers/about-you.resolver';
 import { AvailabilityResolver } from './resolvers/availability.resolver';
@@ -18,7 +17,7 @@ import { OnboardingService } from './services/onboarding.service';
  * Every onboarding mutation, and the onboarding field on the signed-in account.
  */
 @Module({
-  imports: [RunnerProfileModule, UserModule],
+  imports: [RunnerProfileModule],
   providers: [
     OnboardingService,
     UserOnboardingResolver,

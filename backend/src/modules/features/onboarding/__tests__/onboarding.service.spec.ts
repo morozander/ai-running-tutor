@@ -2,25 +2,25 @@ import { DriverException } from '@mikro-orm/core';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import { RunnerProfile } from '@modules/domain/runner-profile/entities/runner-profile.entity';
 import type { RunnerProfileService } from '@modules/domain/runner-profile/services/runner-profile.service';
-import type { UserService } from '@modules/domain/user/services/user.service';
 import { OnboardingService } from '../services/onboarding.service';
 
 describe('OnboardingService', () => {
   describe('saveStep', () => {
     it('fails without the date of birth when the database refuses the statement', async () => {
+      const refusal = new DriverException(
+        new Error(`update "runner_profiles" set "date_of_birth" = '1990-05-17' - timeout`),
+      );
+      // The work runs, and the flush that commits it is refused.
       const em = {
-        flush: jest
-          .fn()
-          .mockRejectedValue(
-            new DriverException(
-              new Error(`update "runner_profiles" set "date_of_birth" = '1990-05-17' - timeout`),
-            ),
-          ),
+        transactional: async (work: (tx: object) => Promise<unknown>) => {
+          await work({ findOne: jest.fn().mockResolvedValue({}) });
+          throw refusal;
+        },
       } as unknown as EntityManager;
       const profiles = {
         findByAccountId: jest.fn().mockResolvedValue(RunnerProfile.startFor('account-1')),
       } as unknown as RunnerProfileService;
-      const service = new OnboardingService(em, profiles, {} as UserService);
+      const service = new OnboardingService(em, profiles);
 
       const failure = await service
         .saveStep('account-1', (profile, now) =>
