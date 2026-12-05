@@ -35,13 +35,13 @@ export class User extends BaseEntity {
   @Property({ unique: true })
   email!: string;
 
-  @Field()
-  @Property()
-  firstName!: string;
+  @Field(() => String, { nullable: true })
+  @Property({ nullable: true })
+  firstName?: string;
 
-  @Field()
-  @Property()
-  lastName!: string;
+  @Field(() => String, { nullable: true })
+  @Property({ nullable: true })
+  lastName?: string;
 
   @Field(() => UserRole)
   @Enum({ items: () => UserRole })
@@ -64,7 +64,7 @@ export class User extends BaseEntity {
 
   @Field()
   get fullName(): string {
-    return `${this.firstName} ${this.lastName}`.trim();
+    return [this.firstName, this.lastName].filter(Boolean).join(' ');
   }
 
   // ============================================
@@ -77,7 +77,7 @@ export class User extends BaseEntity {
   private static validateEmail(email: string): void {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      throw new DomainValidationException(`Invalid email format: ${email}`);
+      throw new DomainValidationException('Invalid email format');
     }
   }
 
@@ -103,26 +103,31 @@ export class User extends BaseEntity {
   }
 
   /**
-   * Factory method to create a new user
+   * Factory method to create a new user. Names are optional: an account starts
+   * with only what its id token carries.
    *
    * @param id - Cognito Sub (subject identifier) - used as the user ID
    */
   static create(params: {
     id: string;
     email: string;
-    firstName: string;
+    firstName?: string;
     lastName?: string;
     role?: UserRole;
   }): User {
     // Normalize inputs first
     const normalizedEmail = params.email.toLowerCase().trim();
-    const normalizedFirstName = params.firstName.trim();
-    const normalizedLastName = (params.lastName || '').trim();
+    const normalizedFirstName = params.firstName?.trim();
+    const normalizedLastName = params.lastName?.trim() || undefined;
 
-    // Then validate
+    // Then validate: a name that is given must still be a valid one
     User.validateEmail(normalizedEmail);
-    User.validateFirstName(normalizedFirstName);
-    User.validateLastName(normalizedLastName);
+    if (normalizedFirstName !== undefined) {
+      User.validateFirstName(normalizedFirstName);
+    }
+    if (normalizedLastName !== undefined) {
+      User.validateLastName(normalizedLastName);
+    }
 
     const user = new User();
     user.id = params.id; // Cognito Sub

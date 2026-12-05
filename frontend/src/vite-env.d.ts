@@ -9,4 +9,5 @@ interface ImportMetaEnv {
   readonly VITE_AWS_USER_POOL_WEB_CLIENT_ID: string
   readonly VITE_BASE_PATH?: string
   readonly VITE_COGNITO_ENDPOINT?: string
+  readonly VITE_AUTH_FLOW_TYPE?: string
 }

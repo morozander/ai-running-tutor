@@ -29,16 +29,16 @@ async function bootstrap() {
 
 One heuristic: **`@Span()` (from `nestjs-otel`) WHEN the method is a business operation crossing an I/O boundary that you'd want to find by name in a trace** — external-service calls (Cognito, S3, SendGrid), multi-step orchestrations. NOT on getters, thin delegations, or simple EntityManager reads — HTTP and DB calls are already visible via auto-instrumentation (`tracing.ts` registers `getNodeAutoInstrumentations`), so a span there adds a name, and a name is only worth adding where the operation has business meaning.
 
-e.g. (THIS repo): `RegistrationService` and `FileUploadService` span their Cognito/S3 operations; the domain `UserService` has no `@Span` — its plain DB reads show up through auto-instrumentation.
+e.g. (THIS repo): `MeService` spans find-or-create and `FileUploadService` its S3 operations; the domain `UserService` has no `@Span` — its plain DB reads show up through auto-instrumentation.
 
 ```ts
 import { Span } from 'nestjs-otel';
 
 @Injectable()
-export class RegistrationService {
-  @Span('registration.registerUser')
-  async registerUser(input: RegisterUserInput): Promise<RegistrationResponse> {
-    // orchestrates Cognito sign-up + welcome email — worth finding by name
+export class MeService {
+  @Span('me.signedInUser')
+  async signedInUser(account: CurrentUserPayload): Promise<User> {
+    // find-or-create plus the login time — worth finding by name
   }
 }
 ```
@@ -48,9 +48,9 @@ export class RegistrationService {
 Format: `module.operation`
 
 ```
-registration.registerUser
+me.signedInUser
 user.findById
-login.authenticate
+fileUpload.getPresignedUploadUrl
 order.processPayment
 ```
 

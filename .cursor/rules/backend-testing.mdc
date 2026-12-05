@@ -103,7 +103,7 @@ describe('Registration (e2e)', () => {
 
 ## Auth-flow e2e — WHEN an emulator earns its setup cost
 
-Known gap (THIS repo): guarded endpoints aren't locally auth-testable — `AuthGuard` needs a real Cognito JWT, so e2e either skips guarded paths or fakes the guard, and neither exercises the contract. The fix is NOT an admin bypass; it's deciding whether an emulator suite is worth it:
+(THIS repo): guarded endpoints are tested through the GraphQL request seam with id tokens signed by an RSA key pair made in the test; the real verifier (`ID_TOKEN_VERIFIER`) is handed the public key, so no network is needed (see `backend/test/authentication.e2e-spec.ts`). The guard is never faked. Whether a full emulator suite is also worth it:
 
 - **WHEN auth/verification flows are core product surface and a regression there is release-blocking** → a LocalStack-style emulator e2e suite earns its setup cost: emulated Cognito + a mail catcher (MailHog), driving the REAL flow end to end — register, poll the mail API, extract the actual verification code, confirm, log in, hit guarded endpoints with the issued token. **No admin bypasses** — a bypass tests a path production never takes.
 - **WHEN auth is a thin commodity wrapper** and guarded logic is already covered by unit tests with a mocked guard → the emulator stack (docker-compose services + test helpers) is over-engineering; don't pay for it.

@@ -2,26 +2,35 @@ import { UserRole } from '@modules/domain/user/entities/user.entity';
 import {
   type CanActivate,
   type ExecutionContext,
+  ForbiddenException,
   Injectable,
-  UnauthorizedException,
+  Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { CognitoService } from '../cognito/cognito.service';
+import {
+  FetchError,
+  JwksValidationError,
+  JwtBaseError,
+  JwtExpiredError,
+} from 'aws-jwt-verify/error';
+import { CognitoService, type CognitoUserPayload } from '../cognito/cognito.service';
 import type { CurrentUserPayload } from '../decorators/current-user.decorator';
 import { ROLES_KEY } from '../decorators/roles.decorator';
+import { TokenRejectedException } from '../exceptions/token-rejected.exception';
 
 /**
- * Guard that validates JWT tokens from AWS Cognito
+ * Guard that validates Cognito id tokens
  *
  * Extracts the token from the Authorization header and validates it.
  * On success, attaches the user payload to the request.
- * Auto-creates user in database on first login if not exists.
+ * Rejects with a `TokenRejectedException` carrying a distinct code per cause.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
   // Set to true to disable auth (for development)
   private readonly isDisabled = false;
+  private readonly logger = new Logger(AuthGuard.name);
 
   constructor(
     private readonly cognitoService: CognitoService,
@@ -37,32 +46,24 @@ export class AuthGuard implements CanActivate {
 
     const authHeader = request.headers.authorization || request.headers.Authorization;
     if (!authHeader) {
-      throw new UnauthorizedException('No authorization header provided');
+      this.logger.log('Rejected a request without a token');
+      throw new TokenRejectedException('TOKEN_NOT_PROVIDED');
     }
 
-    const token = this.extractToken(authHeader);
+    const cognitoPayload = await this.verifyToken(this.extractToken(authHeader));
+    const role = this.mapCognitoGroupToRole(cognitoPayload.groups);
 
-    try {
-      const cognitoPayload = await this.cognitoService.validateToken(token);
+    // Validate role-based access if @Roles() decorator is used
+    this.validateRoles(context, role);
 
-      // Validate role-based access if @Roles() decorator is used
-      this.validateRoles(context, this.mapCognitoGroupToRole(cognitoPayload.groups));
+    const payload: CurrentUserPayload = {
+      userId: cognitoPayload.sub,
+      email: cognitoPayload.email,
+      role,
+    };
 
-      const payload: CurrentUserPayload = {
-        userId: cognitoPayload.sub,
-
-        email: cognitoPayload.email,
-        role: this.mapCognitoGroupToRole(cognitoPayload.groups),
-      };
-
-      request.user = payload;
-      return true;
-    } catch (error) {
-      if (error instanceof UnauthorizedException) {
-        throw error;
-      }
-      throw new UnauthorizedException('Invalid or expired token');
-    }
+    request.user = payload;
+    return true;
   }
 
   /**
@@ -72,12 +73,33 @@ export class AuthGuard implements CanActivate {
     const [type, token] = authHeader.split(' ');
 
     if (type !== 'Bearer' || !token) {
-      throw new UnauthorizedException(
-        'Invalid authorization header format. Expected: Bearer <token>',
-      );
+      this.logger.warn('Rejected a malformed authorization header');
+      throw new TokenRejectedException('TOKEN_INVALID');
     }
 
     return token;
+  }
+
+  private async verifyToken(token: string): Promise<CognitoUserPayload> {
+    try {
+      return await this.cognitoService.validateToken(token);
+    } catch (error) {
+      if (error instanceof JwtExpiredError) {
+        this.logger.log('Rejected an expired token');
+        throw new TokenRejectedException('TOKEN_EXPIRED');
+      }
+      // Failing to load the signing keys says nothing about the token: surface it
+      // as a server error, so clients don't sign people out over an outage.
+      if (
+        error instanceof JwtBaseError &&
+        !(error instanceof FetchError) &&
+        !(error instanceof JwksValidationError)
+      ) {
+        this.logger.warn(`Rejected an invalid token: ${error.message}`);
+        throw new TokenRejectedException('TOKEN_INVALID');
+      }
+      throw error;
+    }
   }
 
   /**
@@ -107,7 +129,8 @@ export class AuthGuard implements CanActivate {
     }
 
     if (!requiredRoles.includes(userRole)) {
-      throw new UnauthorizedException('Insufficient permissions');
+      // Authenticated but not allowed: not an auth code, or clients would sign out.
+      throw new ForbiddenException('Insufficient permissions');
     }
   }
 

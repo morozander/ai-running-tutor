@@ -28,8 +28,8 @@ frontend/src/
 ├── context/              # auth-provider/, theme-provider/
 ├── components/           # Shared components (ui/, form/, header/, icons/)
 ├── lib/                  # cn(), pure utilities
-├── shared/config/env.ts  # Zod-validated VITE_* env (only place that reads import.meta.env)
-├── features/<X>/hooks/   # GraphQL operations wrapped in hooks (e.g. features/user/hooks/use-me.ts)
+├── shared/config/        # env.ts (Zod-validated VITE_* env, only place that reads import.meta.env), routes.ts (ROUTES)
+├── features/<X>/         # auth/ (forms, schemas, route guards), user/; GraphQL operations wrapped in hooks (e.g. features/user/hooks/use-me.ts)
 ├── pages/                # Route components
 ├── graphql/
 │   ├── client.ts         # ApolloClient w/ link chain
@@ -48,7 +48,7 @@ The frontend rules describe the target layout (`app/`, `shared/{config,hooks,lib
 ## Key conventions
 
 - All GraphQL operations **wrapped in custom hooks** — never call `useQuery`/`useMutation` in components
-- All routes via a `ROUTES` const — no magic strings (the frontend rules target `src/shared/config/routes.ts`; e.g. (THIS repo) the router config currently lives at `src/router/router.tsx` — check for the convention, not only the literal path)
+- All routes via the `ROUTES` const in `src/shared/config/routes.ts` — no magic strings. The router config lives at `src/router/router.tsx`
 - Forms via RHF + Zod, schemas co-located in `features/<X>/schemas/`
 - Use `cn()` for className composition, never template literals
 - Apollo `cache.evict` for invalidation, never `refetchQueries`

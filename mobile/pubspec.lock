@@ -518,7 +518,7 @@ packages:
     source: hosted
     version: "2.2.0"
   http:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: http
       sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
@@ -923,7 +923,7 @@ packages:
     source: sdk
     version: "0.0.0"
   smithy:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: smithy
       sha256: "5e35a619ae1e2f4c2ba1662adc93cce5ae03d911eb329eb1f5a6cf11f2506f76"

@@ -17,6 +17,8 @@ dependencies:
   gql_exec: ^1.1.1-alpha+1699813812660
   gql_http_link: ^1.2.0
   material_ui: ^1.1.0
+  # Only to recognise a cognito-local error Amplify can't name.
+  smithy: ^0.7.13
 
 dev_dependencies:
   flutter_test:
@@ -24,6 +26,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.16.2
   ferry_generator: ^0.12.0+6
+  http: ^1.6.0
 
 flutter:
   uses-material-design: true

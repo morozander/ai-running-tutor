@@ -126,6 +126,7 @@ run = [
   "docker compose rm -sf cognito-local",
   "rm -rf cognito-local/.cognito-data && mkdir -p cognito-local/.cognito-data",
   "cp -r cognito-local/seed/db cognito-local/.cognito-data/db",
+  "cp cognito-local/seed/config.json cognito-local/.cognito-data/config.json",
   "docker compose up -d cognito-local",
 ]
 

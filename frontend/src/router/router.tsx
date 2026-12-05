@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from "react-router"
-import ProtectedRoute from "@/components/protected-route"
+import { AuthGuard, GuestLayout } from "@/features/auth"
 import NoAccess from "@/pages/403"
 import NotFound from "@/pages/404"
 import Blog from "@/pages/blog/blog"
@@ -10,73 +10,79 @@ import ErrorPage from "@/pages/error-page"
 import FormDemo from "@/pages/form-demo/form-demo"
 import Home from "@/pages/home/home"
 import Layout from "@/pages/layout"
-import Login from "@/pages/login/login"
 import MyDocument from "@/pages/pdf-document/pdf-document"
 import Post from "@/pages/post/post"
-import SignUp from "@/pages/sign-up/sign-up"
+import SignInPage from "@/pages/sign-in/sign-in"
+import SignUpPage from "@/pages/sign-up/sign-up"
 import { env } from "@/shared/config/env"
+import { ROUTES } from "@/shared/config/routes"
 
-const router = [
+export const routes: RouteObject[] = [
   {
-    path: "/",
+    path: ROUTES.HOME,
     Component: Layout,
     errorElement: <ErrorPage />,
     children: [
       {
-        path: "/",
+        path: ROUTES.HOME,
         Component: Home,
       },
       {
-        path: "/",
-        Component: ProtectedRoute,
+        path: ROUTES.HOME,
+        Component: AuthGuard,
         children: [
           {
-            path: "/dashboard",
+            path: ROUTES.DASHBOARD,
             Component: Dashboard,
           },
           {
-            path: "/form",
+            path: ROUTES.FORM,
             Component: FormDemo,
           },
           {
-            path: "/pdf",
+            path: ROUTES.PDF,
             Component: MyDocument,
           },
         ],
       },
       {
-        path: "/blog",
+        path: ROUTES.BLOG,
         Component: Blog,
       },
 
       {
-        path: "/blog/:slug",
+        path: ROUTES.BLOG_POST,
         Component: Post,
       },
       {
-        path: "/login",
-        Component: Login,
+        Component: GuestLayout,
+        children: [
+          {
+            path: ROUTES.SIGN_IN,
+            Component: SignInPage,
+          },
+          {
+            path: ROUTES.SIGN_UP,
+            Component: SignUpPage,
+          },
+        ],
       },
       {
-        path: "/sign-up",
-        Component: SignUp,
-      },
-      {
-        path: "/callback",
+        path: ROUTES.CALLBACK,
         Component: Callback,
       },
     ],
   },
   {
-    path: "/403",
+    path: ROUTES.FORBIDDEN,
     Component: NoAccess,
   },
   {
-    path: "/404",
+    path: ROUTES.NOT_FOUND,
     Component: NotFound,
   },
 ]
 
-export default createBrowserRouter(router as RouteObject[], {
+export default createBrowserRouter(routes, {
   basename: env.VITE_BASE_PATH || "/",
 })

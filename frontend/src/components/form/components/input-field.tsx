@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import type { ControllerProps, FieldPath, FieldValues } from "react-hook-form"
 
 import FormControl from "@/components/form/components/form-control"
@@ -15,6 +16,8 @@ type InputFieldProps<TFieldValues extends FieldValues = FieldValues, TName exten
   label: string
   placeholder: string
   type?: string
+  autoComplete?: string
+  inputMode?: ComponentProps<"input">["inputMode"]
   className?: string
   description?: string
 }
@@ -25,6 +28,8 @@ function InputField<TFieldValues extends FieldValues = FieldValues, TName extend
   label,
   placeholder,
   type,
+  autoComplete,
+  inputMode,
   className,
   description,
 }: InputFieldProps<TFieldValues, TName>) {
@@ -36,7 +41,7 @@ function InputField<TFieldValues extends FieldValues = FieldValues, TName extend
         <FormItem className={className}>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Input type={type} placeholder={placeholder} {...field} />
+            <Input type={type} autoComplete={autoComplete} inputMode={inputMode} placeholder={placeholder} {...field} />
           </FormControl>
           {description && <FormDescription>{description}</FormDescription>}
           <FormMessage />

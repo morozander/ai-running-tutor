@@ -130,17 +130,31 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 
 ### Local auth (cognito-local)
 
-Email/password sign-in and sign-up without real AWS:
+Email/password auth without AWS or a real user pool:
 
-- `mise run cognito-up` — starts [cognito-local](https://github.com/jagregory/cognito-local) on port 9229 from the committed seed in `cognito-local/seed/` (pool, client and a test user; credentials in `frontend/.env.cognito-local`).
-- Frontend: `cp frontend/.env.cognito-local frontend/.env.local` (Vite loads it over `.env`).
+- `mise run cognito-up` — starts [cognito-local](https://github.com/jagregory/cognito-local) on port 9229 from the committed seed in `cognito-local/seed/` (pool, client and a test user; credentials in `frontend/.env.cognito-local`). It wipes and reseeds the emulator on every run. Its issuer is `http://localhost:9229/local_0RBa2N3u`.
+- Frontend: `cp frontend/.env.cognito-local frontend/.env.local` (Vite loads it over `.env`). It sets `VITE_AUTH_FLOW_TYPE=USER_PASSWORD_AUTH` because cognito-local has no SRP; leave it unset everywhere else.
+- Backend: run it on the host (the compose `backend` service can't reach the issuer at `localhost:9229`) with these values in `backend/.env`:
+
+  ```
+  RDS_DATABASE_HOST=localhost
+  COGNITO_USER_POOL_ID=local_0RBa2N3u
+  COGNITO_CLIENT_ID=2herzcktkafklwmwwcya48sus
+  COGNITO_ISSUER=http://localhost:9229/local_0RBa2N3u
+  ```
+
+- Database: `mise run db-up`. No seeding is needed: an account's user row is created by its first `me` query.
+- Confirmation codes are not emailed: read them from the emulator's logs (`docker compose logs cognito-local`).
+- cognito-local can't resend a confirmation code (`ResendConfirmationCode` is unsupported), so "Send a new code" fails locally.
+- cognito-local does not enforce the pool's password rules, so a weak password it accepts is still rejected by real Cognito.
+- Neither the web app nor the phone app can refresh a session against it (Amplify refreshes with `GetTokensFromRefreshToken`, which is unsupported): once the id token expires, sign out and in again.
 - Google federation is not emulated; it stays UI-only locally.
-- The backend verifies JWTs against real Cognito's issuer, so authenticated GraphQL calls still need a real user pool.
 
 ### Mobile
 
 - `mise install`, then `cd mobile && flutter pub get`.
-- Copy `mobile/.env.example.json` to `mobile/.env.json` and fill in the API URL and Cognito values (Android emulator reaches the host at `10.0.2.2`).
+- Copy `mobile/.env.example.json` to `mobile/.env.json`. As committed it targets the local stack above from the Android emulator, which reaches the host at `10.0.2.2` (iOS simulator: use `localhost`). Only debug builds may use plain HTTP.
+- For a real user pool, set the API URL, pool id, client id and region, and leave `COGNITO_ENDPOINT` and `AUTH_FLOW_TYPE` empty (empty keeps SRP).
 - Run: `flutter run --dart-define-from-file=.env.json`. After GraphQL changes: `mise run mobile:codegen`.
 
 ### Iaac (optional local Terragrunt)

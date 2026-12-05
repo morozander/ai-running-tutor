@@ -16,6 +16,12 @@ _Avoid_: Running Tutor
 The one microcycle a runner receives before a subscription, once per account. It includes that week's logs and rewrites.
 _Avoid_: free tier, trial
 
+## Accounts
+
+**Account**:
+What a person signs in with, identified by a confirmed email. A runner has exactly one account; the Preview and the subscription belong to it.
+_Avoid_: user, login, profile
+
 ## Goals
 
 **Goal track**:

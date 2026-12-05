@@ -48,7 +48,7 @@ Domain exceptions are mapped to GraphQL errors automatically by `GraphqlExceptio
 
 Frontend consumers read `extensions.code`, not `statusCode` — GraphQL doesn't carry HTTP semantics.
 
-Heads-up (THIS repo): `graphql.module.ts`'s `formatError` currently rewrites errors to top-level `{ code, statusCode }` despite an "ONLY FOR DEV ENVS" comment — it runs unconditionally. Until that's aligned with the `extensions.code` contract (owner decision pending), verify the actual wire shape before writing consumer error handling.
+(THIS repo): `graphql.module.ts`'s `formatError` puts `code`, `statusCode` and (for auth rejections) `category` under `extensions`. A guard's own `code` in its HTTP exception response wins over the status-derived one.
 
 ## Where to throw what
 
@@ -61,7 +61,6 @@ Heads-up (THIS repo): `graphql.module.ts`'s `formatError` currently rewrites err
 NestJS HTTP exceptions (`UnauthorizedException`, `BadRequestException`, …) belong **where HTTP semantics live** — guards and webhook/REST controllers, the edges where the caller speaks HTTP. Anything reachable from a GraphQL resolver throws domain exceptions; HTTP exceptions there bypass the GraphQL filter and produce inconsistent shapes. The signal: *who catches it?* If the answer is "the GraphQL error pipeline", it must be a `DomainException`; if "an HTTP client like a Cognito trigger", an HTTP exception is correct.
 
 - ✅ e.g. (THIS repo): `AuthGuard` and `CognitoWebhookController` throw `UnauthorizedException` — both are HTTP-shaped edges.
-- ❌ Known drift, do not copy: `registration.service.ts` throws `BadRequestException` from a resolver-reachable service. Replacing those is a contract change (consumers may match on the current error shape) and one of them ("Registration service not initialized") is an internal/config failure, not a client 400 — so the cleanup is an owner decision, not a drive-by fix.
 
 ## Logging at the filter — three tiers
 

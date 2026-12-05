@@ -8,9 +8,9 @@ alwaysApply: false
 
 ## Auth flow
 
-1. User registers/logs in via Cognito (`RegistrationService`, `LoginService`)
+1. Web and mobile sign up and sign in directly against Cognito through Amplify; the backend has no auth mutations
 2. Cognito returns JWT tokens
-3. Client sends `Authorization: Bearer <token>` header
+3. Client sends `Authorization: Bearer <id token>` header
 4. `AuthGuard` validates the token and extracts user info
 5. `@CurrentUser()` decorator provides the user payload to resolvers
 
@@ -34,7 +34,7 @@ export class UserResolver {
 }
 ```
 
-**Default posture is least-privilege: guard it unless the issue or spec says otherwise.** A new query/mutation gets `@UseGuards(AuthGuard)` by default; add `RolesGuard` + `@Roles(...)` when the issue scopes it to a role. Omitting the guard (public/anonymous) is the EXCEPTION — do it only when the issue's Permissions explicitly says public, or the endpoint is unmistakably public by nature (the auth-bootstrap operations themselves — `registerUser` / `confirmRegistration` — a health check, a marketing read). The signal: *is this serving authenticated product data?* If yes, or if the ticket is silent → guarded. A silent ticket is NOT permission to ship public; the posture was resolved at `/start` (see start §4) and recorded — implement to that decision, and if it somehow wasn't recorded, default guarded and flag it rather than guessing public.
+**Default posture is least-privilege: guard it unless the issue or spec says otherwise.** A new query/mutation gets `@UseGuards(AuthGuard)` by default; add `RolesGuard` + `@Roles(...)` when the issue scopes it to a role. Omitting the guard (public/anonymous) is the EXCEPTION — do it only when the issue's Permissions explicitly says public, or the endpoint is unmistakably public by nature (a health check, a marketing read). The signal: *is this serving authenticated product data?* If yes, or if the ticket is silent → guarded. A silent ticket is NOT permission to ship public; the posture was resolved at `/start` (see start §4) and recorded — implement to that decision, and if it somehow wasn't recorded, default guarded and flag it rather than guessing public.
 
 ## CurrentUser decorator
 
@@ -49,13 +49,13 @@ interface CurrentUserPayload {
 }
 ```
 
-**Normalize claims at the guard; downstream code never reads raw provider claims — the payload shape is the contract.** `AuthGuard` validates the JWT and maps the RAW Cognito claims (`sub`, `email`, `cognito:groups`, …) to this normalized payload. Raw claims are read in exactly two places — the `AuthGuard` mapping and the identity-provider webhook payload mapping; everything else (resolvers, services) consumes `CurrentUserPayload`. That mapping is the single place claim names may change when the provider does.
+**Normalize claims at the guard; downstream code never reads raw provider claims — the payload shape is the contract.** `AuthGuard` validates the JWT and maps the RAW Cognito claims (`sub`, `email`, `cognito:groups`, …) to this normalized payload. Raw claims are read in exactly two places — the `AuthGuard` mapping and the identity-provider webhook payload mapping (until the webhook is removed); everything else (resolvers, services) consumes `CurrentUserPayload`. That mapping is the single place claim names may change when the provider does.
 
 Heads-up (THIS repo): `AuthGuard` has a hardcoded `isDisabled = false` dev kill-switch. It exists for local development only and must never ship `true` — flag it in review if a diff flips it.
 
 ## Auth failure codes
 
-WHEN a guard rejects → throw with a **distinct stable machine-readable code per cause** in `extensions.code` (e.g. `TOKEN_NOT_PROVIDED` / `TOKEN_EXPIRED` / `TOKEN_REVOKED` / `USER_NOT_FOUND`), not one lumped UNAUTHORIZED. The signal: would a client handle two causes differently? (expired → silent refresh; revoked/user-gone → sign out). One generic code forces clients to parse messages — which then become an accidental contract.
+WHEN a guard rejects → throw with a **distinct stable machine-readable code per cause** in `extensions.code` (THIS repo: `TOKEN_NOT_PROVIDED` / `TOKEN_EXPIRED` / `TOKEN_INVALID`; clients refresh only on `TOKEN_EXPIRED`), not one lumped UNAUTHORIZED. The signal: would a client handle two causes differently? (expired → silent refresh; revoked/user-gone → sign out). One generic code forces clients to parse messages — which then become an accidental contract.
 
 ## Step-up auth for security-critical operations
 
@@ -76,18 +76,9 @@ WHEN persisting per-user third-party credentials or tokens (a user's external AP
 
 ## User ID strategy
 
-The Cognito `sub` (subject) is the database `User.id`. The mapping from raw provider claims happens at the identity-provider boundary — e.g. (THIS repo): the PostConfirmation webhook (`cognito-webhook.service.ts`) receives the provider payload as a DTO and creates the user:
+The Cognito `sub` (subject) is the database `User.id`. The row is created on first use: the authenticated `me` query finds or creates it from the normalized `CurrentUserPayload` (see [ADR 0001](../../docs/adr/0001-create-user-on-first-use.md)). No mapping table, and no dependency on identity-provider triggers.
 
-```ts
-// raw claims (sub, given_name, …) were already mapped into the DTO at the webhook boundary
-const user = User.create({
-  id: dto.userId, // = Cognito sub
-  email: dto.email,
-  firstName: dto.firstName,
-});
-```
-
-This keeps Cognito and the DB in sync without an additional mapping table.
+The API accepts the Cognito **id token** only (it carries `email`).
 
 ## Feature module only
 

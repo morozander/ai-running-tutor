@@ -15,7 +15,8 @@ function getDriverOptions(
   host: string,
 ): MikroOrmModuleOptions<PostgreSqlDriver>['driverOptions'] {
   const isLocal = host === 'localhost' || host === '127.0.0.1';
-  if (nodeEnv === 'development' && isLocal) {
+  // `test` is the local db-test Postgres, which serves no SSL either.
+  if ((nodeEnv === 'development' || nodeEnv === 'test') && isLocal) {
     return {};
   }
   // Aurora/RDS: use SSL (works with rds.force_ssl 0 or 1). CA optional for strict verification.

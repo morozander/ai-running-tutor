@@ -13,6 +13,10 @@ class Env {
   /// Local dev only: point Amplify at cognito-local. Empty in real envs.
   static const cognitoEndpoint = String.fromEnvironment('COGNITO_ENDPOINT');
 
+  /// Sign-in flow override (`USER_SRP_AUTH` | `USER_PASSWORD_AUTH`). Only
+  /// cognito-local needs it (no SRP there); empty keeps Amplify's SRP default.
+  static const authFlowType = String.fromEnvironment('AUTH_FLOW_TYPE');
+
   static void validate() {
     final missing = <String, String>{
       'API_URL': apiUrl,
@@ -22,6 +26,16 @@ class Env {
     }.entries.where((e) => e.value.isEmpty).map((e) => e.key);
     if (missing.isNotEmpty) {
       throw StateError('Missing --dart-define values: ${missing.join(', ')}');
+    }
+    if (!const {
+      '',
+      'USER_SRP_AUTH',
+      'USER_PASSWORD_AUTH',
+    }.contains(authFlowType)) {
+      throw StateError(
+        'Invalid --dart-define value: AUTH_FLOW_TYPE must be empty, '
+        'USER_SRP_AUTH or USER_PASSWORD_AUTH',
+      );
     }
   }
 }
