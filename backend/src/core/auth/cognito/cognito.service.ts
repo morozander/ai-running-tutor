@@ -8,28 +8,28 @@ import { decode, verify } from 'jsonwebtoken';
 import jwkToPem from 'jwk-to-pem';
 import { lastValueFrom } from 'rxjs';
 
-interface JwkKey {
+type JwkKey = {
   kid: string;
   kty: string;
   n: string;
   e: string;
   alg: string;
   use: string;
-}
+};
 
-interface JwksResponse {
+type JwksResponse = {
   keys: JwkKey[];
-}
+};
 
-interface DecodedJwt {
+type DecodedJwt = {
   header: {
     kid: string;
     alg: string;
   };
   payload: CognitoTokenPayload;
-}
+};
 
-export interface CognitoTokenPayload {
+export type CognitoTokenPayload = {
   sub: string;
   email: string;
   email_verified: boolean;
@@ -37,9 +37,9 @@ export interface CognitoTokenPayload {
   family_name?: string;
   'cognito:username': string;
   'cognito:groups'?: string[];
-}
+};
 
-export interface CognitoUserPayload {
+export type CognitoUserPayload = {
   sub: string;
   email: string;
   emailVerified: boolean;
@@ -47,7 +47,7 @@ export interface CognitoUserPayload {
   lastName?: string;
   username: string;
   groups: string[];
-}
+};
 
 // Only allow secure asymmetric algorithms used by Cognito
 const ALLOWED_ALGORITHMS: Algorithm[] = ['RS256'];

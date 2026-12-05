@@ -31,7 +31,7 @@ const isEnabled = process.env.OTEL_ENABLED === 'true';
 let otelSDK: NodeSDK | null = null;
 
 if (isEnabled) {
-  const serviceName = process.env.OTEL_SERVICE_NAME || 'nestjs-app';
+  const serviceName = process.env.OTEL_SERVICE_NAME || 'ai-running-tutor-backend';
   const serviceVersion = process.env.OTEL_SERVICE_VERSION || '1.0.0';
   const environment = process.env.NODE_ENV || 'development';
 

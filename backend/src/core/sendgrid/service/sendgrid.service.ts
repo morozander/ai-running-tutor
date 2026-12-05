@@ -11,13 +11,13 @@ import {
   TemplateParams,
 } from '../template/sendgrid.email-template';
 
-export interface EmailData {
+export type EmailData = {
   to: string | string[];
   subject: string;
   html?: string;
   text?: string;
   from?: string;
-}
+};
 
 /**
  * SendGrid Service for sending emails

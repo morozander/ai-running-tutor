@@ -8,8 +8,10 @@ import FormLabel from "@/components/form/components/form-label"
 import FormMessage from "@/components/form/components/form-message"
 import Input from "@/components/ui/input"
 
-interface InputFieldProps<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>
-  extends Pick<ControllerProps<TFieldValues, TName>, "name" | "control"> {
+type InputFieldProps<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>> = Pick<
+  ControllerProps<TFieldValues, TName>,
+  "name" | "control"
+> & {
   label: string
   placeholder: string
   type?: string

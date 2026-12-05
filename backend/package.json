@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-lambda-boilerplate",
+  "name": "ai-running-tutor-backend",
   "version": "1.0.0",
   "packageManager": "pnpm@9.15.0",
   "description": "High-performance, Lambda-ready NestJS boilerplate with MikroORM and GraphQL",

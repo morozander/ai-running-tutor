@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import { Toaster, type ToasterProps } from "sonner"
-import useTheme from "@/context/theme-provider/useTheme"
+import useTheme from "@/context/theme-provider/use-theme"
 
 function Sonner({ ...props }: ToasterProps) {
   const { theme } = useTheme()

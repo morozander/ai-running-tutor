@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router"
 import Loader from "@/components/ui/loader"
-import useAuth from "@/context/auth-provider/useAuth"
+import useAuth from "@/context/auth-provider/use-auth"
 
 function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth()

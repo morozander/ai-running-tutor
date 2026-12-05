@@ -2,7 +2,7 @@
   "Clients": {
     "2herzcktkafklwmwwcya48sus": {
       "ClientId": "2herzcktkafklwmwwcya48sus",
-      "ClientName": "conflead-web",
+      "ClientName": "ai-running-tutor-web",
       "CreationDate": "2026-05-30T07:03:01.082Z",
       "ExplicitAuthFlows": [
         "ALLOW_USER_PASSWORD_AUTH",

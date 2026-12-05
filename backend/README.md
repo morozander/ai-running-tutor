@@ -249,7 +249,7 @@ docker compose logs -f db
 | `BEDROCK_MODEL_ID` | Bedrock model ID | anthropic.claude-3-sonnet-20240229-v1:0 |
 | `LOG_LEVEL` | Logging level (debug/info/warn/error) | debug |
 | `OTEL_ENABLED` | Enable OpenTelemetry | false |
-| `OTEL_SERVICE_NAME` | Service name for traces | nestjs-app |
+| `OTEL_SERVICE_NAME` | Service name for traces | ai-running-tutor-backend |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint | - |
 
 ## OpenTelemetry

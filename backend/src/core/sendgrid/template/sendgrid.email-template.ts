@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
-export interface EmailTemplate {
+export type EmailTemplate = {
   subject: string;
   html: string;
   text: string;
-}
+};
 
 export enum EmailTemplateType {
   WELCOME = 'welcome',
 }
 
-export interface TemplateParams {
+export type TemplateParams = {
   userName?: string;
-}
+};
 
 @Injectable()
 export class EmailTemplateService {

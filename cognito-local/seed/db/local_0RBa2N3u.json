@@ -6,7 +6,7 @@
       "Attributes": [
         {
           "Name": "email",
-          "Value": "test@conflead.local"
+          "Value": "test@ai-running-tutor.local"
         },
         {
           "Name": "email_verified",
@@ -273,6 +273,6 @@
     "CreationDate": "2026-05-30T07:01:52.372Z",
     "Id": "local_0RBa2N3u",
     "LastModifiedDate": "2026-05-30T07:01:52.372Z",
-    "Name": "conflead-local"
+    "Name": "ai-running-tutor-local"
   }
 }

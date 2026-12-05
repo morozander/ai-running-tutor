@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export interface AwsConfig {
+export type AwsConfig = {
   region: string;
   cognito: {
     userPoolId: string;
@@ -9,7 +9,7 @@ export interface AwsConfig {
   bedrock: {
     modelId: string;
   };
-}
+};
 
 export const AWS_CONFIG_KEY = 'aws';
 

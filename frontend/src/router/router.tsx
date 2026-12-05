@@ -14,6 +14,7 @@ import Login from "@/pages/login/login"
 import MyDocument from "@/pages/pdf-document/pdf-document"
 import Post from "@/pages/post/post"
 import SignUp from "@/pages/sign-up/sign-up"
+import { env } from "@/shared/config/env"
 
 const router = [
   {
@@ -77,5 +78,5 @@ const router = [
 ]
 
 export default createBrowserRouter(router as RouteObject[], {
-  basename: import.meta.env.VITE_BASE_PATH || "/",
+  basename: env.VITE_BASE_PATH || "/",
 })

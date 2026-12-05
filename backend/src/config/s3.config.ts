@@ -1,13 +1,13 @@
 import { registerAs } from '@nestjs/config';
 
-export interface S3Config {
+export type S3Config = {
   region: string;
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
   maxFileSizeMb: number;
   allowedMimeTypes: string[];
-}
+};
 
 export const S3_CONFIG_KEY = 's3';
 
