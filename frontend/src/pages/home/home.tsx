@@ -4,6 +4,7 @@ import { useNavigate } from "react-router"
 import Loader from "@/components/ui/loader"
 import useAuth from "@/context/auth-provider/use-auth"
 import { useMe } from "@/features/user/hooks/use-me"
+import { ROUTES } from "@/shared/config/routes"
 
 function Home() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -17,7 +18,7 @@ function Home() {
     }
 
     if (isAuthenticated) {
-      navigate("/")
+      navigate(ROUTES.HOME)
     }
   }, [isAuthenticated, isLoading, navigate])
 

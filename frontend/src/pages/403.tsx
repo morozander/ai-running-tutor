@@ -2,6 +2,7 @@ import { FileQuestion } from "lucide-react"
 import { motion } from "motion/react"
 import { Link } from "react-router"
 import Button from "@/components/ui/button"
+import { ROUTES } from "@/shared/config/routes"
 
 function NotAccess() {
   return (
@@ -23,7 +24,7 @@ function NotAccess() {
         </motion.div>
 
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5, delay: 0.4 }}>
-          <Link to="/">
+          <Link to={ROUTES.HOME}>
             <Button size="lg">Go to Home Page</Button>
           </Link>
         </motion.div>

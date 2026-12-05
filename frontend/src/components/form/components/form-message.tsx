@@ -14,7 +14,7 @@ function FormMessage({ className, ...props }: FormMessageProps) {
   }
 
   return (
-    <p data-slot="form-message" id={formMessageId} className={cn("text-destructive text-sm", className)} {...props}>
+    <p data-slot="form-message" role={error ? "alert" : undefined} id={formMessageId} className={cn("text-destructive text-sm", className)} {...props}>
       {body}
     </p>
   )

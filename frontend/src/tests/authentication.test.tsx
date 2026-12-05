@@ -138,7 +138,7 @@ describe("the dashboard's guarded API call", () => {
 
 describe("signing in", () => {
   async function submitSignIn() {
-    fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "test@ai-running-tutor.local" } })
+    fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "test@ai-running-tutor.local" } })
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Test1234!" } })
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }))
   }
@@ -149,6 +149,7 @@ describe("signing in", () => {
     amplify.signIn.mockImplementation(async () => {
       signedIn()
       Hub.dispatch("auth", { event: "signedIn" })
+      return { isSignedIn: true, nextStep: { signInStep: "DONE" } }
     })
   })
 
@@ -157,7 +158,7 @@ describe("signing in", () => {
   })
 
   it("lands on the dashboard, leaving the flow type to Amplify (SRP)", async () => {
-    await renderApp("/login")
+    await renderApp("/sign-in")
     await submitSignIn()
 
     expect(await screen.findByText("id: account-1")).toBeInTheDocument()
@@ -165,7 +166,7 @@ describe("signing in", () => {
   })
 
   it("asks the API who the account is after every sign-in, not once per page load", async () => {
-    await renderApp("/login")
+    await renderApp("/sign-in")
     await submitSignIn()
     expect(await screen.findByText("id: account-1")).toBeInTheDocument()
 
@@ -193,7 +194,7 @@ describe("signing in", () => {
     vi.resetModules()
     const { default: renderConfiguredApp } = await import("@/tests/render-app")
 
-    await renderConfiguredApp("/login")
+    await renderConfiguredApp("/sign-in")
     await submitSignIn()
 
     await waitFor(() =>
