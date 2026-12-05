@@ -2,7 +2,7 @@ import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-import { useSaveFailure } from "@/features/onboarding/hooks/use-save-failure"
+import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { aimsAtRace, aimsAtTime } from "@/features/onboarding/model/goal-track"
 import { formatRaceTime, parseRaceTime } from "@/features/onboarding/model/race"
 import { type GoalValues, goalSchema } from "@/features/onboarding/schemas/goal-schema"
@@ -36,19 +36,14 @@ export function useGoalForm({ profile }: OnboardingFieldsFragment, onSaved: (sav
     reValidateMode: "onChange",
   })
   const goalTrack = useWatch({ control: form.control, name: "goalTrack" })
-  const handleFailure = useSaveFailure(form)
+  const saveStep = useStepSave(form, onSaved)
 
   const onSubmit = async (values: GoalValues) => {
     const input = toGoalInput(values)
     // The schema holds back a goal with no track.
     if (!input) return
 
-    try {
-      const { data } = await saveGoal({ variables: { input } })
-      if (data) onSaved(data.saveGoal)
-    } catch (error) {
-      handleFailure(error)
-    }
+    await saveStep(async () => (await saveGoal({ variables: { input } })).data?.saveGoal)
   }
 
   return { form, goalTrack, onSubmit }

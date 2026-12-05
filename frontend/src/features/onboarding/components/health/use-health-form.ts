@@ -2,7 +2,7 @@ import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
 
-import { useSaveFailure } from "@/features/onboarding/hooks/use-save-failure"
+import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toHealthInput, toHealthValues } from "@/features/onboarding/model/health"
 import { type HealthValues, healthSchema } from "@/features/onboarding/schemas/health-schema"
 import type { OnboardingFieldsFragment, SaveHealthMutation, SaveHealthMutationVariables } from "@/graphql/generated/graphql"
@@ -17,7 +17,7 @@ export function useHealthForm({ profile }: OnboardingFieldsFragment, onSaved: (s
     reValidateMode: "onChange",
   })
   const injuryList = useFieldArray({ control: form.control, name: "injuries" })
-  const handleFailure = useSaveFailure(form)
+  const saveStep = useStepSave(form, onSaved)
 
   /** The list follows the answer: one empty name to fill in, or nothing. */
   const onHistoryChosen = (history: string) => {
@@ -26,12 +26,7 @@ export function useHealthForm({ profile }: OnboardingFieldsFragment, onSaved: (s
   }
 
   const onSubmit = async (values: HealthValues) => {
-    try {
-      const { data } = await saveHealth({ variables: { input: toHealthInput(values) } })
-      if (data) onSaved(data.saveHealth)
-    } catch (error) {
-      handleFailure(error)
-    }
+    await saveStep(async () => (await saveHealth({ variables: { input: toHealthInput(values) } })).data?.saveHealth)
   }
 
   return { form, injuryList, onHistoryChosen, onSubmit }

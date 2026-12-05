@@ -2,7 +2,7 @@ import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-import { useSaveFailure } from "@/features/onboarding/hooks/use-save-failure"
+import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toRunningNowField, toRunningNowInput, toRunningNowValues } from "@/features/onboarding/model/running-now"
 import { type RunningNowValues, runningNowSchema } from "@/features/onboarding/schemas/running-now-schema"
 import type { OnboardingFieldsFragment, SaveRunningNowMutation, SaveRunningNowMutationVariables } from "@/graphql/generated/graphql"
@@ -16,16 +16,11 @@ export function useRunningNowForm({ profile }: OnboardingFieldsFragment, onSaved
     mode: "onSubmit",
     reValidateMode: "onChange",
   })
-  const handleFailure = useSaveFailure(form)
+  const saveStep = useStepSave(form, onSaved)
   const [distanceUnit, volumeMeasure] = useWatch({ control: form.control, name: ["distanceUnit", "volumeMeasure"] })
 
   const onSubmit = async (values: RunningNowValues) => {
-    try {
-      const { data } = await saveRunningNow({ variables: { input: toRunningNowInput(values) } })
-      if (data) onSaved(data.saveRunningNow)
-    } catch (error) {
-      handleFailure(error, toRunningNowField)
-    }
+    await saveStep(async () => (await saveRunningNow({ variables: { input: toRunningNowInput(values) } })).data?.saveRunningNow, toRunningNowField)
   }
 
   return { form, onSubmit, distanceUnit, volumeMeasure }

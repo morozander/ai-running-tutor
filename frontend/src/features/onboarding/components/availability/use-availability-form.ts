@@ -2,7 +2,7 @@ import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-import { useSaveFailure } from "@/features/onboarding/hooks/use-save-failure"
+import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toAvailabilityField, toAvailabilityInput, toAvailabilityValues } from "@/features/onboarding/model/availability"
 import { type AvailabilityValues, availabilitySchema } from "@/features/onboarding/schemas/availability-schema"
 import type { OnboardingFieldsFragment, SaveAvailabilityMutation, SaveAvailabilityMutationVariables } from "@/graphql/generated/graphql"
@@ -16,17 +16,12 @@ export function useAvailabilityForm({ profile }: OnboardingFieldsFragment, onSav
     mode: "onSubmit",
     reValidateMode: "onChange",
   })
-  const handleFailure = useSaveFailure(form)
+  const saveStep = useStepSave(form, onSaved)
   const trainingDays = useWatch({ control: form.control, name: "trainingDays" })
 
   const onSubmit = async (values: AvailabilityValues) => {
     const input = toAvailabilityInput(values)
-    try {
-      const { data } = await saveAvailability({ variables: { input } })
-      if (data) onSaved(data.saveAvailability)
-    } catch (error) {
-      handleFailure(error, toAvailabilityField(input))
-    }
+    await saveStep(async () => (await saveAvailability({ variables: { input } })).data?.saveAvailability, toAvailabilityField(input))
   }
 
   return { form, onSubmit, trainingDays }

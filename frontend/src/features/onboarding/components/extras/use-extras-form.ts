@@ -2,8 +2,7 @@ import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-import { useIsShown } from "@/features/onboarding/hooks/use-is-shown"
-import { useSaveFailure } from "@/features/onboarding/hooks/use-save-failure"
+import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toExtrasInput, toExtrasValues } from "@/features/onboarding/model/extras"
 import { type ExtrasValues, extrasSchema } from "@/features/onboarding/schemas/extras-schema"
 import type {
@@ -25,20 +24,16 @@ export function useExtrasForm({ profile }: OnboardingFieldsFragment, onSaved: (s
     reValidateMode: "onChange",
   })
   const hasHeartRateMonitor = useWatch({ control: form.control, name: "hasHeartRateMonitor" })
-  const handleFailure = useSaveFailure(form)
-  const isShown = useIsShown()
+  const saveStep = useStepSave(form, onSaved)
 
   /** The answers are saved first, since no step is accepted after Finish. */
   const onSubmit = async (values: ExtrasValues) => {
-    try {
+    await saveStep(async isShown => {
       await saveExtras({ variables: { input: toExtrasInput(values) } })
       // A runner who left the step meanwhile has not asked to finish from here.
       if (!isShown()) return
-      const { data } = await finishOnboarding()
-      if (data) onSaved(data.finishOnboarding)
-    } catch (error) {
-      handleFailure(error)
-    }
+      return (await finishOnboarding()).data?.finishOnboarding
+    })
   }
 
   return { form, hasHeartRateMonitor, onSubmit }

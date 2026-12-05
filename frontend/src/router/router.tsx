@@ -25,15 +25,10 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       {
-        Component: OnboardingGate,
+        Component: AuthGuard,
         children: [
           {
-            path: ROUTES.HOME,
-            Component: Home,
-          },
-          {
-            path: ROUTES.HOME,
-            Component: AuthGuard,
+            Component: OnboardingGate,
             children: [
               {
                 path: ROUTES.DASHBOARD,
@@ -49,6 +44,15 @@ export const routes: RouteObject[] = [
               },
               ...onboardingRoutes,
             ],
+          },
+        ],
+      },
+      {
+        element: <OnboardingGate isPublicPage />,
+        children: [
+          {
+            path: ROUTES.HOME,
+            Component: Home,
           },
           {
             path: ROUTES.BLOG,
@@ -80,7 +84,7 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    Component: OnboardingGate,
+    element: <OnboardingGate isPublicPage />,
     children: [
       {
         path: ROUTES.FORBIDDEN,

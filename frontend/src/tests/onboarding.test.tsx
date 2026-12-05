@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { MissingFact } from "@/graphql/generated/graphql"
-import { completedOnboarding, EVERY_REQUIRED_FACT, graphqlResponse, meData, onboardingReply, profileReply } from "@/tests/onboarding-fixtures"
+import { completedOnboarding, EVERY_REQUIRED_FACT, graphqlResponse, healthReply, meData, onboardingReply, profileReply } from "@/tests/onboarding-fixtures"
 import renderApp from "@/tests/render-app"
 
 // Only Amplify's auth module (Cognito) and the network are faked.
@@ -191,6 +191,22 @@ describe("the onboarding gate", () => {
     expect(await screen.findByTestId("form")).toBeInTheDocument()
   })
 
+  it.each([
+    ["/", "Home page"],
+    ["/blog", "Blog page"],
+    ["/blog/first-post", "Post page"],
+    ["/403", "403"],
+    ["/404", "404"],
+  ])("still shows the public page %s when it cannot ask who the runner is", async (path, title) => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"))
+
+    const { router } = await renderApp(path)
+
+    expect(await heading(title)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(path)
+    expect(screen.queryByText("We couldn't load your account.")).not.toBeInTheDocument()
+  })
+
   it("sends a runner with sharp pain to the stop message, not the wizard", async () => {
     serve(onboardingReply("SHARP_PAIN", ["GOAL_TRACK"]))
 
@@ -237,6 +253,47 @@ describe("the wizard", () => {
 
     expect(await heading("Your running now")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/onboarding/running-now")
+  })
+
+  const ANSWERED = onboardingReply(
+    "IN_PROGRESS",
+    [],
+    profileReply("1990-05-17", {
+      distanceUnit: "KILOMETRES",
+      weeklyDistanceMetres: 30000,
+      longestEasyMinutes: 60,
+      availability: [{ __typename: "AvailabilityDay", day: "TUESDAY", minutes: 30 }],
+      goalTrack: "LONGEVITY",
+      ...healthReply("NONE"),
+    }),
+  )
+
+  it.each([
+    ["running-now", "SaveRunningNow", "saveRunningNow", "About you"],
+    ["availability", "SaveAvailability", "saveAvailability", "Your running now"],
+    ["health", "SaveHealth", "saveHealth", "Availability"],
+    ["goal", "SaveGoal", "saveGoal", "Health"],
+  ])("leaves a runner who went Back from %s during the save where they went", async (step, operation, field, previous) => {
+    let answer = () => {}
+    serve(
+      ANSWERED,
+      () =>
+        new Promise(resolve => {
+          answer = () => resolve(graphqlResponse({ data: { [field]: ANSWERED } }))
+        }),
+    )
+    const { router } = await renderApp(`/onboarding/${step}`)
+
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
+    await waitFor(() => expect(sentSaves()).toEqual([expect.objectContaining({ operationName: operation })]))
+    press("Back")
+    await heading(previous)
+    const wentTo = router.state.location.pathname
+    answer()
+    // Long enough for the save's answer to be read, and for anything it would set off.
+    await new Promise(resolve => setTimeout(resolve, 50))
+
+    expect(router.state.location.pathname).toBe(wentTo)
   })
 
   it("saves About you on Continue and moves on, and Back returns to the saved answer", async () => {
