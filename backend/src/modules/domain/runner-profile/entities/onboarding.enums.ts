@@ -34,6 +34,17 @@ export enum OnboardingStep {
   EXTRAS = 'EXTRAS',
 }
 
+/** The unit a runner reads distances in. Distances themselves are stored in metres. */
+export enum DistanceUnit {
+  KILOMETRES = 'KILOMETRES',
+  MILES = 'MILES',
+}
+
+registerEnumType(DistanceUnit, {
+  name: 'DistanceUnit',
+  description: 'The unit a runner reads distances in',
+});
+
 registerEnumType(OnboardingState, {
   name: 'OnboardingState',
   description: 'Where an account stands in onboarding',

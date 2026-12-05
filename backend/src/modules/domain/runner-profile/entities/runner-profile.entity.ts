@@ -1,16 +1,30 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
-import { Entity, OneToOne, Property } from '@mikro-orm/core';
+import { Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
 import { User } from '@modules/domain/user/entities/user.entity';
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { BaseEntity } from '@shared/database/base.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
-import { MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
+import { DistanceUnit, MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
 import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
 
 const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
 const ADULT_AGE = 18;
+const MAX_WEEKLY_DISTANCE_METRES = 300_000;
+const MAX_WEEKLY_MINUTES = 1500;
+const MAX_LONGEST_EASY_MINUTES = 300;
+
+type RunningNow = {
+  distanceUnit: DistanceUnit;
+  weeklyDistanceMetres?: number | null;
+  weeklyMinutes?: number | null;
+  longestEasyMinutes: number;
+};
 
 type RequiredFact = { fact: MissingFact; isMissing: (profile: RunnerProfile) => boolean };
+
+/** True for a whole number from 0 to `max`. */
+const isWithin = (value: number, max: number): boolean =>
+  Number.isInteger(value) && value >= 0 && value <= max;
 
 /** Nothing records these facts yet, so every profile lacks them. */
 const notRecorded = (): boolean => true;
@@ -19,9 +33,15 @@ const notRecorded = (): boolean => true;
 const REQUIRED_FACTS: readonly RequiredFact[] = [
   { fact: MissingFact.DATE_OF_BIRTH, isMissing: (profile) => !profile.dateOfBirth },
 
-  { fact: MissingFact.WEEKLY_VOLUME, isMissing: notRecorded },
+  {
+    fact: MissingFact.WEEKLY_VOLUME,
+    isMissing: (profile) => profile.weeklyDistanceMetres == null && profile.weeklyMinutes == null,
+  },
 
-  { fact: MissingFact.LONGEST_EASY_TIME, isMissing: notRecorded },
+  {
+    fact: MissingFact.LONGEST_EASY_TIME,
+    isMissing: (profile) => profile.longestEasyMinutes == null,
+  },
 
   { fact: MissingFact.AVAILABILITY, isMissing: notRecorded },
 
@@ -50,6 +70,25 @@ export class RunnerProfile extends BaseEntity {
   @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
   @Property({ type: 'date', nullable: true })
   dateOfBirth?: string;
+
+  @Field(() => DistanceUnit, { nullable: true })
+  @Enum({ items: () => DistanceUnit, nullable: true })
+  distanceUnit?: DistanceUnit;
+
+  @Field(() => Int, { nullable: true, description: 'Null when weekly running is given as time' })
+  @Property({ type: 'integer', nullable: true })
+  weeklyDistanceMetres?: number | null;
+
+  @Field(() => Int, {
+    nullable: true,
+    description: 'Null when weekly running is given as distance',
+  })
+  @Property({ type: 'integer', nullable: true })
+  weeklyMinutes?: number | null;
+
+  @Field(() => Int, { nullable: true, description: 'The longest continuous easy running' })
+  @Property({ type: 'integer', nullable: true })
+  longestEasyMinutes?: number | null;
 
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
@@ -94,6 +133,15 @@ export class RunnerProfile extends BaseEntity {
     this.dateOfBirth = dateOfBirth;
   }
 
+  saveRunningNow(input: RunningNow, now: Date): void {
+    this.assertAccepts(OnboardingStep.RUNNING_NOW, now);
+    RunnerProfile.validateRunningNow(input);
+    this.distanceUnit = input.distanceUnit;
+    this.weeklyDistanceMetres = input.weeklyDistanceMetres ?? null;
+    this.weeklyMinutes = input.weeklyMinutes ?? null;
+    this.longestEasyMinutes = input.longestEasyMinutes;
+  }
+
   private isUnder18(now: Date): boolean {
     if (!this.dateOfBirth) return false;
     return toCalendarDate(now) < addYears(this.dateOfBirth, ADULT_AGE);
@@ -110,6 +158,44 @@ export class RunnerProfile extends BaseEntity {
       throw new DomainValidationException(
         `Date of birth must be from ${EARLIEST_DATE_OF_BIRTH} up to today`,
         'dateOfBirth',
+      );
+    }
+  }
+
+  private static validateRunningNow(input: RunningNow): void {
+    const { weeklyDistanceMetres, weeklyMinutes, longestEasyMinutes } = input;
+    const isTimed = weeklyMinutes != null;
+    if (isTimed === (weeklyDistanceMetres != null)) {
+      throw new DomainValidationException(
+        'Weekly running must be a distance or a time, not both',
+        isTimed ? 'weeklyMinutes' : 'weeklyDistanceMetres',
+      );
+    }
+    if (
+      weeklyDistanceMetres != null &&
+      !isWithin(weeklyDistanceMetres, MAX_WEEKLY_DISTANCE_METRES)
+    ) {
+      throw new DomainValidationException(
+        `Weekly distance must be from 0 to ${MAX_WEEKLY_DISTANCE_METRES / 1000} km`,
+        'weeklyDistanceMetres',
+      );
+    }
+    if (isTimed && !isWithin(weeklyMinutes, MAX_WEEKLY_MINUTES)) {
+      throw new DomainValidationException(
+        `Weekly time must be from 0 to ${MAX_WEEKLY_MINUTES} minutes`,
+        'weeklyMinutes',
+      );
+    }
+    if (!isWithin(longestEasyMinutes, MAX_LONGEST_EASY_MINUTES)) {
+      throw new DomainValidationException(
+        `Longest easy time must be from 0 to ${MAX_LONGEST_EASY_MINUTES} minutes`,
+        'longestEasyMinutes',
+      );
+    }
+    if (isTimed && longestEasyMinutes > weeklyMinutes) {
+      throw new DomainValidationException(
+        'Longest easy time cannot be more than the weekly time',
+        'longestEasyMinutes',
       );
     }
   }

@@ -12,6 +12,12 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+"""The unit a runner reads distances in"""
+enum DistanceUnit {
+  KILOMETRES
+  MILES
+}
+
 """A required fact the runner has not given yet"""
 enum MissingFact {
   AVAILABILITY
@@ -31,6 +37,9 @@ type Mutation {
 
   """Save the About you step of onboarding"""
   saveAboutYou(input: AboutYouInput!): Onboarding!
+
+  """Save the Your running now step of onboarding"""
+  saveRunningNow(input: RunningNowInput!): Onboarding!
 }
 
 type Onboarding {
@@ -87,8 +96,29 @@ type RunnerProfile {
 
   """YYYY-MM-DD"""
   dateOfBirth: String
+  distanceUnit: DistanceUnit
   id: ID!
+
+  """The longest continuous easy running"""
+  longestEasyMinutes: Int
   updatedAt: DateTime!
+
+  """Null when weekly running is given as time"""
+  weeklyDistanceMetres: Int
+
+  """Null when weekly running is given as distance"""
+  weeklyMinutes: Int
+}
+
+input RunningNowInput {
+  distanceUnit: DistanceUnit!
+  longestEasyMinutes: Int!
+
+  """Give this or weeklyMinutes"""
+  weeklyDistanceMetres: Int
+
+  """Give this or weeklyDistanceMetres"""
+  weeklyMinutes: Int
 }
 
 type User {
