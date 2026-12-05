@@ -6,6 +6,7 @@ import { SetContextLink } from "@apollo/client/link/context"
 import { ErrorLink } from "@apollo/client/link/error"
 import { HttpLink } from "@apollo/client/link/http"
 import { fetchAuthSession, signOut } from "aws-amplify/auth"
+import { Hub } from "aws-amplify/utils"
 import { from, of } from "rxjs"
 import { mergeMap, tap } from "rxjs/operators"
 
@@ -72,6 +73,11 @@ const errorLink = new ErrorLink(({ error, result, forward, operation }) => {
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, httpLink]),
   cache: new InMemoryCache(),
+})
+
+// Nothing one account was told may answer for the next one.
+Hub.listen("auth", ({ payload }) => {
+  if (payload.event === "signedOut") void client.clearStore()
 })
 
 export default client

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { Hub } from "aws-amplify/utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -28,6 +28,21 @@ const rejection = (code: string) => () => reply({ data: null, errors: [{ message
 
 const sentTokens = () => fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers).get("authorization"))
 const sentOperations = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).operationName)
+
+/** A failed refresh as Amplify reports it. */
+function reportRefreshFailure(name: string) {
+  const error = Object.assign(new Error(name), { name })
+  Hub.dispatch("auth", { event: "tokenRefresh_failure", data: { error } })
+  return error
+}
+
+/** The cached session is stale, and forcing a new one fails with `name`. */
+function failForcedRefresh(name: string) {
+  amplify.fetchAuthSession.mockImplementation(async (options?: { forceRefresh?: boolean }) => {
+    if (options?.forceRefresh) throw reportRefreshFailure(name)
+    return session("stale-token")
+  })
+}
 
 function signedIn() {
   amplify.getCurrentUser.mockResolvedValue({ userId: "account-1", username: "account-1" })
@@ -100,6 +115,35 @@ describe("the dashboard's guarded API call", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    "NotAuthorizedException",
+    "TokenRevokedException",
+    "UserNotFoundException",
+    "PasswordResetRequiredException",
+    "UserNotConfirmedException",
+    "RefreshTokenReuseException",
+  ])("signs out when the refresh fails with %s", async name => {
+    signedIn()
+    failForcedRefresh(name)
+    fetchMock.mockImplementation(rejection("TOKEN_EXPIRED"))
+
+    await renderApp("/dashboard")
+
+    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeInTheDocument()
+    expect(amplify.signOut).toHaveBeenCalled()
+  })
+
+  it("signs out when a refresh Amplify makes by itself finds the account gone", async () => {
+    signedIn()
+    fetchMock.mockImplementation(meReply)
+    await renderApp("/dashboard")
+    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+
+    reportRefreshFailure("UserNotFoundException")
+
+    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeInTheDocument()
+  })
+
   it("signs out when the replay is rejected too", async () => {
     signedIn()
     fetchMock.mockImplementation(rejection("TOKEN_EXPIRED"))
@@ -116,10 +160,7 @@ describe("the dashboard's guarded API call", () => {
     [
       "the refresh can't reach Cognito",
       () => {
-        amplify.fetchAuthSession.mockImplementation(async (options?: { forceRefresh?: boolean }) => {
-          if (options?.forceRefresh) throw new Error("NetworkError")
-          return session("stale-token")
-        })
+        failForcedRefresh("NetworkError")
         fetchMock.mockImplementation(rejection("TOKEN_EXPIRED"))
       },
     ],
@@ -177,13 +218,27 @@ describe("signing in", () => {
     await waitFor(() => expect(sentOperations()).toEqual(["Me", "Me"]))
   })
 
+  it("forgets what the previous session was told once it signs out", async () => {
+    await renderApp("/sign-in")
+    await submitSignIn()
+    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
+    // The next session's answer never arrives, so anything shown comes from the cache.
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}))
+    await submitSignIn()
+
+    expect(await screen.findByRole("heading", { name: "Dashboard page" })).toBeInTheDocument()
+    expect(screen.queryByText("id: account-1")).not.toBeInTheDocument()
+  })
+
   it("asks the API who the account is even when sign-in lands on a page that doesn't need it", async () => {
     await renderApp("/blog")
     await screen.findByRole("button", { name: "Login" })
     expect(sentOperations()).toEqual([])
 
     signedIn()
-    act(() => Hub.dispatch("auth", { event: "signedIn" }))
+    Hub.dispatch("auth", { event: "signedIn" })
 
     await waitFor(() => expect(sentOperations()).toEqual(["Me"]))
     expect(sentTokens()).toEqual(["Bearer id-token"])

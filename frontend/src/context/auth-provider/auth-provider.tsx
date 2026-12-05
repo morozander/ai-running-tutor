@@ -11,6 +11,7 @@ import {
 import { Hub } from "aws-amplify/utils"
 import { createContext, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
+import { isSessionDead } from "@/context/auth-provider/is-session-dead"
 import { env } from "@/shared/config/env"
 
 type AuthUser = {
@@ -24,8 +25,8 @@ type Credentials = {
 }
 
 type ConfirmSignUpInput = {
-  email: string
   code: string
+  email: string
 }
 
 type AuthResult = {
@@ -95,6 +96,10 @@ function AuthProvider({ children }: { children: ReactNode }) {
           break
         case "signedOut":
           setUser(undefined)
+          break
+        case "tokenRefresh_failure":
+          // Signing out ends in "signedOut", handled above.
+          if (isSessionDead(payload.data?.error)) void amplifySignOut()
           break
       }
     })
