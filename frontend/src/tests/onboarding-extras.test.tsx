@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -92,11 +92,11 @@ const MAXIMUM = "Measured maximum heart rate (bpm)"
 const MAXIMUM_DATE = "Date you measured your maximum heart rate"
 const MONITOR_NOTE = "We recommend a heart-rate monitor, so that your training can use heart-rate zones."
 
-/** `days` from today, on the runner's own calendar. */
-function localDate(days: number) {
+/** `days` from today, on the UTC calendar the server judges dates by. */
+function utcDate(days: number) {
   const date = new Date()
-  date.setDate(date.getDate() + days)
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-")
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
 }
 
 async function openExtras(...saves: Reply[]) {
@@ -140,14 +140,14 @@ describe("the Optional extras step", () => {
 
     fill(RACE_DISTANCE, "TEN_K")
     fill(RACE_TIME, "0:52:00")
-    fill(RACE_DATE, localDate(-30))
+    fill(RACE_DATE, utcDate(-30))
     fill(COOPER, "2400")
     fill(LONG_RUN, "SUNDAY")
     fill(CROSS_TRAINING, "no")
     fill(COMFORT, "2")
     fill(MONITOR, "yes")
     fill(THRESHOLD, "168")
-    fill(THRESHOLD_DATE, localDate(0))
+    fill(THRESHOLD_DATE, utcDate(0))
     fill(MAXIMUM, "191")
     fill(MAXIMUM_DATE, "2025-04-02")
     press("Finish")
@@ -155,13 +155,13 @@ describe("the Optional extras step", () => {
     expect(await home()).toBeInTheDocument()
     expect(sentSaves()).toEqual(
       sentInOrder({
-        pastRace: { distance: "TEN_K", timeSeconds: 3120, date: localDate(-30) },
+        pastRace: { distance: "TEN_K", timeSeconds: 3120, date: utcDate(-30) },
         cooperResultMetres: 2400,
         longRunDay: "SUNDAY",
         hasCrossTrainingAccess: false,
         perceivedAerobicComfort: 2,
         hasHeartRateMonitor: true,
-        lactateThresholdHeartRate: { bpm: 168, measuredOn: localDate(0) },
+        lactateThresholdHeartRate: { bpm: 168, measuredOn: utcDate(0) },
         measuredMaxHeartRate: { bpm: 191, measuredOn: "2025-04-02" },
       }),
     )
@@ -231,24 +231,24 @@ describe("the Optional extras step", () => {
   it.each([
     ["a short Cooper result", COOPER, { [COOPER]: "999" }, "Cooper result must be from 1000 to 5000 m."],
     ["a long Cooper result", COOPER, { [COOPER]: "5001" }, "Cooper result must be from 1000 to 5000 m."],
-    ["a low heart rate", THRESHOLD, { [THRESHOLD]: "99", [THRESHOLD_DATE]: localDate(-1) }, "Heart rate must be from 100 to 230 bpm."],
-    ["a high heart rate", MAXIMUM, { [MAXIMUM]: "231", [MAXIMUM_DATE]: localDate(-1) }, "Heart rate must be from 100 to 230 bpm."],
+    ["a low heart rate", THRESHOLD, { [THRESHOLD]: "99", [THRESHOLD_DATE]: utcDate(-1) }, "Heart rate must be from 100 to 230 bpm."],
+    ["a high heart rate", MAXIMUM, { [MAXIMUM]: "231", [MAXIMUM_DATE]: utcDate(-1) }, "Heart rate must be from 100 to 230 bpm."],
     ["a heart rate with no date", THRESHOLD_DATE, { [THRESHOLD]: "168" }, "Enter the date you measured it."],
-    ["a date with no heart rate", MAXIMUM, { [MAXIMUM_DATE]: localDate(-1) }, "Enter the heart rate."],
-    ["a measurement still to come", MAXIMUM_DATE, { [MAXIMUM]: "190", [MAXIMUM_DATE]: localDate(1) }, "The date must be today or earlier."],
-    ["a past race with no distance", RACE_DISTANCE, { [RACE_TIME]: "0:52:00", [RACE_DATE]: localDate(-1) }, "Choose the race distance."],
-    ["a past race with no time", RACE_TIME, { [RACE_DISTANCE]: "TEN_K", [RACE_DATE]: localDate(-1) }, "Enter your finishing time."],
+    ["a date with no heart rate", MAXIMUM, { [MAXIMUM_DATE]: utcDate(-1) }, "Enter the heart rate."],
+    ["a measurement still to come", MAXIMUM_DATE, { [MAXIMUM]: "190", [MAXIMUM_DATE]: utcDate(1) }, "The date must be today or earlier."],
+    ["a past race with no distance", RACE_DISTANCE, { [RACE_TIME]: "0:52:00", [RACE_DATE]: utcDate(-1) }, "Choose the race distance."],
+    ["a past race with no time", RACE_TIME, { [RACE_DISTANCE]: "TEN_K", [RACE_DATE]: utcDate(-1) }, "Enter your finishing time."],
     ["a past race with no date", RACE_DATE, { [RACE_DISTANCE]: "TEN_K", [RACE_TIME]: "0:52:00" }, "Enter the date of the race."],
     [
       "a past race too fast",
       RACE_TIME,
-      { [RACE_DISTANCE]: "TEN_K", [RACE_TIME]: "0:25:59", [RACE_DATE]: localDate(-1) },
+      { [RACE_DISTANCE]: "TEN_K", [RACE_TIME]: "0:25:59", [RACE_DATE]: utcDate(-1) },
       "Past race time must be from 0:26:00 to 3:00:00.",
     ],
     [
       "a past race still to come",
       RACE_DATE,
-      { [RACE_DISTANCE]: "TEN_K", [RACE_TIME]: "0:52:00", [RACE_DATE]: localDate(1) },
+      { [RACE_DISTANCE]: "TEN_K", [RACE_TIME]: "0:52:00", [RACE_DATE]: utcDate(1) },
       "Past race date must be today or earlier.",
     ],
   ])("holds back %s, with the rule beside the field", async (_case, at, answers, message) => {
@@ -311,6 +311,27 @@ describe("the Optional extras step", () => {
     expect(await screen.findByText("We couldn't save your answer. Try again.")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/onboarding/extras")
     expect(field(COOPER)).toHaveValue("2400")
+  })
+
+  it("does not finish for a runner who went Back while the answers were being saved", async () => {
+    let answer = () => {}
+    const held: Reply = () =>
+      new Promise(resolve => {
+        answer = () => resolve(SAVED())
+      })
+    const { router } = await openExtras(held)
+
+    press("Finish")
+    await waitFor(() => expect(sentSaves()).toHaveLength(1))
+    press("Back")
+    await heading("Goal")
+    answer()
+    // Long enough for the save's answer to be read, and for anything it would set off.
+    await new Promise(resolve => setTimeout(resolve, 50))
+
+    expect(sentSaves()).toEqual([expect.objectContaining({ operationName: "SaveExtras" })])
+    expect(router.state.location.pathname).toBe("/onboarding/goal")
+    expect(screen.queryByText("We couldn't save your answer. Try again.")).not.toBeInTheDocument()
   })
 
   it("goes Back to the Goal step", async () => {
