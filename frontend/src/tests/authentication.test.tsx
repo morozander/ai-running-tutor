@@ -177,6 +177,19 @@ describe("the dashboard's guarded API call", () => {
   })
 })
 
+describe("a signed-out visitor on the home page", () => {
+  it("is not asked who they are, so nothing signs them out", async () => {
+    signedOut()
+    fetchMock.mockImplementation(rejection("TOKEN_NOT_PROVIDED"))
+
+    await renderApp("/")
+
+    expect(await screen.findByRole("heading", { name: "Home page" })).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(amplify.signOut).not.toHaveBeenCalled()
+  })
+})
+
 describe("signing in", () => {
   async function submitSignIn() {
     fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "test@ai-running-tutor.local" } })
