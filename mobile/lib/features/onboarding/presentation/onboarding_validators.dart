@@ -4,6 +4,7 @@
 
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
 import 'distance.dart';
+import 'race.dart';
 
 const _earliestDateOfBirth = '1900-01-01';
 
@@ -117,6 +118,26 @@ String? validateInjuryName(String? value) {
   if (name.isEmpty) return 'Enter the injury, or remove it.';
   if (name.length > _maxInjuryNameLength) {
     return 'Use at most $_maxInjuryNameLength characters.';
+  }
+  return null;
+}
+
+/// The target time as typed, judged against [distance] once one is chosen.
+String? validateTargetTime(String? value, GRaceDistance? distance) {
+  final time = value?.trim() ?? '';
+  if (time.isEmpty) return 'Enter your target time.';
+  return distance == null
+      ? null
+      : raceTimeProblem(time, distance, 'Target time');
+}
+
+/// The goal date, which may be left empty.
+String? validateGoalDate(String? value) {
+  final date = value?.trim() ?? '';
+  if (date.isEmpty) return null;
+  if (!_isCalendarDate(date)) return 'Goal date must be a date as YYYY-MM-DD.';
+  if (date.compareTo(_toCalendarDate(DateTime.now())) <= 0) {
+    return 'Goal date must be after today.';
   }
   return null;
 }
