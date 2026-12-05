@@ -10,6 +10,8 @@ import {
 import { Hub } from "aws-amplify/utils"
 import { createContext, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
+import { env } from "@/shared/config/env"
+
 type AuthUser = {
   userId: string
   username: string
@@ -99,7 +101,8 @@ function AuthProvider({ children }: { children: ReactNode }) {
   }, [checkUser])
 
   const signIn = async ({ username, password }: SignInInput) => {
-    await amplifySignIn({ username, password })
+    const authFlowType = env.VITE_AUTH_FLOW_TYPE
+    await amplifySignIn({ username, password, ...(authFlowType ? { options: { authFlowType } } : {}) })
   }
 
   const signInWithGoogle = async () => {

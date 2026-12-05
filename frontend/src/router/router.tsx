@@ -16,7 +16,7 @@ import Post from "@/pages/post/post"
 import SignUp from "@/pages/sign-up/sign-up"
 import { env } from "@/shared/config/env"
 
-const router = [
+export const routes: RouteObject[] = [
   {
     path: "/",
     Component: Layout,
@@ -77,6 +77,6 @@ const router = [
   },
 ]
 
-export default createBrowserRouter(router as RouteObject[], {
+export default createBrowserRouter(routes, {
   basename: env.VITE_BASE_PATH || "/",
 })
