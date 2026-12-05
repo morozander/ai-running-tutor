@@ -1,0 +1,27 @@
+# Frontend git hooks — wired up by the root lefthook.yml (see there).
+
+pre-commit:
+  parallel: true
+  commands:
+    frontend-biome:
+      root: frontend/
+      glob: "*.{js,ts,tsx,json}"
+      run: mise exec -- pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    frontend-stylelint:
+      root: frontend/
+      glob: "*.css"
+      run: mise exec -- pnpm exec stylelint --fix {staged_files}
+      stage_fixed: true
+    frontend-typecheck:
+      root: frontend/
+      glob: "*.{ts,tsx}"
+      run: mise exec -- pnpm exec tsc -b
+
+pre-push:
+  parallel: true
+  commands:
+    frontend-test:
+      root: frontend/
+      glob: "*.{js,ts,tsx,json,css}"
+      run: mise exec -- pnpm test

@@ -1,42 +1,35 @@
-# EXAMPLE USAGE:
+# Git hooks for the whole monorepo.
 #
-#   Refer for explanation to following link:
-#   https://lefthook.dev/configuration/
+# One repo = one .git/hooks, so this file is the single entry point. Each
+# package owns its own jobs in <pkg>/lefthook.yml (every job sets `root:` so it
+# runs inside that package and only when that package's files change).
+# This file only wires them up and holds the repo-wide commit-msg check.
 #
-# pre-push:
-#   jobs:
-#     - name: packages audit
-#       tags:
-#         - frontend
-#         - security
-#       run: yarn audit
+# Installed by `mise run bootstrap` (runs `lefthook install`).
+# Commands go through `mise exec` so the pinned toolchain is used even from
+# GUI git clients that don't load the shell's mise activation.
+# Skip once: LEFTHOOK=0 git commit ...  (CI runs the same checks).
 #
-#     - name: gems audit
-#       tags:
-#         - backend
-#         - security
-#       run: bundle audit
-#
-# pre-commit:
-#   parallel: true
-#   jobs:
-#     - run: yarn eslint {staged_files}
-#       glob: "*.{js,ts,jsx,tsx}"
-#
-#     - name: rubocop
-#       glob: "*.rb"
-#       exclude:
-#         - config/application.rb
-#         - config/routes.rb
-#       run: bundle exec rubocop --force-exclusion {all_files}
-#
-#     - name: govet
-#       files: git ls-files -m
-#       glob: "*.go"
-#       run: go vet {files}
-#
-#     - script: "hello.js"
-#       runner: node
-#
-#     - script: "hello.go"
-#       runner: go run
+# https://lefthook.dev
+
+extends:
+  - backend/lefthook.yml
+  - frontend/lefthook.yml
+  - mobile/lefthook.yml
+  - iaac/lefthook.yml
+
+commit-msg:
+  commands:
+    conventional-commit:
+      # Mirrors .agents/rules/_shared/commit-conventions.md
+      run: |
+        message=$(head -n1 {1})
+        pattern='^((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+|Merge .+|Revert .+|(fixup|squash|amend)! .+)$'
+        if ! printf '%s\n' "$message" | grep -qE "$pattern"; then
+          echo "Invalid commit message: $message"
+          echo ""
+          echo "Expected: <type>(<scope>): <description>"
+          echo "Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+          echo "Example: fix(auth): resolve token validation issue"
+          exit 1
+        fi

@@ -10,7 +10,7 @@
 export const handler = async (event) => {
   event.response.autoConfirmUser = true;
 
-  if (event.request.userAttributes.hasOwnProperty("email")) {
+  if (Object.hasOwn(event.request.userAttributes, 'email')) {
     event.response.autoVerifyEmail = true;
   }
 

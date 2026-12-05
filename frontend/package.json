@@ -5,6 +5,7 @@
   "type": "module",
   "author": "geniusee.com",
   "engines": {
+    "node": ">=22.22.0",
     "pnpm": ">=9"
   },
   "packageManager": "pnpm@9.15.0",
@@ -12,7 +13,6 @@
     "dev": "vite --port 3000",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "biome check . && stylelint \"**/*.css\"",
@@ -44,8 +44,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.15",
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
     "@graphql-codegen/cli": "^6.3.1",
     "@graphql-codegen/client-preset": "^5.3.0",
     "@graphql-typed-document-node/core": "^3.2.0",
@@ -56,9 +54,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.2.0",
-    "husky": "^9.1.7",
     "jsdom": "^27.4.0",
-    "lint-staged": "^16.4.0",
     "stylelint": "^16.26.1",
     "stylelint-config-standard": "^39.0.1",
     "stylelint-config-tailwindcss": "^1.0.1",
