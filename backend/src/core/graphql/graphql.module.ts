@@ -33,7 +33,7 @@ import { GraphQLModule } from '@nestjs/graphql';
       // `field` names the input at fault, when a validation error has one.
       formatError: (error) => {
         const originalError = error.extensions?.originalError as
-          | { message: string; statusCode?: number; code?: string; category?: string }
+          | { code?: string; message: string; category?: string; statusCode?: number }
           | undefined;
 
         return {

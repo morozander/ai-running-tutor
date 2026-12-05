@@ -11,8 +11,8 @@ export const EVERY_REQUIRED_FACT: MissingFact[] = [
 ]
 
 type HealthReply = {
-  injuryHistory: { __typename: "InjuryHistory"; noPastInjuries: boolean; injuries: string[] } | null
   currentPain: CurrentPain | null
+  injuryHistory: { injuries: string[]; __typename: "InjuryHistory"; noPastInjuries: boolean } | null
 }
 
 export const healthReply = (currentPain: CurrentPain, ...injuries: string[]): HealthReply => ({

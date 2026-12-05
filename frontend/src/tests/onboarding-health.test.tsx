@@ -15,7 +15,7 @@ vi.mock("aws-amplify/auth", () => amplify)
 
 const fetchMock = vi.fn<typeof fetch>()
 
-type Sent = { operationName: string; variables: Record<string, unknown> }
+type Sent = { variables: Record<string, unknown>; operationName: string }
 type Reply = () => Promise<Response>
 
 const sentSaves = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Sent).filter(({ operationName }) => operationName !== "Me")

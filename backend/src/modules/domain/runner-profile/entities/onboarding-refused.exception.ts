@@ -1,5 +1,5 @@
 import { BusinessRuleViolationException } from '@core/exceptions/domain.exceptions';
-import { OnboardingState, OnboardingStep } from './onboarding.enums';
+import { ONBOARDING_STEP, OnboardingState, type OnboardingStep } from './onboarding.enums';
 
 type Refusal = { code: string; rule: string; accepts: readonly OnboardingStep[] };
 
@@ -8,18 +8,18 @@ export const ONBOARDING_REFUSALS: Partial<Record<OnboardingState, Refusal>> = {
   [OnboardingState.UNDER_18]: {
     code: 'ONBOARDING_UNDER_18',
     rule: 'No plan is offered under 18',
-    accepts: [OnboardingStep.ABOUT_YOU],
+    accepts: [ONBOARDING_STEP.ABOUT_YOU],
   },
   [OnboardingState.SHARP_PAIN]: {
     code: 'ONBOARDING_SHARP_PAIN',
     rule: 'Onboarding waits while sharp pain is reported',
-    accepts: [OnboardingStep.HEALTH, OnboardingStep.PAIN_STOPPED],
+    accepts: [ONBOARDING_STEP.HEALTH, ONBOARDING_STEP.PAIN_STOPPED],
   },
   [OnboardingState.COMPLETE]: {
     code: 'ONBOARDING_COMPLETE',
     rule: 'Onboarding is already complete',
     // Finish changes nothing by then, and a client whose answer was lost sends it again.
-    accepts: [OnboardingStep.FINISH],
+    accepts: [ONBOARDING_STEP.FINISH],
   },
 };
 

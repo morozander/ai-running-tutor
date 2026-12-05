@@ -1,5 +1,6 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
 import { registerEnumType } from '@nestjs/graphql';
+import type { NamedAnswer } from './named-answer';
 
 /** A distance a goal or a past race can name. */
 export enum RaceDistance {
@@ -29,7 +30,7 @@ function toClockTime(seconds: number): string {
 export function assertRaceTime(
   distance: RaceDistance,
   seconds: number,
-  { field, label }: { field: string; label: string },
+  { field, label }: NamedAnswer,
 ): void {
   const [fastest, slowest] = RACE_TIME_BOUNDS[distance];
   if (!Number.isInteger(seconds) || seconds < fastest || seconds > slowest) {

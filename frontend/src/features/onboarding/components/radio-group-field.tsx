@@ -3,9 +3,9 @@ import type { Control, FieldPath, FieldValues } from "react-hook-form"
 import FormField from "@/components/form/components/form-field"
 
 type RadioGroupFieldProps<TFieldValues extends FieldValues> = {
-  control: Control<TFieldValues>
   name: FieldPath<TFieldValues>
   legend: string
+  control: Control<TFieldValues>
   options: readonly { value: string; label: string }[]
 }
 

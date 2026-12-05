@@ -12,8 +12,9 @@ import {
   CurrentPain,
   DistanceUnit,
   MissingFact,
+  ONBOARDING_STEP,
   OnboardingState,
-  OnboardingStep,
+  type OnboardingStep,
   Weekday,
 } from './onboarding.enums';
 import {
@@ -41,21 +42,21 @@ type TrainingDay = { day: Weekday; minutes: number };
 
 type RunningNow = {
   distanceUnit: DistanceUnit;
-  weeklyDistanceMetres?: number | null;
   weeklyMinutes?: number | null;
   longestEasyMinutes: number;
+  weeklyDistanceMetres?: number | null;
 };
 
 /** The whole Optional extras step. What is left out is cleared. */
 type Extras = {
   pastRace?: PastRaceAnswer | null;
-  cooperResultMetres?: number | null;
   longRunDay?: Weekday | null;
+  cooperResultMetres?: number | null;
+  hasHeartRateMonitor?: boolean | null;
+  measuredMaxHeartRate?: HeartRateAnswer | null;
   hasCrossTrainingAccess?: boolean | null;
   perceivedAerobicComfort?: number | null;
-  hasHeartRateMonitor?: boolean | null;
   lactateThresholdHeartRate?: HeartRateAnswer | null;
-  measuredMaxHeartRate?: HeartRateAnswer | null;
 };
 
 type RequiredFact = { fact: MissingFact; isMissing: (profile: RunnerProfile) => boolean };
@@ -238,14 +239,14 @@ export class RunnerProfile extends BaseEntity {
   }
 
   saveAboutYou(input: { dateOfBirth: string }, now: Date): void {
-    this.assertAccepts(OnboardingStep.ABOUT_YOU, now);
+    this.assertAccepts(ONBOARDING_STEP.ABOUT_YOU, now);
     const dateOfBirth = input.dateOfBirth.trim();
     RunnerProfile.validateDateOfBirth(dateOfBirth, now);
     this.dateOfBirth = dateOfBirth;
   }
 
   saveRunningNow(input: RunningNow, now: Date): void {
-    this.assertAccepts(OnboardingStep.RUNNING_NOW, now);
+    this.assertAccepts(ONBOARDING_STEP.RUNNING_NOW, now);
     RunnerProfile.validateRunningNow(input);
     this.distanceUnit = input.distanceUnit;
     this.weeklyDistanceMetres = input.weeklyDistanceMetres ?? null;
@@ -254,7 +255,7 @@ export class RunnerProfile extends BaseEntity {
   }
 
   saveAvailability(input: { days: readonly TrainingDay[] }, now: Date): void {
-    this.assertAccepts(OnboardingStep.AVAILABILITY, now);
+    this.assertAccepts(ONBOARDING_STEP.AVAILABILITY, now);
     RunnerProfile.validateAvailability(input.days);
     this.availability = input.days
       .map(({ day, minutes }) => AvailabilityDay.of(day, minutes))
@@ -263,7 +264,7 @@ export class RunnerProfile extends BaseEntity {
   }
 
   saveHealth(input: InjuryHistoryAnswer & { currentPain: CurrentPain }, now: Date): void {
-    this.assertAccepts(OnboardingStep.HEALTH, now);
+    this.assertAccepts(ONBOARDING_STEP.HEALTH, now);
     this.injuryHistory = InjuryHistory.from(input);
     this.currentPain = input.currentPain;
   }
@@ -273,21 +274,21 @@ export class RunnerProfile extends BaseEntity {
    * repeat and never answers for a runner who has not.
    */
   reportPainStopped(now: Date): void {
-    this.assertAccepts(OnboardingStep.PAIN_STOPPED, now);
+    this.assertAccepts(ONBOARDING_STEP.PAIN_STOPPED, now);
     if (this.currentPain === CurrentPain.SHARP) this.currentPain = CurrentPain.NONE;
   }
 
   /** Replaces the goal. Answers the chosen track does not use are dropped unread. */
   saveGoal(
     input: {
+      goalDate?: string | null;
       goalTrack: GoalTrack;
       raceDistance?: RaceDistance | null;
       targetTimeSeconds?: number | null;
-      goalDate?: string | null;
     },
     now: Date,
   ): void {
-    this.assertAccepts(OnboardingStep.GOAL, now);
+    this.assertAccepts(ONBOARDING_STEP.GOAL, now);
     const { goalTrack } = input;
     const raceDistance = aimsAtRace(goalTrack) ? (input.raceDistance ?? null) : null;
     const targetTimeSeconds = aimsAtTime(goalTrack) ? (input.targetTimeSeconds ?? null) : null;
@@ -312,7 +313,7 @@ export class RunnerProfile extends BaseEntity {
 
   /** Replaces the extras. Every one of them is optional. */
   saveExtras(input: Extras, now: Date): void {
-    this.assertAccepts(OnboardingStep.EXTRAS, now);
+    this.assertAccepts(ONBOARDING_STEP.EXTRAS, now);
     const cooperResultMetres = input.cooperResultMetres ?? null;
     const longRunDay = input.longRunDay ?? null;
     const perceivedAerobicComfort = input.perceivedAerobicComfort ?? null;
@@ -354,7 +355,7 @@ export class RunnerProfile extends BaseEntity {
    * changes nothing, so it is safe to repeat.
    */
   finish(now: Date): void {
-    this.assertAccepts(OnboardingStep.FINISH, now);
+    this.assertAccepts(ONBOARDING_STEP.FINISH, now);
     if (this.missingFacts().length > 0) {
       throw new OnboardingRefusedException(FACTS_MISSING_REFUSAL);
     }

@@ -1,4 +1,4 @@
-import { OnboardingState, OnboardingStep } from '../entities/onboarding.enums';
+import { ONBOARDING_STEP, OnboardingState } from '../entities/onboarding.enums';
 import { RunnerProfile } from '../entities/runner-profile.entity';
 
 /** The cases the GraphQL seam cannot reach: a fixed clock, and steps that have no mutation. */
@@ -36,13 +36,13 @@ describe('RunnerProfile', () => {
     it('accepts only About you while the runner is under 18', () => {
       const profile = bornOn('2015-01-01', now);
 
-      expect(() => profile.assertAccepts(OnboardingStep.ABOUT_YOU, now)).not.toThrow();
+      expect(() => profile.assertAccepts(ONBOARDING_STEP.ABOUT_YOU, now)).not.toThrow();
       for (const step of [
-        OnboardingStep.RUNNING_NOW,
-        OnboardingStep.AVAILABILITY,
-        OnboardingStep.HEALTH,
-        OnboardingStep.GOAL,
-        OnboardingStep.EXTRAS,
+        ONBOARDING_STEP.RUNNING_NOW,
+        ONBOARDING_STEP.AVAILABILITY,
+        ONBOARDING_STEP.HEALTH,
+        ONBOARDING_STEP.GOAL,
+        ONBOARDING_STEP.EXTRAS,
       ]) {
         expect(() => profile.assertAccepts(step, now)).toThrow(
           expect.objectContaining({ code: 'ONBOARDING_UNDER_18', statusCode: 422 }),
@@ -53,7 +53,7 @@ describe('RunnerProfile', () => {
     it('accepts every step of an adult in progress', () => {
       const profile = bornOn('1990-05-17', now);
 
-      for (const step of Object.values(OnboardingStep)) {
+      for (const step of Object.values(ONBOARDING_STEP)) {
         expect(() => profile.assertAccepts(step, now)).not.toThrow();
       }
     });

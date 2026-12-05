@@ -7,7 +7,7 @@ const MAX_NAME_LENGTH = 100;
 const FIELD = 'injuries';
 
 /** The injury history as the runner states it. */
-export type InjuryHistoryAnswer = { noPastInjuries: boolean; injuries: string[] };
+export type InjuryHistoryAnswer = { injuries: string[]; noPastInjuries: boolean };
 
 /**
  * A runner's past injuries, in their own words. "None" is an answer of its own, so it

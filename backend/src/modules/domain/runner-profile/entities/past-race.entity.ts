@@ -6,7 +6,7 @@ import { assertRaceTime, RaceDistance } from './race-distance';
 const FIELD = 'pastRace';
 
 /** A race result as the runner states it. */
-export type PastRaceAnswer = { distance: RaceDistance; timeSeconds: number; date: string };
+export type PastRaceAnswer = { date: string; distance: RaceDistance; timeSeconds: number };
 
 /** A race the runner has run. A fact about them: messages name the rule, never a value. */
 @ObjectType()

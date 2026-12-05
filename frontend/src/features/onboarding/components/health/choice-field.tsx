@@ -4,13 +4,13 @@ import { type Control, type FieldPath, type FieldValues, useController } from "r
 export type Choice = { value: string; label: string }
 
 type ChoiceFieldProps<TValues extends FieldValues> = {
-  control: Control<TValues>
   name: FieldPath<TValues>
   legend: string
+  control: Control<TValues>
   choices: readonly Choice[]
-  onChoose?: (value: string) => void
   /** Further questions that belong to the answer. */
   children?: ReactNode
+  onChoose?: (value: string) => void
 }
 
 /** One question answered by picking one of a few choices. */

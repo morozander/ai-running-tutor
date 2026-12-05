@@ -39,8 +39,8 @@ function getResumeIndex(missingFacts: readonly MissingFact[]): number {
  * to, and `open` lists every path they may stay on.
  */
 export function getOnboardingScreens({ state, missingFacts }: Pick<OnboardingFieldsFragment, "state" | "missingFacts">): {
-  current: string
   open: readonly string[]
+  current: string
 } {
   if (state === "UNDER_18") return { current: ROUTES.ONBOARDING_UNDER_18, open: [ROUTES.ONBOARDING_UNDER_18] }
   if (state === "SHARP_PAIN") return { current: ROUTES.ONBOARDING_STOP, open: [ROUTES.ONBOARDING_STOP] }

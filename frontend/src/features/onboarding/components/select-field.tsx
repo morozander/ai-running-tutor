@@ -8,12 +8,12 @@ import FormLabel from "@/components/form/components/form-label"
 import FormMessage from "@/components/form/components/form-message"
 
 type SelectFieldProps<TValues extends FieldValues> = {
-  control: Control<TValues>
   name: FieldPath<TValues>
   label: string
+  control: Control<TValues>
+  options: readonly { value: string; label: string }[]
   /** What the field says while nothing is chosen. */
   emptyLabel: string
-  options: readonly { value: string; label: string }[]
   description?: string
 }
 

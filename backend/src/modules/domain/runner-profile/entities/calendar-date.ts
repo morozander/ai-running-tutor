@@ -1,4 +1,5 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
+import type { NamedAnswer } from './named-answer';
 
 /**
  * Dates without a time of day, as `YYYY-MM-DD` strings, which compare correctly as
@@ -26,11 +27,7 @@ export function addYears(date: string, years: number): string {
 }
 
 /** Refuses anything but a date of today or earlier. `label` names the answer in the rule. */
-export function assertUpToToday(
-  value: string,
-  now: Date,
-  { field, label }: { field: string; label: string },
-): void {
+export function assertUpToToday(value: string, now: Date, { field, label }: NamedAnswer): void {
   if (!isCalendarDate(value)) {
     throw new DomainValidationException(`${label} must be a date as YYYY-MM-DD`, field);
   }

@@ -5,8 +5,8 @@ import Button from "@/components/ui/button"
 import { type HealthValues, MAX_INJURIES } from "@/features/onboarding/schemas/health-schema"
 
 type InjuryListProps = {
-  control: Control<HealthValues>
   list: UseFieldArrayReturn<HealthValues, "injuries">
+  control: Control<HealthValues>
 }
 
 /** The injuries the runner names, and what is wrong with the list as a whole. */

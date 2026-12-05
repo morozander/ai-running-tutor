@@ -2,15 +2,13 @@ import { DomainValidationException } from '@core/exceptions/domain.exceptions';
 import { Embeddable, Property } from '@mikro-orm/core';
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { assertUpToToday } from './calendar-date';
+import type { NamedAnswer } from './named-answer';
 
 const MIN_BPM = 100;
 const MAX_BPM = 230;
 
 /** A heart-rate figure as the runner states it. */
 export type HeartRateAnswer = { bpm: number; measuredOn: string };
-
-/** Which answer a figure is, for refusals to name. */
-type Answer = { field: string; label: string };
 
 /**
  * A heart-rate figure the runner measured, and when.
@@ -32,7 +30,7 @@ export class HeartRateMeasurement {
   static from(
     { bpm, measuredOn }: HeartRateAnswer,
     now: Date,
-    { field, label }: Answer,
+    { field, label }: NamedAnswer,
   ): HeartRateMeasurement {
     if (!Number.isInteger(bpm) || bpm < MIN_BPM || bpm > MAX_BPM) {
       throw new DomainValidationException(

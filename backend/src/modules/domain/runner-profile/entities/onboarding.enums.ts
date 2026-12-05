@@ -31,18 +31,19 @@ export enum CurrentPain {
   SHARP = 'SHARP',
 }
 
-/** One saving action of the onboarding wizard. */
-export enum OnboardingStep {
-  ABOUT_YOU = 'ABOUT_YOU',
-  RUNNING_NOW = 'RUNNING_NOW',
-  AVAILABILITY = 'AVAILABILITY',
-  HEALTH = 'HEALTH',
-  GOAL = 'GOAL',
-  EXTRAS = 'EXTRAS',
-  FINISH = 'FINISH',
+/** One saving action of the onboarding wizard. Not part of the schema, so no `enum`. */
+export const ONBOARDING_STEP = {
+  ABOUT_YOU: 'ABOUT_YOU',
+  RUNNING_NOW: 'RUNNING_NOW',
+  AVAILABILITY: 'AVAILABILITY',
+  HEALTH: 'HEALTH',
+  GOAL: 'GOAL',
+  EXTRAS: 'EXTRAS',
+  FINISH: 'FINISH',
   /** "My pain has stopped", offered with the stop message. */
-  PAIN_STOPPED = 'PAIN_STOPPED',
-}
+  PAIN_STOPPED: 'PAIN_STOPPED',
+} as const;
+export type OnboardingStep = (typeof ONBOARDING_STEP)[keyof typeof ONBOARDING_STEP];
 
 /** The unit a runner reads distances in. Distances themselves are stored in metres. */
 export enum DistanceUnit {
