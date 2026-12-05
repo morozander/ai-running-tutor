@@ -10,3 +10,21 @@ export const SAVE_ABOUT_YOU = gql`
     }
   }
 `
+
+export const SAVE_RUNNING_NOW = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveRunningNow($input: RunningNowInput!) {
+    saveRunningNow(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
+
+export const SAVE_AVAILABILITY = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveAvailability($input: AvailabilityInput!) {
+    saveAvailability(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`

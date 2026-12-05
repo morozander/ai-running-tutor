@@ -11,6 +11,14 @@ export const ONBOARDING_FIELDS = gql`
     profile {
       id
       dateOfBirth
+      distanceUnit
+      weeklyDistanceMetres
+      weeklyMinutes
+      longestEasyMinutes
+      availability {
+        day
+        minutes
+      }
     }
   }
 `

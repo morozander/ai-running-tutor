@@ -23,6 +23,25 @@ export type AboutYouInput = {
   dateOfBirth: Scalars["String"]["input"]
 }
 
+export type AvailabilityDay = {
+  __typename?: "AvailabilityDay"
+  day: Weekday
+  /** The time limit of a session on this day */
+  minutes: Scalars["Int"]["output"]
+}
+
+export type AvailabilityDayInput = {
+  day: Weekday
+  minutes: Scalars["Int"]["input"]
+}
+
+export type AvailabilityInput = {
+  days: Array<AvailabilityDayInput>
+}
+
+/** The unit a runner reads distances in */
+export type DistanceUnit = "KILOMETRES" | "MILES"
+
 /** A required fact the runner has not given yet */
 export type MissingFact =
   | "AVAILABILITY"
@@ -41,6 +60,10 @@ export type Mutation = {
   getPresignedUploadUrl: PresignedUploadUrlResponse
   /** Save the About you step of onboarding */
   saveAboutYou: Onboarding
+  /** Save the Availability step of onboarding */
+  saveAvailability: Onboarding
+  /** Save the Your running now step of onboarding */
+  saveRunningNow: Onboarding
 }
 
 export type MutationgetPresignedUploadUrlArgs = {
@@ -49,6 +72,14 @@ export type MutationgetPresignedUploadUrlArgs = {
 
 export type MutationsaveAboutYouArgs = {
   input: AboutYouInput
+}
+
+export type MutationsaveAvailabilityArgs = {
+  input: AvailabilityInput
+}
+
+export type MutationsaveRunningNowArgs = {
+  input: RunningNowInput
 }
 
 export type Onboarding = {
@@ -105,11 +136,29 @@ export type QueryuserArgs = {
 
 export type RunnerProfile = {
   __typename?: "RunnerProfile"
+  /** In week order */
+  availability?: Maybe<Array<AvailabilityDay>>
   createdAt: Scalars["DateTime"]["output"]
   /** YYYY-MM-DD */
   dateOfBirth?: Maybe<Scalars["String"]["output"]>
+  distanceUnit?: Maybe<DistanceUnit>
   id: Scalars["ID"]["output"]
+  /** The longest continuous easy running */
+  longestEasyMinutes?: Maybe<Scalars["Int"]["output"]>
   updatedAt: Scalars["DateTime"]["output"]
+  /** Null when weekly running is given as time */
+  weeklyDistanceMetres?: Maybe<Scalars["Int"]["output"]>
+  /** Null when weekly running is given as distance */
+  weeklyMinutes?: Maybe<Scalars["Int"]["output"]>
+}
+
+export type RunningNowInput = {
+  distanceUnit: DistanceUnit
+  longestEasyMinutes: Scalars["Int"]["input"]
+  /** Give this or weeklyMinutes */
+  weeklyDistanceMetres?: InputMaybe<Scalars["Int"]["input"]>
+  /** Give this or weeklyDistanceMetres */
+  weeklyMinutes?: InputMaybe<Scalars["Int"]["input"]>
 }
 
 export type User = {
@@ -130,17 +179,41 @@ export type User = {
 /** User role for access control */
 export type UserRole = "ADMIN" | "USER"
 
+/** A day of the week */
+export type Weekday = "FRIDAY" | "MONDAY" | "SATURDAY" | "SUNDAY" | "THURSDAY" | "TUESDAY" | "WEDNESDAY"
+
 export type SaveAboutYouMutationVariables = Exact<{
   input: AboutYouInput
 }>
 
 export type SaveAboutYouMutation = { __typename?: "Mutation"; saveAboutYou: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
 
+export type SaveRunningNowMutationVariables = Exact<{
+  input: RunningNowInput
+}>
+
+export type SaveRunningNowMutation = { __typename?: "Mutation"; saveRunningNow: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
+export type SaveAvailabilityMutationVariables = Exact<{
+  input: AvailabilityInput
+}>
+
+export type SaveAvailabilityMutation = { __typename?: "Mutation"; saveAvailability: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
 export type OnboardingFieldsFragment = {
   __typename?: "Onboarding"
   state: OnboardingState
   missingFacts: Array<MissingFact>
-  profile?: { __typename?: "RunnerProfile"; id: string; dateOfBirth?: string | null } | null
+  profile?: {
+    __typename?: "RunnerProfile"
+    id: string
+    dateOfBirth?: string | null
+    distanceUnit?: DistanceUnit | null
+    weeklyDistanceMetres?: number | null
+    weeklyMinutes?: number | null
+    longestEasyMinutes?: number | null
+    availability?: Array<{ __typename?: "AvailabilityDay"; day: Weekday; minutes: number }> | null
+  } | null
 }
 
 export type UserFieldsFragment = { __typename?: "User"; id: string }
@@ -172,6 +245,21 @@ export const OnboardingFieldsFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -234,6 +322,21 @@ export const SaveAboutYouDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -242,6 +345,138 @@ export const SaveAboutYouDocument = {
     },
   ],
 } as unknown as DocumentNode<SaveAboutYouMutation, SaveAboutYouMutationVariables>
+export const SaveRunningNowDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveRunningNow" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "RunningNowInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveRunningNow" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveRunningNowMutation, SaveRunningNowMutationVariables>
+export const SaveAvailabilityDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveAvailability" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "AvailabilityInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveAvailability" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveAvailabilityMutation, SaveAvailabilityMutationVariables>
 export const MeDocument = {
   kind: "Document",
   definitions: [
@@ -293,6 +528,21 @@ export const MeDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "id" } },
                 { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
               ],
             },
           },
