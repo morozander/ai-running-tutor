@@ -10,7 +10,9 @@ import 'package:gql_code_builder_serializers/gql_code_builder_serializers.dart'
 import 'package:running_tutor/core/graphql/__generated__/schema.schema.gql.dart'
     show
         GAboutYouInput,
+        GCurrentPain,
         GDateTime,
+        GHealthInput,
         GMissingFact,
         GOnboardingState,
         GPresignedDownloadUrlInput,
@@ -30,7 +32,9 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   ..addPlugin(StandardJsonPlugin());
 @SerializersFor([
   GAboutYouInput,
+  GCurrentPain,
   GDateTime,
+  GHealthInput,
   GMeData,
   GMeData_me,
   GMeReq,

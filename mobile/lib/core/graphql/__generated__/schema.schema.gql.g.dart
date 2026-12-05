@@ -6,6 +6,31 @@ part of 'schema.schema.gql.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const GCurrentPain _$gCurrentPainNIGGLE = const GCurrentPain._('NIGGLE');
+const GCurrentPain _$gCurrentPainNONE = const GCurrentPain._('NONE');
+const GCurrentPain _$gCurrentPainSHARP = const GCurrentPain._('SHARP');
+
+GCurrentPain _$gCurrentPainValueOf(String name) {
+  switch (name) {
+    case 'NIGGLE':
+      return _$gCurrentPainNIGGLE;
+    case 'NONE':
+      return _$gCurrentPainNONE;
+    case 'SHARP':
+      return _$gCurrentPainSHARP;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GCurrentPain> _$gCurrentPainValues = BuiltSet<GCurrentPain>(
+  const <GCurrentPain>[
+    _$gCurrentPainNIGGLE,
+    _$gCurrentPainNONE,
+    _$gCurrentPainSHARP,
+  ],
+);
+
 const GMissingFact _$gMissingFactAVAILABILITY = const GMissingFact._(
   'AVAILABILITY',
 );
@@ -135,6 +160,8 @@ final BuiltSet<GUserRole> _$gUserRoleValues = BuiltSet<GUserRole>(
 
 Serializer<GAboutYouInput> _$gAboutYouInputSerializer =
     _$GAboutYouInputSerializer();
+Serializer<GCurrentPain> _$gCurrentPainSerializer = _$GCurrentPainSerializer();
+Serializer<GHealthInput> _$gHealthInputSerializer = _$GHealthInputSerializer();
 Serializer<GMissingFact> _$gMissingFactSerializer = _$GMissingFactSerializer();
 Serializer<GOnboardingState> _$gOnboardingStateSerializer =
     _$GOnboardingStateSerializer();
@@ -189,6 +216,110 @@ class _$GAboutYouInputSerializer
                     specifiedType: const FullType(String),
                   )!
                   as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GCurrentPainSerializer implements PrimitiveSerializer<GCurrentPain> {
+  @override
+  final Iterable<Type> types = const <Type>[GCurrentPain];
+  @override
+  final String wireName = 'GCurrentPain';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GCurrentPain object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GCurrentPain deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GCurrentPain.valueOf(serialized as String);
+}
+
+class _$GHealthInputSerializer implements StructuredSerializer<GHealthInput> {
+  @override
+  final Iterable<Type> types = const [GHealthInput, _$GHealthInput];
+  @override
+  final String wireName = 'GHealthInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GHealthInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'currentPain',
+      serializers.serialize(
+        object.currentPain,
+        specifiedType: const FullType(GCurrentPain),
+      ),
+      'injuries',
+      serializers.serialize(
+        object.injuries,
+        specifiedType: const FullType(BuiltList, const [
+          const FullType(String),
+        ]),
+      ),
+      'noPastInjuries',
+      serializers.serialize(
+        object.noPastInjuries,
+        specifiedType: const FullType(bool),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GHealthInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GHealthInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'currentPain':
+          result.currentPain =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(GCurrentPain),
+                  )!
+                  as GCurrentPain;
+          break;
+        case 'injuries':
+          result.injuries.replace(
+            serializers.deserialize(
+                  value,
+                  specifiedType: const FullType(BuiltList, const [
+                    const FullType(String),
+                  ]),
+                )!
+                as BuiltList<Object?>,
+          );
+          break;
+        case 'noPastInjuries':
+          result.noPastInjuries =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )!
+                  as bool;
           break;
       }
     }
@@ -546,6 +677,140 @@ class GDateTimeBuilder implements Builder<GDateTime, GDateTimeBuilder> {
             'value',
           ),
         );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GHealthInput extends GHealthInput {
+  @override
+  final GCurrentPain currentPain;
+  @override
+  final BuiltList<String> injuries;
+  @override
+  final bool noPastInjuries;
+
+  factory _$GHealthInput([void Function(GHealthInputBuilder)? updates]) =>
+      (GHealthInputBuilder()..update(updates))._build();
+
+  _$GHealthInput._({
+    required this.currentPain,
+    required this.injuries,
+    required this.noPastInjuries,
+  }) : super._();
+  @override
+  GHealthInput rebuild(void Function(GHealthInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GHealthInputBuilder toBuilder() => GHealthInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GHealthInput &&
+        currentPain == other.currentPain &&
+        injuries == other.injuries &&
+        noPastInjuries == other.noPastInjuries;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, currentPain.hashCode);
+    _$hash = $jc(_$hash, injuries.hashCode);
+    _$hash = $jc(_$hash, noPastInjuries.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GHealthInput')
+          ..add('currentPain', currentPain)
+          ..add('injuries', injuries)
+          ..add('noPastInjuries', noPastInjuries))
+        .toString();
+  }
+}
+
+class GHealthInputBuilder
+    implements Builder<GHealthInput, GHealthInputBuilder> {
+  _$GHealthInput? _$v;
+
+  GCurrentPain? _currentPain;
+  GCurrentPain? get currentPain => _$this._currentPain;
+  set currentPain(GCurrentPain? currentPain) =>
+      _$this._currentPain = currentPain;
+
+  ListBuilder<String>? _injuries;
+  ListBuilder<String> get injuries =>
+      _$this._injuries ??= ListBuilder<String>();
+  set injuries(ListBuilder<String>? injuries) => _$this._injuries = injuries;
+
+  bool? _noPastInjuries;
+  bool? get noPastInjuries => _$this._noPastInjuries;
+  set noPastInjuries(bool? noPastInjuries) =>
+      _$this._noPastInjuries = noPastInjuries;
+
+  GHealthInputBuilder();
+
+  GHealthInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _currentPain = $v.currentPain;
+      _injuries = $v.injuries.toBuilder();
+      _noPastInjuries = $v.noPastInjuries;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GHealthInput other) {
+    _$v = other as _$GHealthInput;
+  }
+
+  @override
+  void update(void Function(GHealthInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GHealthInput build() => _build();
+
+  _$GHealthInput _build() {
+    _$GHealthInput _$result;
+    try {
+      _$result =
+          _$v ??
+          _$GHealthInput._(
+            currentPain: BuiltValueNullFieldError.checkNotNull(
+              currentPain,
+              r'GHealthInput',
+              'currentPain',
+            ),
+            injuries: injuries.build(),
+            noPastInjuries: BuiltValueNullFieldError.checkNotNull(
+              noPastInjuries,
+              r'GHealthInput',
+              'noPastInjuries',
+            ),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'injuries';
+        injuries.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+          r'GHealthInput',
+          _$failedField,
+          e.toString(),
+        );
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

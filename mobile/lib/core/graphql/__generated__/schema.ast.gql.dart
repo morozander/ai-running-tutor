@@ -20,9 +20,91 @@ const AboutYouInput = _i1.InputObjectTypeDefinitionNode(
     ),
   ],
 );
+const CurrentPain = _i1.EnumTypeDefinitionNode(
+  name: _i1.NameNode(value: 'CurrentPain'),
+  directives: [],
+  values: [
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'NIGGLE'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'NONE'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'SHARP'),
+      directives: [],
+    ),
+  ],
+);
 const DateTime = _i1.ScalarTypeDefinitionNode(
   name: _i1.NameNode(value: 'DateTime'),
   directives: [],
+);
+const HealthInput = _i1.InputObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'HealthInput'),
+  directives: [],
+  fields: [
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'currentPain'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'CurrentPain'),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'injuries'),
+      directives: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'String'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'noPastInjuries'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Boolean'),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+  ],
+);
+const InjuryHistory = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'InjuryHistory'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'injuries'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'String'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'noPastInjuries'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Boolean'),
+        isNonNull: true,
+      ),
+    ),
+  ],
 );
 const MissingFact = _i1.EnumTypeDefinitionNode(
   name: _i1.NameNode(value: 'MissingFact'),
@@ -91,6 +173,15 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
       ),
     ),
     _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'reportPainStopped'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Onboarding'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'saveAboutYou'),
       directives: [],
       args: [
@@ -99,6 +190,25 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
           directives: [],
           type: _i1.NamedTypeNode(
             name: _i1.NameNode(value: 'AboutYouInput'),
+            isNonNull: true,
+          ),
+          defaultValue: null,
+        ),
+      ],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'Onboarding'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'saveHealth'),
+      directives: [],
+      args: [
+        _i1.InputValueDefinitionNode(
+          name: _i1.NameNode(value: 'input'),
+          directives: [],
+          type: _i1.NamedTypeNode(
+            name: _i1.NameNode(value: 'HealthInput'),
             isNonNull: true,
           ),
           defaultValue: null,
@@ -350,6 +460,15 @@ const RunnerProfile = _i1.ObjectTypeDefinitionNode(
       ),
     ),
     _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'currentPain'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'CurrentPain'),
+        isNonNull: false,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'dateOfBirth'),
       directives: [],
       args: [],
@@ -363,6 +482,15 @@ const RunnerProfile = _i1.ObjectTypeDefinitionNode(
       directives: [],
       args: [],
       type: _i1.NamedTypeNode(name: _i1.NameNode(value: 'ID'), isNonNull: true),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'injuryHistory'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'InjuryHistory'),
+        isNonNull: false,
+      ),
     ),
     _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'updatedAt'),
@@ -486,7 +614,10 @@ const UserRole = _i1.EnumTypeDefinitionNode(
 const document = _i1.DocumentNode(
   definitions: [
     AboutYouInput,
+    CurrentPain,
     DateTime,
+    HealthInput,
+    InjuryHistory,
     MissingFact,
     Mutation,
     Onboarding,
