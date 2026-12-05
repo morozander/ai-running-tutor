@@ -1,23 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A failure of the whole form, announced to screen readers.
-class AuthErrorText extends StatelessWidget {
-  const AuthErrorText(this.message, {super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Text(
-        message,
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
-      ),
-    );
-  }
-}
-
 /// Shows progress and can't be pressed again while [busy].
 class SubmitButton extends StatelessWidget {
   const SubmitButton({

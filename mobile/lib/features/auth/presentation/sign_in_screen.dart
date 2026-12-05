@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/widgets/form_error_text.dart';
+import '../../../core/widgets/submit_button.dart';
 import 'auth_error_message.dart';
 import 'auth_validators.dart';
-import 'auth_widgets.dart';
 import 'sign_in_controller.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -84,7 +85,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 if (error != null) ...[
                   const SizedBox(height: 16),
-                  AuthErrorText(signInErrorMessage(error)),
+                  FormErrorText(signInErrorMessage(error)),
                 ],
                 const SizedBox(height: 24),
                 SubmitButton(
