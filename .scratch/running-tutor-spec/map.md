@@ -22,6 +22,7 @@ A product spec for Running Tutor: who it is for, what it promises, what the firs
 
 ## Decisions so far
 
+- [What a workout must contain](issues/11-workout-contract.md): Ordered blocks with minutes and one effort each (easy, walk, or a VDOT pace), no heart-rate target. The first VDOT core is repetition pace. A workout that fails a check is not shown; sharp pain shows the stop message, and any other failure shows an easy session no longer than the last valid one.
 - [What onboarding must know before the first plan](issues/10-onboarding-minimum.md): A plan needs a goal, available days and time limits, current running, injury history, current pain, and age 18 or older. Sex and resting heart rate are not asked. A race, a Cooper result, and cross-training can wait. Sharp pain means no running plan.
 - [Which training system sets the guardrails](issues/09-training-guardrails.md): Each track has its own guardrails. No percentage cap. Finish-line and longevity stay easy, growing the core by at most five minutes after a clean week. Performance uses VDOT only after a logged race or time trial, and only after six easy weeks. Cooper is not a VDOT. The Lydiard race pyramid, Friel zones, and the 30 km refusal are not used.
 - [Whether anyone can use the coach without paying](issues/08-unpaid-access.md): One preview microcycle per account, with logs and rewrites. Later weeks, the macrocycle, and continued rewrites require a subscription. The price number stays provisional.
@@ -35,15 +36,15 @@ A product spec for Running Tutor: who it is for, what it promises, what the firs
 
 ## Not yet specified
 
-- How cross-training (gym, bike) stands in for a run, once we know the runner has access to it.
-- Weather, travel, and life stress as inputs. The promise leaves them out until a later decision. Illness, apart from current pain, is in this same patch.
 - The coach's tone of voice.
 - Which languages the first version speaks.
 - Reminders and notifications.
-- A rough sketch of the week screen, once the shape of a workout is decided. The phone and the desktop show the same jobs.
+- A rough sketch of the week screen. The shape of a workout is now decided, so this can be drawn in the planning pass. The phone and the desktop show the same jobs.
 
 ## Out of scope
 
+- Cross-training (gym, bike) standing in for a run. Onboarding stores cross-training access and it does not change the first plan ([onboarding minimum](issues/10-onboarding-minimum.md)).
+- Weather, travel, life stress, and illness apart from current pain as inputs. The promise leaves them out until a later decision ([product promise](issues/04-product-promise.md)).
 - Building the product, and choosing a framework, database, or host. That belongs to the planning pass after this spec.
 - Editing the sibling `SPEC.md`, and treating its stack (Bun, Next.js, SQLite, Paddle, Railway) as a constraint.
 - Importing runs from a watch or from Strava.
