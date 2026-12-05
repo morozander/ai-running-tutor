@@ -1,4 +1,4 @@
-import type { CurrentPain, MissingFact, OnboardingState } from "@/graphql/generated/graphql"
+import type { CurrentPain, GoalTrack, MissingFact, OnboardingState, RaceDistance } from "@/graphql/generated/graphql"
 
 export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "DATE_OF_BIRTH",
@@ -26,6 +26,10 @@ export const profileReply = (dateOfBirth: string | null, health: HealthReply = N
   __typename: "RunnerProfile",
   id: "profile-1",
   dateOfBirth,
+  goalTrack: null as GoalTrack | null,
+  raceDistance: null as RaceDistance | null,
+  targetTimeSeconds: null as number | null,
+  goalDate: null as string | null,
   ...health,
 })
 

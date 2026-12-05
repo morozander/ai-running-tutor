@@ -1,6 +1,7 @@
 import type { ComponentType } from "react"
 
 import { AboutYouForm } from "@/features/onboarding/components/about-you/about-you-form"
+import { GoalForm } from "@/features/onboarding/components/goal/goal-form"
 import { HealthForm } from "@/features/onboarding/components/health/health-form"
 import { UpcomingStep } from "@/features/onboarding/components/upcoming-step"
 import type { OnboardingStepId } from "@/features/onboarding/model/steps"
@@ -26,6 +27,6 @@ export const STEP_CONTENT: Record<OnboardingStepId, ComponentType<StepContentPro
   "running-now": UpcomingStep,
   availability: UpcomingStep,
   health: HealthStep,
-  goal: UpcomingStep,
+  goal: GoalForm,
   extras: UpcomingStep,
 }

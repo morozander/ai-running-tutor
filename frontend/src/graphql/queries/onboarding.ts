@@ -16,6 +16,10 @@ export const ONBOARDING_FIELDS = gql`
         injuries
       }
       currentPain
+      goalTrack
+      raceDistance
+      targetTimeSeconds
+      goalDate
     }
   }
 `

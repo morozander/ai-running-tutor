@@ -31,6 +31,31 @@ final BuiltSet<GCurrentPain> _$gCurrentPainValues = BuiltSet<GCurrentPain>(
   ],
 );
 
+const GGoalTrack _$gGoalTrackFINISH_LINE = const GGoalTrack._('FINISH_LINE');
+const GGoalTrack _$gGoalTrackLONGEVITY = const GGoalTrack._('LONGEVITY');
+const GGoalTrack _$gGoalTrackPERFORMANCE = const GGoalTrack._('PERFORMANCE');
+
+GGoalTrack _$gGoalTrackValueOf(String name) {
+  switch (name) {
+    case 'FINISH_LINE':
+      return _$gGoalTrackFINISH_LINE;
+    case 'LONGEVITY':
+      return _$gGoalTrackLONGEVITY;
+    case 'PERFORMANCE':
+      return _$gGoalTrackPERFORMANCE;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GGoalTrack> _$gGoalTrackValues = BuiltSet<GGoalTrack>(
+  const <GGoalTrack>[
+    _$gGoalTrackFINISH_LINE,
+    _$gGoalTrackLONGEVITY,
+    _$gGoalTrackPERFORMANCE,
+  ],
+);
+
 const GMissingFact _$gMissingFactAVAILABILITY = const GMissingFact._(
   'AVAILABILITY',
 );
@@ -140,6 +165,37 @@ final BuiltSet<GOnboardingState> _$gOnboardingStateValues =
       _$gOnboardingStateUNDER_18,
     ]);
 
+const GRaceDistance _$gRaceDistanceFIVE_K = const GRaceDistance._('FIVE_K');
+const GRaceDistance _$gRaceDistanceHALF_MARATHON = const GRaceDistance._(
+  'HALF_MARATHON',
+);
+const GRaceDistance _$gRaceDistanceMARATHON = const GRaceDistance._('MARATHON');
+const GRaceDistance _$gRaceDistanceTEN_K = const GRaceDistance._('TEN_K');
+
+GRaceDistance _$gRaceDistanceValueOf(String name) {
+  switch (name) {
+    case 'FIVE_K':
+      return _$gRaceDistanceFIVE_K;
+    case 'HALF_MARATHON':
+      return _$gRaceDistanceHALF_MARATHON;
+    case 'MARATHON':
+      return _$gRaceDistanceMARATHON;
+    case 'TEN_K':
+      return _$gRaceDistanceTEN_K;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GRaceDistance> _$gRaceDistanceValues = BuiltSet<GRaceDistance>(
+  const <GRaceDistance>[
+    _$gRaceDistanceFIVE_K,
+    _$gRaceDistanceHALF_MARATHON,
+    _$gRaceDistanceMARATHON,
+    _$gRaceDistanceTEN_K,
+  ],
+);
+
 const GUserRole _$gUserRoleADMIN = const GUserRole._('ADMIN');
 const GUserRole _$gUserRoleUSER = const GUserRole._('USER');
 
@@ -161,6 +217,8 @@ final BuiltSet<GUserRole> _$gUserRoleValues = BuiltSet<GUserRole>(
 Serializer<GAboutYouInput> _$gAboutYouInputSerializer =
     _$GAboutYouInputSerializer();
 Serializer<GCurrentPain> _$gCurrentPainSerializer = _$GCurrentPainSerializer();
+Serializer<GGoalInput> _$gGoalInputSerializer = _$GGoalInputSerializer();
+Serializer<GGoalTrack> _$gGoalTrackSerializer = _$GGoalTrackSerializer();
 Serializer<GHealthInput> _$gHealthInputSerializer = _$GHealthInputSerializer();
 Serializer<GMissingFact> _$gMissingFactSerializer = _$GMissingFactSerializer();
 Serializer<GOnboardingState> _$gOnboardingStateSerializer =
@@ -169,6 +227,8 @@ Serializer<GPresignedDownloadUrlInput> _$gPresignedDownloadUrlInputSerializer =
     _$GPresignedDownloadUrlInputSerializer();
 Serializer<GPresignedUploadUrlInput> _$gPresignedUploadUrlInputSerializer =
     _$GPresignedUploadUrlInputSerializer();
+Serializer<GRaceDistance> _$gRaceDistanceSerializer =
+    _$GRaceDistanceSerializer();
 Serializer<GUserRole> _$gUserRoleSerializer = _$GUserRoleSerializer();
 
 class _$GAboutYouInputSerializer
@@ -243,6 +303,122 @@ class _$GCurrentPainSerializer implements PrimitiveSerializer<GCurrentPain> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) => GCurrentPain.valueOf(serialized as String);
+}
+
+class _$GGoalInputSerializer implements StructuredSerializer<GGoalInput> {
+  @override
+  final Iterable<Type> types = const [GGoalInput, _$GGoalInput];
+  @override
+  final String wireName = 'GGoalInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GGoalInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'goalTrack',
+      serializers.serialize(
+        object.goalTrack,
+        specifiedType: const FullType(GGoalTrack),
+      ),
+    ];
+    Object? value;
+    value = object.goalDate;
+    if (value != null) {
+      result
+        ..add('goalDate')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(String)),
+        );
+    }
+    value = object.raceDistance;
+    if (value != null) {
+      result
+        ..add('raceDistance')
+        ..add(
+          serializers.serialize(
+            value,
+            specifiedType: const FullType(GRaceDistance),
+          ),
+        );
+    }
+    value = object.targetTimeSeconds;
+    if (value != null) {
+      result
+        ..add('targetTimeSeconds')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
+    return result;
+  }
+
+  @override
+  GGoalInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GGoalInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'goalDate':
+          result.goalDate = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String?;
+          break;
+        case 'goalTrack':
+          result.goalTrack =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(GGoalTrack),
+                  )!
+                  as GGoalTrack;
+          break;
+        case 'raceDistance':
+          result.raceDistance = serializers.deserialize(
+            value,
+            specifiedType: const FullType(GRaceDistance),
+          ) as GRaceDistance?;
+          break;
+        case 'targetTimeSeconds':
+          result.targetTimeSeconds = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int?;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GGoalTrackSerializer implements PrimitiveSerializer<GGoalTrack> {
+  @override
+  final Iterable<Type> types = const <Type>[GGoalTrack];
+  @override
+  final String wireName = 'GGoalTrack';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GGoalTrack object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GGoalTrack deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GGoalTrack.valueOf(serialized as String);
 }
 
 class _$GHealthInputSerializer implements StructuredSerializer<GHealthInput> {
@@ -494,6 +670,27 @@ class _$GPresignedUploadUrlInputSerializer
   }
 }
 
+class _$GRaceDistanceSerializer implements PrimitiveSerializer<GRaceDistance> {
+  @override
+  final Iterable<Type> types = const <Type>[GRaceDistance];
+  @override
+  final String wireName = 'GRaceDistance';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GRaceDistance object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GRaceDistance deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GRaceDistance.valueOf(serialized as String);
+}
+
 class _$GUserRoleSerializer implements PrimitiveSerializer<GUserRole> {
   @override
   final Iterable<Type> types = const <Type>[GUserRole];
@@ -676,6 +873,130 @@ class GDateTimeBuilder implements Builder<GDateTime, GDateTimeBuilder> {
             r'GDateTime',
             'value',
           ),
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GGoalInput extends GGoalInput {
+  @override
+  final String? goalDate;
+  @override
+  final GGoalTrack goalTrack;
+  @override
+  final GRaceDistance? raceDistance;
+  @override
+  final int? targetTimeSeconds;
+
+  factory _$GGoalInput([void Function(GGoalInputBuilder)? updates]) =>
+      (GGoalInputBuilder()..update(updates))._build();
+
+  _$GGoalInput._({
+    this.goalDate,
+    required this.goalTrack,
+    this.raceDistance,
+    this.targetTimeSeconds,
+  }) : super._();
+  @override
+  GGoalInput rebuild(void Function(GGoalInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GGoalInputBuilder toBuilder() => GGoalInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GGoalInput &&
+        goalDate == other.goalDate &&
+        goalTrack == other.goalTrack &&
+        raceDistance == other.raceDistance &&
+        targetTimeSeconds == other.targetTimeSeconds;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, goalDate.hashCode);
+    _$hash = $jc(_$hash, goalTrack.hashCode);
+    _$hash = $jc(_$hash, raceDistance.hashCode);
+    _$hash = $jc(_$hash, targetTimeSeconds.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'GGoalInput')
+          ..add('goalDate', goalDate)
+          ..add('goalTrack', goalTrack)
+          ..add('raceDistance', raceDistance)
+          ..add('targetTimeSeconds', targetTimeSeconds))
+        .toString();
+  }
+}
+
+class GGoalInputBuilder implements Builder<GGoalInput, GGoalInputBuilder> {
+  _$GGoalInput? _$v;
+
+  String? _goalDate;
+  String? get goalDate => _$this._goalDate;
+  set goalDate(String? goalDate) => _$this._goalDate = goalDate;
+
+  GGoalTrack? _goalTrack;
+  GGoalTrack? get goalTrack => _$this._goalTrack;
+  set goalTrack(GGoalTrack? goalTrack) => _$this._goalTrack = goalTrack;
+
+  GRaceDistance? _raceDistance;
+  GRaceDistance? get raceDistance => _$this._raceDistance;
+  set raceDistance(GRaceDistance? raceDistance) =>
+      _$this._raceDistance = raceDistance;
+
+  int? _targetTimeSeconds;
+  int? get targetTimeSeconds => _$this._targetTimeSeconds;
+  set targetTimeSeconds(int? targetTimeSeconds) =>
+      _$this._targetTimeSeconds = targetTimeSeconds;
+
+  GGoalInputBuilder();
+
+  GGoalInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _goalDate = $v.goalDate;
+      _goalTrack = $v.goalTrack;
+      _raceDistance = $v.raceDistance;
+      _targetTimeSeconds = $v.targetTimeSeconds;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GGoalInput other) {
+    _$v = other as _$GGoalInput;
+  }
+
+  @override
+  void update(void Function(GGoalInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GGoalInput build() => _build();
+
+  _$GGoalInput _build() {
+    final _$result =
+        _$v ??
+        _$GGoalInput._(
+          goalDate: goalDate,
+          goalTrack: BuiltValueNullFieldError.checkNotNull(
+            goalTrack,
+            r'GGoalInput',
+            'goalTrack',
+          ),
+          raceDistance: raceDistance,
+          targetTimeSeconds: targetTimeSeconds,
         );
     replace(_$result);
     return _$result;

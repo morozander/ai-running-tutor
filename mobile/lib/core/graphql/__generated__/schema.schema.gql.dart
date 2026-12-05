@@ -62,6 +62,42 @@ abstract class GDateTime implements Built<GDateTime, GDateTimeBuilder> {
       );
 }
 
+abstract class GGoalInput implements Built<GGoalInput, GGoalInputBuilder> {
+  GGoalInput._();
+
+  factory GGoalInput([void Function(GGoalInputBuilder b) updates]) =
+      _$GGoalInput;
+
+  String? get goalDate;
+  GGoalTrack get goalTrack;
+  GRaceDistance? get raceDistance;
+  int? get targetTimeSeconds;
+  static Serializer<GGoalInput> get serializer => _$gGoalInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GGoalInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GGoalInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GGoalInput.serializer, json);
+}
+
+class GGoalTrack extends EnumClass {
+  const GGoalTrack._(String name) : super(name);
+
+  static const GGoalTrack FINISH_LINE = _$gGoalTrackFINISH_LINE;
+
+  static const GGoalTrack LONGEVITY = _$gGoalTrackLONGEVITY;
+
+  static const GGoalTrack PERFORMANCE = _$gGoalTrackPERFORMANCE;
+
+  static Serializer<GGoalTrack> get serializer => _$gGoalTrackSerializer;
+
+  static BuiltSet<GGoalTrack> get values => _$gGoalTrackValues;
+
+  static GGoalTrack valueOf(String name) => _$gGoalTrackValueOf(name);
+}
+
 abstract class GHealthInput
     implements Built<GHealthInput, GHealthInputBuilder> {
   GHealthInput._();
@@ -176,6 +212,24 @@ abstract class GPresignedUploadUrlInput
   static GPresignedUploadUrlInput? fromJson(Map<String, dynamic> json) => _i1
       .serializers
       .deserializeWith(GPresignedUploadUrlInput.serializer, json);
+}
+
+class GRaceDistance extends EnumClass {
+  const GRaceDistance._(String name) : super(name);
+
+  static const GRaceDistance FIVE_K = _$gRaceDistanceFIVE_K;
+
+  static const GRaceDistance HALF_MARATHON = _$gRaceDistanceHALF_MARATHON;
+
+  static const GRaceDistance MARATHON = _$gRaceDistanceMARATHON;
+
+  static const GRaceDistance TEN_K = _$gRaceDistanceTEN_K;
+
+  static Serializer<GRaceDistance> get serializer => _$gRaceDistanceSerializer;
+
+  static BuiltSet<GRaceDistance> get values => _$gRaceDistanceValues;
+
+  static GRaceDistance valueOf(String name) => _$gRaceDistanceValueOf(name);
 }
 
 class GUserRole extends EnumClass {

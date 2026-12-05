@@ -26,6 +26,17 @@ export type AboutYouInput = {
 /** The pain a runner reports having now */
 export type CurrentPain = "NIGGLE" | "NONE" | "SHARP"
 
+export type GoalInput = {
+  /** YYYY-MM-DD, after today */
+  goalDate?: InputMaybe<Scalars["String"]["input"]>
+  goalTrack: GoalTrack
+  raceDistance?: InputMaybe<RaceDistance>
+  targetTimeSeconds?: InputMaybe<Scalars["Int"]["input"]>
+}
+
+/** The runner's current intent */
+export type GoalTrack = "FINISH_LINE" | "LONGEVITY" | "PERFORMANCE"
+
 export type HealthInput = {
   currentPain: CurrentPain
   /** In the runner’s own words; empty when there are none */
@@ -62,6 +73,8 @@ export type Mutation = {
   reportPainStopped: Onboarding
   /** Save the About you step of onboarding */
   saveAboutYou: Onboarding
+  /** Save the Goal step of onboarding */
+  saveGoal: Onboarding
   /** Save the Health step of onboarding */
   saveHealth: Onboarding
 }
@@ -72,6 +85,10 @@ export type MutationgetPresignedUploadUrlArgs = {
 
 export type MutationsaveAboutYouArgs = {
   input: AboutYouInput
+}
+
+export type MutationsaveGoalArgs = {
+  input: GoalInput
 }
 
 export type MutationsaveHealthArgs = {
@@ -130,15 +147,23 @@ export type QueryuserArgs = {
   id: Scalars["ID"]["input"]
 }
 
+/** A race distance */
+export type RaceDistance = "FIVE_K" | "HALF_MARATHON" | "MARATHON" | "TEN_K"
+
 export type RunnerProfile = {
   __typename?: "RunnerProfile"
   createdAt: Scalars["DateTime"]["output"]
   currentPain?: Maybe<CurrentPain>
   /** YYYY-MM-DD */
   dateOfBirth?: Maybe<Scalars["String"]["output"]>
+  /** YYYY-MM-DD */
+  goalDate?: Maybe<Scalars["String"]["output"]>
+  goalTrack?: Maybe<GoalTrack>
   id: Scalars["ID"]["output"]
   /** Null while not given */
   injuryHistory?: Maybe<InjuryHistory>
+  raceDistance?: Maybe<RaceDistance>
+  targetTimeSeconds?: Maybe<Scalars["Int"]["output"]>
   updatedAt: Scalars["DateTime"]["output"]
 }
 
@@ -176,6 +201,12 @@ export type ReportPainStoppedMutationVariables = Exact<{ [key: string]: never }>
 
 export type ReportPainStoppedMutation = { __typename?: "Mutation"; reportPainStopped: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
 
+export type SaveGoalMutationVariables = Exact<{
+  input: GoalInput
+}>
+
+export type SaveGoalMutation = { __typename?: "Mutation"; saveGoal: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
 export type OnboardingFieldsFragment = {
   __typename?: "Onboarding"
   state: OnboardingState
@@ -185,6 +216,10 @@ export type OnboardingFieldsFragment = {
     id: string
     dateOfBirth?: string | null
     currentPain?: CurrentPain | null
+    goalTrack?: GoalTrack | null
+    raceDistance?: RaceDistance | null
+    targetTimeSeconds?: number | null
+    goalDate?: string | null
     injuryHistory?: { __typename?: "InjuryHistory"; noPastInjuries: boolean; injuries: Array<string> } | null
   } | null
 }
@@ -230,6 +265,10 @@ export const OnboardingFieldsFragmentDoc = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -304,6 +343,10 @@ export const SaveAboutYouDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -367,6 +410,10 @@ export const SaveHealthDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -422,6 +469,10 @@ export const ReportPainStoppedDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },
@@ -430,6 +481,73 @@ export const ReportPainStoppedDocument = {
     },
   ],
 } as unknown as DocumentNode<ReportPainStoppedMutation, ReportPainStoppedMutationVariables>
+export const SaveGoalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveGoal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GoalInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveGoal" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveGoalMutation, SaveGoalMutationVariables>
 export const MeDocument = {
   kind: "Document",
   definitions: [
@@ -493,6 +611,10 @@ export const MeDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
               ],
             },
           },

@@ -12,6 +12,8 @@ Serializers _$serializers =
           ..add(GAboutYouInput.serializer)
           ..add(GCurrentPain.serializer)
           ..add(GDateTime.serializer)
+          ..add(GGoalInput.serializer)
+          ..add(GGoalTrack.serializer)
           ..add(GHealthInput.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
@@ -21,6 +23,7 @@ Serializers _$serializers =
           ..add(GOnboardingState.serializer)
           ..add(GPresignedDownloadUrlInput.serializer)
           ..add(GPresignedUploadUrlInput.serializer)
+          ..add(GRaceDistance.serializer)
           ..add(GUserRole.serializer)
           ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(String)]),

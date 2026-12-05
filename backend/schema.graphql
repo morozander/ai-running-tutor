@@ -19,6 +19,21 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input GoalInput {
+  """YYYY-MM-DD, after today"""
+  goalDate: String
+  goalTrack: GoalTrack!
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
+}
+
+"""The runner's current intent"""
+enum GoalTrack {
+  FINISH_LINE
+  LONGEVITY
+  PERFORMANCE
+}
+
 input HealthInput {
   currentPain: CurrentPain!
 
@@ -59,6 +74,9 @@ type Mutation {
 
   """Save the About you step of onboarding"""
   saveAboutYou(input: AboutYouInput!): Onboarding!
+
+  """Save the Goal step of onboarding"""
+  saveGoal(input: GoalInput!): Onboarding!
 
   """Save the Health step of onboarding"""
   saveHealth(input: HealthInput!): Onboarding!
@@ -113,16 +131,30 @@ type Query {
   user(id: ID!): User!
 }
 
+"""A race distance"""
+enum RaceDistance {
+  FIVE_K
+  HALF_MARATHON
+  MARATHON
+  TEN_K
+}
+
 type RunnerProfile {
   createdAt: DateTime!
   currentPain: CurrentPain
 
   """YYYY-MM-DD"""
   dateOfBirth: String
+
+  """YYYY-MM-DD"""
+  goalDate: String
+  goalTrack: GoalTrack
   id: ID!
 
   """Null while not given"""
   injuryHistory: InjuryHistory
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
   updatedAt: DateTime!
 }
 
