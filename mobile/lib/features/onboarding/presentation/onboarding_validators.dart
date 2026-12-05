@@ -108,3 +108,15 @@ String? validateDayMinutes(String? value) =>
     _wholeNumberWithin(value ?? '', _minDayMinutes, _maxDayMinutes) == null
     ? 'Give a whole number of minutes from $_minDayMinutes to $_maxDayMinutes.'
     : null;
+
+const maxInjuries = 10;
+const _maxInjuryNameLength = 100;
+
+String? validateInjuryName(String? value) {
+  final name = value?.trim() ?? '';
+  if (name.isEmpty) return 'Enter the injury, or remove it.';
+  if (name.length > _maxInjuryNameLength) {
+    return 'Use at most $_maxInjuryNameLength characters.';
+  }
+  return null;
+}
