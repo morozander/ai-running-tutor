@@ -99,3 +99,12 @@ String? validateLongestEasyMinutes(String? value, {String? weeklyMinutes}) {
   }
   return null;
 }
+
+const _minDayMinutes = 10;
+const _maxDayMinutes = 300;
+
+/// The time limit of one training day.
+String? validateDayMinutes(String? value) =>
+    _wholeNumberWithin(value ?? '', _minDayMinutes, _maxDayMinutes) == null
+    ? 'Give a whole number of minutes from $_minDayMinutes to $_maxDayMinutes.'
+    : null;

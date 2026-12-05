@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import 'about_you_form.dart';
+import 'availability_form.dart';
 import 'onboarding_steps.dart';
 import 'running_now_form.dart';
 
@@ -31,7 +32,10 @@ class StepContent extends StatelessWidget {
         onboarding: onboarding,
         onSaved: onSaved,
       ),
-      OnboardingStep.availability ||
+      OnboardingStep.availability => AvailabilityForm(
+        onboarding: onboarding,
+        onSaved: onSaved,
+      ),
       OnboardingStep.health ||
       OnboardingStep.goal ||
       OnboardingStep.extras => const _UpcomingStep(),
