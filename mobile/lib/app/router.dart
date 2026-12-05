@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_repository.dart';
 import '../features/auth/presentation/confirm_sign_up_screen.dart';
+import '../features/auth/presentation/pending_account.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/auth/presentation/sign_up_screen.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -34,6 +35,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
       if (!signedIn && !signedOutOnly) return Routes.signIn;
       if (signedIn && signedOutOnly) return Routes.home;
+      // Confirming needs the account that is waiting for its code.
+      if (state.matchedLocation == Routes.confirmSignUp &&
+          ref.read(pendingAccountProvider) == null) {
+        return Routes.signUp;
+      }
       return null;
     },
     routes: [

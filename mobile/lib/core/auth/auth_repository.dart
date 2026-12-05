@@ -6,6 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
 
+/// Where an account stands after signing in or up.
+enum AuthStep {
+  /// Nothing left to do.
+  done,
+
+  /// The account exists, but its email isn't confirmed yet.
+  confirmSignUp,
+}
+
 /// Wraps Amplify. Amplify owns token storage (Keychain/Keystore) and refresh —
 /// never persist tokens elsewhere.
 class AuthRepository {
@@ -36,16 +45,38 @@ class AuthRepository {
     return session.isSignedIn;
   }
 
-  Future<void> signIn(String email, String password) async {
+  Future<AuthStep> signIn(String email, String password) async {
     final result = await Amplify.Auth.signIn(
       username: email,
       password: password,
       options: _signInOptions(),
     );
-    if (!result.isSignedIn) {
-      throw StateError('Additional sign-in step required');
-    }
+    if (result.isSignedIn) return AuthStep.done;
+    final step = result.nextStep.signInStep;
+    if (step == AuthSignInStep.confirmSignUp) return AuthStep.confirmSignUp;
+    throw StateError('Unsupported sign-in step: ${step.name}');
   }
+
+  /// [AuthStep.done] means the pool confirmed the account on its own; signing
+  /// in is still up to the caller.
+  Future<AuthStep> signUp(String email, String password) async {
+    final result = await Amplify.Auth.signUp(
+      username: email,
+      password: password,
+      options: SignUpOptions(
+        userAttributes: {AuthUserAttributeKey.email: email},
+      ),
+    );
+    return result.isSignUpComplete ? AuthStep.done : AuthStep.confirmSignUp;
+  }
+
+  /// Doesn't sign in: Amplify's auto sign-in uses `USER_AUTH`, which
+  /// cognito-local lacks. Callers sign in with the password instead.
+  Future<void> confirmSignUp(String email, String code) =>
+      Amplify.Auth.confirmSignUp(username: email, confirmationCode: code);
+
+  Future<void> resendSignUpCode(String email) =>
+      Amplify.Auth.resendSignUpCode(username: email);
 
   /// Null leaves the flow to Amplify, which defaults to SRP.
   static SignInOptions? _signInOptions() {
@@ -92,9 +123,10 @@ class AuthStateNotifier extends AsyncNotifier<bool> {
   @override
   Future<bool> build() => ref.read(authRepositoryProvider).isSignedIn();
 
-  Future<void> signIn(String email, String password) async {
-    await ref.read(authRepositoryProvider).signIn(email, password);
-    state = const AsyncData(true);
+  Future<AuthStep> signIn(String email, String password) async {
+    final step = await ref.read(authRepositoryProvider).signIn(email, password);
+    if (step == AuthStep.done) state = const AsyncData(true);
+    return step;
   }
 
   Future<void> signOut() async {

@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import 'auth_error_message.dart';
+import 'auth_widgets.dart';
 import 'sign_in_controller.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -22,9 +25,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
-  void _submit() => ref
-      .read(signInControllerProvider.notifier)
-      .submit(_email.text.trim(), _password.text);
+  Future<void> _submit() async {
+    final router = GoRouter.of(context);
+    final needsCode = await ref
+        .read(signInControllerProvider.notifier)
+        .submit(_email.text.trim(), _password.text);
+    if (needsCode && mounted) router.go(Routes.confirmSignUp);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final error = busy ? null : submission.error;
     return Scaffold(
       appBar: AppBar(title: const Text('Sign in')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: AutofillGroup(
           child: Column(
@@ -55,28 +62,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
               if (error != null) ...[
                 const SizedBox(height: 16),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    authErrorMessage(error),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
+                AuthErrorText(signInErrorMessage(error)),
               ],
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: busy ? null : _submit,
-                child: busy
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          semanticsLabel: 'Signing in',
-                        ),
-                      )
-                    : const Text('Sign in'),
+              SubmitButton(
+                label: 'Sign in',
+                busyLabel: 'Signing in',
+                busy: busy,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: busy ? null : () => context.go(Routes.signUp),
+                child: const Text('Create an account'),
               ),
             ],
           ),
