@@ -1,20 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/auth/auth_repository.dart';
+import 'auth_error_message.dart';
+import 'sign_in_controller.dart';
 
-class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  String? _error;
-  bool _busy = false;
 
   @override
   void dispose() {
@@ -23,24 +22,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(authStateProvider.notifier)
-          .signIn(_email.text.trim(), _password.text);
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  void _submit() => ref
+      .read(signInControllerProvider.notifier)
+      .submit(_email.text.trim(), _password.text);
 
   @override
   Widget build(BuildContext context) {
+    final submission = ref.watch(signInControllerProvider);
+    final busy = submission.isLoading;
+    final error = busy ? null : submission.error;
     return Scaffold(
       appBar: AppBar(title: const Text('Sign in')),
       body: Padding(
@@ -63,20 +53,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 decoration: const InputDecoration(labelText: 'Password'),
                 onSubmitted: (_) => _submit(),
               ),
-              if (_error != null) ...[
+              if (error != null) ...[
                 const SizedBox(height: 16),
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    authErrorMessage(error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 ),
               ],
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
+                onPressed: busy ? null : _submit,
+                child: busy
                     ? const SizedBox.square(
                         dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: 'Signing in',
+                        ),
                       )
                     : const Text('Sign in'),
               ),

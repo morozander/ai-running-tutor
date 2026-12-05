@@ -147,12 +147,14 @@ Email/password auth without AWS or a real user pool:
 - Confirmation codes are not emailed: read them from the emulator's logs (`docker compose logs cognito-local`).
 - cognito-local can't resend a confirmation code (`ResendConfirmationCode` is unsupported), so "Send a new code" fails locally.
 - cognito-local does not enforce the pool's password rules, so a weak password it accepts is still rejected by real Cognito.
+- The phone app can't refresh a session against it (`GetTokensFromRefreshToken` is unsupported): once the id token expires, sign out and in again. It also reports a wrong password as `InvalidPasswordException`, which the phone shows as a generic failure.
 - Google federation is not emulated; it stays UI-only locally.
 
 ### Mobile
 
 - `mise install`, then `cd mobile && flutter pub get`.
-- Copy `mobile/.env.example.json` to `mobile/.env.json` and fill in the API URL and Cognito values (Android emulator reaches the host at `10.0.2.2`).
+- Copy `mobile/.env.example.json` to `mobile/.env.json`. As committed it targets the local stack above from the Android emulator, which reaches the host at `10.0.2.2` (iOS simulator: use `localhost`). Only debug builds may use plain HTTP.
+- For a real user pool, set the API URL, pool id, client id and region, and leave `COGNITO_ENDPOINT` and `AUTH_FLOW_TYPE` empty (empty keeps SRP).
 - Run: `flutter run --dart-define-from-file=.env.json`. After GraphQL changes: `mise run mobile:codegen`.
 
 ### Iaac (optional local Terragrunt)
