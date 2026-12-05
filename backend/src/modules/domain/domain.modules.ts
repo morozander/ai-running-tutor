@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { RunnerProfileModule } from './runner-profile/runner-profile.module';
 import { UserModule } from './user/user.module';
 
 /**
@@ -13,7 +14,7 @@ import { UserModule } from './user/user.module';
  * Use CQRS (Command/Query Bus) for cross-domain communication.
  */
 @Module({
-  imports: [UserModule],
-  exports: [UserModule],
+  imports: [RunnerProfileModule, UserModule],
+  exports: [RunnerProfileModule, UserModule],
 })
 export class DomainModules {}

@@ -1,0 +1,116 @@
+import { DomainValidationException } from '@core/exceptions/domain.exceptions';
+import { Entity, OneToOne, Property } from '@mikro-orm/core';
+import { User } from '@modules/domain/user/entities/user.entity';
+import { Field, ObjectType } from '@nestjs/graphql';
+import { BaseEntity } from '@shared/database/base.entity';
+import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
+import { MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
+import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
+
+const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
+const ADULT_AGE = 18;
+
+type RequiredFact = { fact: MissingFact; isMissing: (profile: RunnerProfile) => boolean };
+
+/** Nothing records these facts yet, so every profile lacks them. */
+const notRecorded = (): boolean => true;
+
+/** In the order onboarding asks for them. */
+const REQUIRED_FACTS: readonly RequiredFact[] = [
+  { fact: MissingFact.DATE_OF_BIRTH, isMissing: (profile) => !profile.dateOfBirth },
+
+  { fact: MissingFact.WEEKLY_VOLUME, isMissing: notRecorded },
+
+  { fact: MissingFact.LONGEST_EASY_TIME, isMissing: notRecorded },
+
+  { fact: MissingFact.AVAILABILITY, isMissing: notRecorded },
+
+  { fact: MissingFact.INJURY_HISTORY, isMissing: notRecorded },
+
+  { fact: MissingFact.CURRENT_PAIN, isMissing: notRecorded },
+
+  { fact: MissingFact.GOAL_TRACK, isMissing: notRecorded },
+];
+
+/**
+ * The facts a runner reported about themselves, their running, and their goal.
+ * An account has at most one, created on the first step it saves.
+ *
+ * Each onboarding step is a method that checks the step is accepted, normalises and
+ * validates its whole input, and only then assigns it. Messages name the field and
+ * the rule, never the value: these are health facts.
+ */
+@ObjectType()
+@Entity({ tableName: 'runner_profiles' })
+export class RunnerProfile extends BaseEntity {
+  /** The owning account's id. */
+  @OneToOne(() => User, { owner: true, mapToPk: true, deleteRule: 'cascade' })
+  account!: string;
+
+  @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
+  @Property({ type: 'date', nullable: true })
+  dateOfBirth?: string;
+
+  static startFor(accountId: string): RunnerProfile {
+    const profile = new RunnerProfile();
+    profile.account = accountId;
+    return profile;
+  }
+
+  /** The state and the missing facts of an account, whether or not it has a profile. */
+  static onboardingOf(
+    profile: RunnerProfile | null,
+    now: Date,
+  ): { state: OnboardingState; missingFacts: MissingFact[] } {
+    return {
+      state: profile ? profile.onboardingState(now) : OnboardingState.NOT_STARTED,
+      missingFacts: (profile ?? new RunnerProfile()).missingFacts(),
+    };
+  }
+
+  /** The required facts not given yet. */
+  missingFacts(): MissingFact[] {
+    return REQUIRED_FACTS.filter(({ isMissing }) => isMissing(this)).map(({ fact }) => fact);
+  }
+
+  /** The first state that applies, in order of precedence. */
+  onboardingState(now: Date): OnboardingState {
+    if (this.isUnder18(now)) return OnboardingState.UNDER_18;
+    return OnboardingState.IN_PROGRESS;
+  }
+
+  /** Refuses a step the current state holds back. Every step method starts with this. */
+  assertAccepts(step: OnboardingStep, now: Date): void {
+    const refusal = ONBOARDING_REFUSALS[this.onboardingState(now)];
+    if (refusal && !refusal.accepts.includes(step)) {
+      throw new OnboardingRefusedException(refusal);
+    }
+  }
+
+  saveAboutYou(input: { dateOfBirth: string }, now: Date): void {
+    this.assertAccepts(OnboardingStep.ABOUT_YOU, now);
+    const dateOfBirth = input.dateOfBirth.trim();
+    RunnerProfile.validateDateOfBirth(dateOfBirth, now);
+    this.dateOfBirth = dateOfBirth;
+  }
+
+  private isUnder18(now: Date): boolean {
+    if (!this.dateOfBirth) return false;
+    return toCalendarDate(now) < addYears(this.dateOfBirth, ADULT_AGE);
+  }
+
+  private static validateDateOfBirth(value: string, now: Date): void {
+    if (!isCalendarDate(value)) {
+      throw new DomainValidationException(
+        'Date of birth must be a date as YYYY-MM-DD',
+        'dateOfBirth',
+      );
+    }
+    if (value < EARLIEST_DATE_OF_BIRTH || value > toCalendarDate(now)) {
+      throw new DomainValidationException(
+        `Date of birth must be from ${EARLIEST_DATE_OF_BIRTH} up to today`,
+        'dateOfBirth',
+      );
+    }
+  }
+}

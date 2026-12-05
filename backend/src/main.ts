@@ -5,10 +5,11 @@ import '@core/telemetry/tracing';
 import type { AppConfig } from '@config/app.config';
 import { APP_CONFIG_KEY } from '@config/app.config';
 import { otelSDK } from '@core/telemetry/tracing';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { buildCorsOptions } from '@shared/http/cors-options';
+import { buildValidationPipe } from '@shared/http/validation-pipe';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -22,16 +23,7 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
 
   // Global validation pipe
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
+  app.useGlobalPipes(buildValidationPipe());
 
   // Enable CORS: explicit origin allowlist from config; credentials are
   // only enabled alongside explicit origins (never with a '*' fallback).

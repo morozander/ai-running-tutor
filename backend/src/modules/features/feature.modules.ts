@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CognitoWebhookModule } from './auth/cognito-webhook/cognito-webhook.module';
 import { FileUploadModule } from './file-upload/file-upload.module';
 import { MeModule } from './me/me.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
 import { UserAdminModule } from './user-admin/user-admin.module';
 
 /**
@@ -23,7 +24,7 @@ import { UserAdminModule } from './user-admin/user-admin.module';
  * - Features map to functional sections in the UI, not 1:1 with domains
  */
 @Module({
-  imports: [CognitoWebhookModule, FileUploadModule, MeModule, UserAdminModule],
-  exports: [CognitoWebhookModule, FileUploadModule, MeModule, UserAdminModule],
+  imports: [CognitoWebhookModule, FileUploadModule, MeModule, OnboardingModule, UserAdminModule],
+  exports: [CognitoWebhookModule, FileUploadModule, MeModule, OnboardingModule, UserAdminModule],
 })
 export class FeatureModules {}
