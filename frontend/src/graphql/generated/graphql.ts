@@ -18,77 +18,14 @@ export type Scalars = {
   DateTime: { input: any; output: any }
 }
 
-export type AuthTokens = {
-  __typename?: "AuthTokens"
-  accessToken: Scalars["String"]["output"]
-  expiresIn: Scalars["Float"]["output"]
-  idToken: Scalars["String"]["output"]
-  refreshToken: Scalars["String"]["output"]
-  tokenType: Scalars["String"]["output"]
-}
-
-export type ConfirmRegistrationInput = {
-  code: Scalars["String"]["input"]
-  email: Scalars["String"]["input"]
-}
-
-export type ConfirmationResponse = {
-  __typename?: "ConfirmationResponse"
-  message: Scalars["String"]["output"]
-  success: Scalars["Boolean"]["output"]
-}
-
-export type LoginInput = {
-  email: Scalars["String"]["input"]
-  password: Scalars["String"]["input"]
-}
-
-export type LoginResponse = {
-  __typename?: "LoginResponse"
-  email: Scalars["String"]["output"]
-  message: Scalars["String"]["output"]
-  tokens: AuthTokens
-  userId: Scalars["String"]["output"]
-}
-
 export type Mutation = {
   __typename?: "Mutation"
-  /** Confirm registration with email verification code */
-  confirmRegistration: ConfirmationResponse
   /** Generate a presigned URL for uploading a file directly to S3 */
   getPresignedUploadUrl: PresignedUploadUrlResponse
-  /** Authenticate user and get access tokens */
-  login: LoginResponse
-  /** Refresh access token using refresh token */
-  refreshToken: AuthTokens
-  /** Register a new user account */
-  registerUser: RegistrationResponse
-  /** Resend email verification code */
-  resendVerificationCode: ConfirmationResponse
-}
-
-export type MutationconfirmRegistrationArgs = {
-  input: ConfirmRegistrationInput
 }
 
 export type MutationgetPresignedUploadUrlArgs = {
   input: PresignedUploadUrlInput
-}
-
-export type MutationloginArgs = {
-  input: LoginInput
-}
-
-export type MutationrefreshTokenArgs = {
-  input: RefreshTokenInput
-}
-
-export type MutationregisterUserArgs = {
-  input: RegisterUserInput
-}
-
-export type MutationresendVerificationCodeArgs = {
-  input: ResendVerificationInput
 }
 
 export type PresignedDownloadUrlInput = {
@@ -130,29 +67,6 @@ export type QuerygetPresignedDownloadUrlArgs = {
 
 export type QueryuserArgs = {
   id: Scalars["ID"]["input"]
-}
-
-export type RefreshTokenInput = {
-  refreshToken: Scalars["String"]["input"]
-}
-
-export type RegisterUserInput = {
-  email: Scalars["String"]["input"]
-  firstName: Scalars["String"]["input"]
-  lastName?: InputMaybe<Scalars["String"]["input"]>
-  password: Scalars["String"]["input"]
-}
-
-export type RegistrationResponse = {
-  __typename?: "RegistrationResponse"
-  confirmationRequired: Scalars["Boolean"]["output"]
-  email: Scalars["String"]["output"]
-  message: Scalars["String"]["output"]
-  userId: Scalars["String"]["output"]
-}
-
-export type ResendVerificationInput = {
-  email: Scalars["String"]["input"]
 }
 
 export type User = {

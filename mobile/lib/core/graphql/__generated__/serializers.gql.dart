@@ -9,14 +9,9 @@ import 'package:gql_code_builder_serializers/gql_code_builder_serializers.dart'
     show OperationSerializer;
 import 'package:running_tutor/core/graphql/__generated__/schema.schema.gql.dart'
     show
-        GConfirmRegistrationInput,
         GDateTime,
-        GLoginInput,
         GPresignedDownloadUrlInput,
         GPresignedUploadUrlInput,
-        GRefreshTokenInput,
-        GRegisterUserInput,
-        GResendVerificationInput,
         GUserRole;
 import 'package:running_tutor/features/home/data/__generated__/me.data.gql.dart'
     show GMeData, GMeData_me;
@@ -31,18 +26,13 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   ..add(OperationSerializer())
   ..addPlugin(StandardJsonPlugin());
 @SerializersFor([
-  GConfirmRegistrationInput,
   GDateTime,
-  GLoginInput,
   GMeData,
   GMeData_me,
   GMeReq,
   GMeVars,
   GPresignedDownloadUrlInput,
   GPresignedUploadUrlInput,
-  GRefreshTokenInput,
-  GRegisterUserInput,
-  GResendVerificationInput,
   GUserRole,
 ])
 final Serializers serializers = _serializersBuilder.build();

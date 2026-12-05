@@ -9,18 +9,13 @@ part of 'serializers.gql.dart';
 Serializers _$serializers =
     (Serializers().toBuilder()
           ..add(FetchPolicy.serializer)
-          ..add(GConfirmRegistrationInput.serializer)
           ..add(GDateTime.serializer)
-          ..add(GLoginInput.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
           ..add(GMeReq.serializer)
           ..add(GMeVars.serializer)
           ..add(GPresignedDownloadUrlInput.serializer)
           ..add(GPresignedUploadUrlInput.serializer)
-          ..add(GRefreshTokenInput.serializer)
-          ..add(GRegisterUserInput.serializer)
-          ..add(GResendVerificationInput.serializer)
           ..add(GUserRole.serializer))
         .build();
 
