@@ -1,4 +1,9 @@
 # Mobile (Flutter) git hooks — wired up by the root lefthook.yml (see there).
+#
+# Every job first drops git's repo-local variables. In a linked worktree git
+# exports GIT_DIR to hooks, and Flutter's own `git` calls inside its SDK then read
+# this repo instead: the SDK reports version 0.0.0-unknown and version solving
+# fails (and the bad version is cached in the shared SDK).
 
 pre-commit:
   parallel: true
@@ -6,16 +11,16 @@ pre-commit:
     mobile-format:
       root: mobile/
       glob: "*.dart"
-      run: mise exec -- dart format {staged_files}
+      run: unset $(git rev-parse --local-env-vars) && mise exec -- dart format {staged_files}
       stage_fixed: true
     mobile-analyze:
       root: mobile/
       glob: "*.dart"
-      run: mise exec -- flutter analyze
+      run: unset $(git rev-parse --local-env-vars) && mise exec -- flutter analyze
 
 pre-push:
   commands:
     mobile-test:
       root: mobile/
       glob: "*.dart"
-      run: mise exec -- flutter test
+      run: unset $(git rev-parse --local-env-vars) && mise exec -- flutter test
