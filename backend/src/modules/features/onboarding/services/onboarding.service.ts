@@ -56,6 +56,20 @@ export class OnboardingService {
     return Onboarding.of(existing, now);
   }
 
+  /**
+   * Applies a change to the account's profile. Unlike a step, it never creates one.
+   */
+  @Span('onboarding.changeProfile')
+  async changeProfile(accountId: string, apply: ApplyStep): Promise<Onboarding> {
+    const now = new Date();
+    const profile = await this.runnerProfileService.findByAccountId(accountId);
+    if (profile) {
+      apply(profile, now);
+      await this.flush();
+    }
+    return Onboarding.of(profile, now);
+  }
+
   /** Safe to race: whoever loses the insert saves its step on the winner's profile. */
   private async createWith(accountId: string, apply: ApplyStep, now: Date): Promise<RunnerProfile> {
     // The row `me` creates on first use (ADR 0001).

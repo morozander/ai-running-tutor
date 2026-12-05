@@ -24,6 +24,13 @@ export enum MissingFact {
   TARGET_TIME = 'TARGET_TIME',
 }
 
+/** The pain a runner reports having now. */
+export enum CurrentPain {
+  NONE = 'NONE',
+  NIGGLE = 'NIGGLE',
+  SHARP = 'SHARP',
+}
+
 /** One saving action of the onboarding wizard. */
 export enum OnboardingStep {
   ABOUT_YOU = 'ABOUT_YOU',
@@ -32,6 +39,8 @@ export enum OnboardingStep {
   HEALTH = 'HEALTH',
   GOAL = 'GOAL',
   EXTRAS = 'EXTRAS',
+  /** "My pain has stopped", offered with the stop message. */
+  PAIN_STOPPED = 'PAIN_STOPPED',
 }
 
 registerEnumType(OnboardingState, {
@@ -42,4 +51,9 @@ registerEnumType(OnboardingState, {
 registerEnumType(MissingFact, {
   name: 'MissingFact',
   description: 'A required fact the runner has not given yet',
+});
+
+registerEnumType(CurrentPain, {
+  name: 'CurrentPain',
+  description: 'The pain a runner reports having now',
 });

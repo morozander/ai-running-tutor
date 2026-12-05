@@ -1,10 +1,11 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
-import { Entity, OneToOne, Property } from '@mikro-orm/core';
+import { Embedded, Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
 import { User } from '@modules/domain/user/entities/user.entity';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { BaseEntity } from '@shared/database/base.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
-import { MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
+import { InjuryHistory, type InjuryHistoryAnswer } from './injury-history.entity';
+import { CurrentPain, MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
 import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
 
 const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
@@ -25,9 +26,9 @@ const REQUIRED_FACTS: readonly RequiredFact[] = [
 
   { fact: MissingFact.AVAILABILITY, isMissing: notRecorded },
 
-  { fact: MissingFact.INJURY_HISTORY, isMissing: notRecorded },
+  { fact: MissingFact.INJURY_HISTORY, isMissing: (profile) => !profile.injuryHistory },
 
-  { fact: MissingFact.CURRENT_PAIN, isMissing: notRecorded },
+  { fact: MissingFact.CURRENT_PAIN, isMissing: (profile) => !profile.currentPain },
 
   { fact: MissingFact.GOAL_TRACK, isMissing: notRecorded },
 ];
@@ -50,6 +51,14 @@ export class RunnerProfile extends BaseEntity {
   @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
   @Property({ type: 'date', nullable: true })
   dateOfBirth?: string;
+
+  @Field(() => InjuryHistory, { nullable: true, description: 'Null while not given' })
+  @Embedded(() => InjuryHistory, { nullable: true, object: true })
+  injuryHistory?: InjuryHistory;
+
+  @Field(() => CurrentPain, { nullable: true })
+  @Enum({ items: () => CurrentPain, nullable: true })
+  currentPain?: CurrentPain;
 
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
@@ -76,6 +85,7 @@ export class RunnerProfile extends BaseEntity {
   /** The first state that applies, in order of precedence. */
   onboardingState(now: Date): OnboardingState {
     if (this.isUnder18(now)) return OnboardingState.UNDER_18;
+    if (this.currentPain === CurrentPain.SHARP) return OnboardingState.SHARP_PAIN;
     return OnboardingState.IN_PROGRESS;
   }
 
@@ -92,6 +102,21 @@ export class RunnerProfile extends BaseEntity {
     const dateOfBirth = input.dateOfBirth.trim();
     RunnerProfile.validateDateOfBirth(dateOfBirth, now);
     this.dateOfBirth = dateOfBirth;
+  }
+
+  saveHealth(input: InjuryHistoryAnswer & { currentPain: CurrentPain }, now: Date): void {
+    this.assertAccepts(OnboardingStep.HEALTH, now);
+    this.injuryHistory = InjuryHistory.from(input);
+    this.currentPain = input.currentPain;
+  }
+
+  /**
+   * Ends the sharp-pain state. Without sharp pain it changes nothing, so it is safe to
+   * repeat and never answers for a runner who has not.
+   */
+  reportPainStopped(now: Date): void {
+    this.assertAccepts(OnboardingStep.PAIN_STOPPED, now);
+    if (this.currentPain === CurrentPain.SHARP) this.currentPain = CurrentPain.NONE;
   }
 
   private isUnder18(now: Date): boolean {
