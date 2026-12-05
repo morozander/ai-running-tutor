@@ -84,7 +84,7 @@ inputs = {
 
 Agents run `validate` and `plan` ONLY — never `apply`, `destroy`, `import`, or `state rm`. The `permissions.deny` lists in `.claude/settings.json` and `.cursor/cli.json` enforce this for Claude Code and the Cursor CLI; **for any other tool, this rule is the only guard.** `apply` belongs to humans and CI: WHEN your task needs a resource to exist before code works, list it as a **Deployment Prerequisite** in the issue and the PR description — do not apply it yourself.
 
-What merging actually triggers (THIS repo — `.gitlab/ci/iaac.gitlab-ci.yml`): `deploy-dev` applies on pushes to `main` touching `iaac/**`; `deploy-staging` on `release/*` branches touching `iaac/**` (same changes filter); `deploy-production` on `v*.*.*` tags. Each job injects CI keys + assumes a per-env role (`.gitlab/ci/scripts/iaac_pre_apply.sh`), then runs `terragrunt run --all apply --non-interactive`. There is **no terragrunt-plan gate** in CI — the CI `validate` stage runs checkov/trivy/gitleaks-style scans, not `terragrunt plan`. The staged flow `MR → plan → reviewer approves → apply dev → staging → production` is **TARGET state (aspiration), not the current pipeline** — do not describe it as what merging does today.
+What merging actually triggers (THIS repo — GitHub Actions, `.github/workflows/`): merging to `main` deploys nothing — `deploy-dev` and `pr-environment` are `workflow_dispatch` (manual) until the dev AWS account exists; `deploy-staging` runs on pushes to `release/**`; `deploy-production` on `v*.*.*` tags. All three call `_deploy.yml`, whose `infra` job runs on every deploy (no path filter): it injects CI keys + assumes a per-env role (`.github/scripts/iaac_pre_apply.sh`), then `.github/scripts/iaac_apply.sh` runs `terragrunt run --all apply --non-interactive` (full apply on a fresh env, otherwise only `secrets-manager` + `cognito`). There is **no terragrunt-plan gate** in CI — the CI `validate` stage runs checkov/trivy/gitleaks-style scans, not `terragrunt plan`. The staged flow `MR → plan → reviewer approves → apply dev → staging → production` is **TARGET state (aspiration), not the current pipeline** — do not describe it as what merging does today.
 
 ### 2. **State is sacred.** S3 state is created by `bootstrap.sh` once. Never edit state files. Never `terraform state rm` without senior review.
 
@@ -92,7 +92,7 @@ What merging actually triggers (THIS repo — `.gitlab/ci/iaac.gitlab-ci.yml`): 
 
 Provider pinning lives in each unit's **committed `.terraform.lock.hcl`** (THIS repo tracks them). WHEN `init`/`plan` rewrites a lock file you didn't intend to touch → that's provider drift; treat the lock diff as a reviewable change in its own right. Never delete or regenerate a lock file to make `init` pass — that silently unpins every provider in the unit.
 
-### 4. **No secrets in `.hcl` files.** Read from `aws_secretsmanager_secret_version` or pass via environment variables. See [secrets.md](./secrets.md).
+### 4. **No secrets in `.hcl` files.** Read from `aws_secretsmanager_secret_version` or pass via environment variables. See [secrets.md](../../.agents/rules/iaac/secrets.md).
 
 ### 5. **Inputs go through `environment.hcl`.** When the same value differs across environments, parameterize it; never hardcode in a module's `terragrunt.hcl`.
 
@@ -112,9 +112,9 @@ WHEN a raw 12-digit AWS account ID (or a hardcoded ARN embedding one) appears in
 
 ## Required environment contract (THIS repo)
 
-`iaac/terragrunt/root.hcl` reads `G_APPLICATION_ID`, `G_AWS_PROFILE_SHARED`, `G_AWS_REGION_DEFAULT` via `get_env()` with **no fallback**, and each env's `environment.hcl` reads `G_AWS_PROFILE` — EXCEPT `shared/environment.hcl`, which reads `G_AWS_PROFILE_SHARED` (shared modules like ecr/grafana are real, CI-applied targets). The defaults come from mise, not terragrunt: the root `mise.toml` `[env]` block supplies `g-monorepo` / `g-monorepo` / `eu-central-1` (and exports `AWS_PROFILE`), and each `iaac/terragrunt/<env>/mise.toml` defaults `G_AWS_PROFILE` (e.g. `g-monorepo-dev`). Inside an active mise environment you do NOT hand-export these; **outside mise (CI, bare shells) they must be exported** or `terragrunt` fails before reaching AWS. A missing-env failure is a `blocked`/environment problem, not a code fix — see [aws-credentials.md](./aws-credentials.md).
+`iaac/terragrunt/root.hcl` reads `G_APPLICATION_ID`, `G_AWS_PROFILE_SHARED`, `G_AWS_REGION_DEFAULT` via `get_env()` with **no fallback**, and each env's `environment.hcl` reads `G_AWS_PROFILE` — EXCEPT `shared/environment.hcl`, which reads `G_AWS_PROFILE_SHARED` (shared modules like ecr/grafana are real, CI-applied targets). The defaults come from mise, not terragrunt: the root `mise.toml` `[env]` block supplies `g-monorepo` / `g-monorepo` / `eu-central-1` (and exports `AWS_PROFILE`), and each `iaac/terragrunt/<env>/mise.toml` defaults `G_AWS_PROFILE` (e.g. `g-monorepo-dev`). Inside an active mise environment you do NOT hand-export these; **outside mise (CI, bare shells) they must be exported** or `terragrunt` fails before reaching AWS. A missing-env failure is a `blocked`/environment problem, not a code fix — see [aws-credentials.md](../../.agents/rules/iaac/aws-credentials.md).
 
-Note the dual-profile surface: the state backend authenticates with `G_AWS_PROFILE_SHARED`, the provider with the per-env `G_AWS_PROFILE` — probe both before planning ([aws-credentials.md](./aws-credentials.md)).
+Note the dual-profile surface: the state backend authenticates with `G_AWS_PROFILE_SHARED`, the provider with the per-env `G_AWS_PROFILE` — probe both before planning ([aws-credentials.md](../../.agents/rules/iaac/aws-credentials.md)).
 
 ## State locking
 
@@ -163,7 +163,7 @@ mise exec -- terragrunt output             # read outputs
 
 # Run all modules in a folder (use carefully)
 cd iaac/terragrunt/dev/eu-central-1
-mise exec -- terragrunt run-all plan -lock=false
+mise exec -- terragrunt run --all -- plan -lock=false
 ```
 
 `apply` and `destroy` are deliberately absent: they are human/CI deployment steps (see §Who applies). WHEN a task needs them, that's a Deployment Prerequisite in the issue and PR, not a local command.

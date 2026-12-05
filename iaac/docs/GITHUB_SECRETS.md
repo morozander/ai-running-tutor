@@ -36,10 +36,9 @@ gh secret set ENV_AWS_ROLE_ARN --env dev --repo <owner>/<repo>
 | `AWS_ACCESS_KEY_ID` | IAM user access key (from `bootstrap.sh` / `rotate-credentials.sh`) |
 | `AWS_SECRET_ACCESS_KEY` | IAM user secret key |
 | `AWS_DEFAULT_REGION` | AWS region (e.g. `eu-central-1`) |
-| `AWS_PROFILE` | Shared profile name (e.g. `<app>-shared`) |
 | `G_APPLICATION_ID` | Application id (Terragrunt `root.hcl`, ECR, post_apply) |
 | `G_AWS_REGION_DEFAULT` | Default region for Terragrunt state |
-| `G_AWS_PROFILE_SHARED` | Same value as `AWS_PROFILE` (Terragrunt env files) |
+| `G_AWS_PROFILE_SHARED` | Shared profile name, e.g. `<app>-shared` (Terragrunt env files, `iaac_pre_apply.sh`) |
 | `SSH_PRIVATE_KEY` | ED25519 private key used for SSH in `iaac_pre_apply.sh` |
 
 ## 🌍 Environment secrets (dev / staging / production)
@@ -64,7 +63,7 @@ set those as secrets.
 
 ## ✅ Verification
 
-After configuring secrets, push to `main` (or run a workflow via **Actions → Run workflow**)
+After configuring secrets, run `deploy-dev` via **Actions → Run workflow** (dev deploys are manual for now)
 and confirm the deploy pipeline can assume the role:
 
 ```bash

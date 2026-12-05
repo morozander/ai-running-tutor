@@ -7,31 +7,31 @@ Complete examples for commits, PRs, and branches.
 ### Single feature
 
 ```
-feat(TICKET-1598): add user team management form
+feat(frontend): add user team management form
 ```
 
 ### Bug fix
 
 ```
-fix(TICKET-1234): clear error message on modal close
+fix(frontend): clear error message on modal close
 ```
 
 ### Refactor with context
 
 ```
-refactor(TICKET-1500): extract filtering logic to useFilteredCases hook
+refactor(frontend): extract filtering logic to useFilteredCases hook
 ```
 
 ### Multiple files changed, single concern
 
 ```
-feat(TICKET-1600): add empty state for case list
+feat(frontend): add empty state for case list
 ```
 
 Not:
 
 ```
-feat(TICKET-1600): add empty state component, update styles, add api call
+feat(frontend): add empty state component, update styles, add api call
 ```
 
 ### Test addition
@@ -50,20 +50,20 @@ chore: upgrade @mui/material to v7.4
 
 ```
 # BAD: multi-line with bullet points
-feat(TICKET-1598): add team management
+feat(frontend): add team management
 
 - Added TeamForm component
 - Updated TeamPage component
 - Added new constants
 
 # BAD: past tense
-feat(TICKET-1598): added team management
+feat(frontend): added team management
 
 # BAD: trailing period
-feat(TICKET-1598): add team management.
+feat(frontend): add team management.
 
 # BAD: too vague
-fix(TICKET-1234): fix bug
+fix(frontend): fix bug
 ```
 
 ---
@@ -72,7 +72,7 @@ fix(TICKET-1234): fix bug
 
 ### Feature PR (simple)
 
-**Title:** `feat(TICKET-1598): add user team management form`
+**Title:** `feat(frontend): add user team management form`
 
 ```markdown
 ## What was done
@@ -84,14 +84,14 @@ fix(TICKET-1234): fix bug
 
 **Logic:** +127 −12
 
-## Ticket
+## Refs
 
-TICKET-1598
+.scratch/team/issues/01-add-user-form.md
 ```
 
 ### Feature PR with tests
 
-**Title:** `feat(TICKET-1600): add empty state for case list`
+**Title:** `feat(frontend): add empty state for case list`
 
 ```markdown
 ## What was done
@@ -114,14 +114,14 @@ TICKET-1598
 - Shows empty state when cases array is empty
 - Shows empty state when filter matches no cases
 
-## Ticket
+## Refs
 
-TICKET-1600
+.scratch/team/issues/01-add-user-form.md
 ```
 
 ### Feature PR with design rationale
 
-**Title:** `feat(TICKET-1500): add AI evidence analysis for cases`
+**Title:** `feat(frontend): add AI evidence analysis for cases`
 
 ```markdown
 ## What was done
@@ -139,14 +139,14 @@ TICKET-1600
 - **Serverless function** — adds deployment complexity for a simple operation
 - **GraphQL mutation** — integrates with existing Apollo cache, reuses auth middleware, consistent with project patterns
 
-## Ticket
+## Refs
 
-TICKET-1500
+.scratch/team/issues/01-add-user-form.md
 ```
 
 ### Bug fix PR
 
-**Title:** `fix(TICKET-1234): clear error message on modal close`
+**Title:** `fix(frontend): clear error message on modal close`
 
 ```markdown
 ## What was done
@@ -156,9 +156,9 @@ TICKET-1500
 
 **Logic:** +6 −11
 
-## Ticket
+## Refs
 
-TICKET-1234
+.scratch/team/issues/01-add-user-form.md
 ```
 
 ### Refactor PR
@@ -216,25 +216,14 @@ TICKET-1234
 
 ## Branch Names
 
-### Feature with ticket
+Pattern `<type>/<short-kebab-name>` (≤4 words):
 
 ```
-feature/TICKET-1598/user-team-management
-feat/TICKET-1600/empty-state
-```
-
-### Bug fix with ticket
-
-```
-fix/TICKET-1234/modal-error-clear
-```
-
-### Without ticket
-
-```
+feat/user-team-management
+feat/case-list-empty-state
+fix/modal-error-clear
 docs/update-readme
 chore/upgrade-dependencies
-test/add-hook-tests
 refactor/simplify-api-layer
 ```
 
@@ -242,19 +231,21 @@ refactor/simplify-api-layer
 
 ## Complete Workflow Example
 
-Branch: `feature/TICKET-1598/user-team-management`
+Branch: `feat/user-team-management`
 
 **Commits on the branch:**
 
 ```
-feat(TICKET-1598): add AddNewUserForm component
-feat(TICKET-1598): integrate form with team page
-feat(TICKET-1598): add user role validation schema
+feat(frontend): add AddNewUserForm component
+feat(frontend): integrate form with team page
+feat(frontend): add user role validation schema
+
+Refs: .scratch/team/issues/01-add-user-form.md
 ```
 
 **PR:**
 
-Title: `feat(TICKET-1598): add user team management form`
+Title: `feat(frontend): add user team management form`
 
 ```markdown
 ## What was done
@@ -266,7 +257,7 @@ Title: `feat(TICKET-1598): add user team management form`
 
 **Logic:** +127 −12
 
-## Ticket
+## Refs
 
-TICKET-1598
+.scratch/team/issues/01-add-user-form.md
 ```

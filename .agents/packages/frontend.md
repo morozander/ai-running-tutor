@@ -1,5 +1,7 @@
 # Frontend Package — AI Context
 
+<!-- Read via the frontend/CLAUDE.md and frontend/AGENTS.md symlinks: relative links resolve from frontend/. -->
+
 ## Stack
 
 - **React 19** functional components
@@ -16,24 +18,26 @@
 
 ## Folder layout
 
+Current layout (THIS repo):
+
 ```
 frontend/src/
-├── app/                  # Bootstrap: app.tsx, providers.tsx, router.tsx
-├── shared/
-│   ├── config/           # ROUTES, env, role-permissions
-│   ├── hooks/            # Cross-feature hooks
-│   ├── lib/              # cn(), pure utilities
-│   ├── types/            # Domain types
-│   └── ui/               # Design-system primitives
-├── components/           # Composite shared components
-├── features/             # Self-contained feature modules
-├── pages/                # Thin route components
+├── main.tsx, app.tsx     # Bootstrap
+├── aws-exports.js        # Amplify config (Cognito)
+├── router/router.tsx     # createBrowserRouter config
+├── context/              # auth-provider/, theme-provider/
+├── components/           # Shared components (ui/, form/, header/, icons/)
+├── lib/                  # cn(), pure utilities
+├── pages/                # Route components
 ├── graphql/
 │   ├── client.ts         # ApolloClient w/ link chain
 │   ├── queries/, mutations/
 │   └── generated/        # codegen output (never edit)
+├── tests/                # Test helpers (render.tsx)
 └── assets/
 ```
+
+The frontend rules describe the target layout (`app/`, `shared/{config,hooks,lib,types,ui}`, `features/<X>/`). Put new code there; existing code moves over as it is touched.
 
 ## Path alias
 
@@ -58,17 +62,17 @@ pnpm test             # Vitest
 pnpm test:watch       # watch mode
 pnpm lint             # Biome lint + format check
 pnpm lint:fix         # auto-fix
-pnpm codegen          # regenerate GraphQL types from backend schema
+pnpm codegen          # regenerate GraphQL types from ../backend/schema.graphql (run `pnpm schema:generate` in backend/ first)
 ```
 
 ## Relevant rule files
 
-- [Architecture](../rules/frontend/architecture.md)
-- [Routing](../rules/frontend/routing.md)
-- [Data layer (Apollo)](../rules/frontend/data.md)
-- [Forms](../rules/frontend/forms.md)
-- [Styling](../rules/frontend/styling.md)
-- [Components](../rules/frontend/components.md)
-- [State](../rules/frontend/state.md)
-- [UX patterns](../rules/frontend/ux.md)
-- [Testing](../rules/frontend/testing.md)
+- [Architecture](../.agents/rules/frontend/architecture.md)
+- [Routing](../.agents/rules/frontend/routing.md)
+- [Data layer (Apollo)](../.agents/rules/frontend/data.md)
+- [Forms](../.agents/rules/frontend/forms.md)
+- [Styling](../.agents/rules/frontend/styling.md)
+- [Components](../.agents/rules/frontend/components.md)
+- [State](../.agents/rules/frontend/state.md)
+- [UX patterns](../.agents/rules/frontend/ux.md)
+- [Testing](../.agents/rules/frontend/testing.md)

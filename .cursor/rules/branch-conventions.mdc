@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Branch naming conventions
 
-See [GITFLOW.md](../../../GITFLOW.md) for the full pipeline. This rule covers naming only.
+See [GITFLOW.md](../../GITFLOW.md) for the full pipeline. This rule covers naming only.
 
 ## Working branches
 
@@ -34,7 +34,7 @@ docs/update-setup
 
 | Branch | Purpose |
 |---|---|
-| `main` | Trunk. Always deployable. Direct commits forbidden — use MRs. |
+| `main` | Trunk. Always deployable. Direct commits forbidden — use PRs. |
 | `release/vX.Y.Z` | Pre-release stabilization. Cut from `main`, deploys to staging. |
 
 ## Tags

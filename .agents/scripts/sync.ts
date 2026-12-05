@@ -5,7 +5,6 @@
  *   - CLAUDE.md, AGENTS.md                 (symlink → .agents/AGENTS.md)
  *   - <package>/CLAUDE.md, AGENTS.md       (symlink → .agents/packages/<package>.md)
  *   - .claude/skills/<name>                (symlink → .agents/skills/<name>)
- *   - .claude/agents/<name>.md             (symlink → .agents/agents/<name>.md)
  *   - .claude/commands/<name>.md,
  *     .cursor/commands/<name>.md           (symlink → .agents/commands/<name>.md)
  *   Cursor loads .agents/skills/ natively, so skills are linked for Claude Code only.
@@ -29,7 +28,6 @@ const CURSOR_RULES_DIR = path.join(REPO_ROOT, '.cursor', 'rules');
 // `kind: 'dir'` links sub-directories (skills), `kind: 'md'` links *.md files.
 const LINKED_DIRS: Array<{ source: string; kind: 'dir' | 'md'; targets: string[] }> = [
   { source: 'skills', kind: 'dir', targets: ['.claude/skills'] },
-  { source: 'agents', kind: 'md', targets: ['.claude/agents'] },
   { source: 'commands', kind: 'md', targets: ['.claude/commands', '.cursor/commands'] },
 ];
 
@@ -139,12 +137,23 @@ async function collectRules(rulesDir: string): Promise<CollectedRule[]> {
         globs: normalizeGlobs(fm.globs),
         alwaysApply: fm.alwaysApply ?? false,
         appliesToCursor: appliesTo.includes('cursor'),
-        body: parsed.content.trim(),
+        body: rebaseRelativeLinks(parsed.content.trim(), categoryDir, CURSOR_RULES_DIR),
       });
     }
   }
 
   return rules;
+}
+
+// Markdown links in a rule are written relative to its source file; the .mdc
+// copy lives in .cursor/rules/, so rewrite each relative target to stay valid.
+function rebaseRelativeLinks(markdown: string, fromDir: string, toDir: string): string {
+  return markdown.replace(/\]\(([^)\s]+)\)/g, (match, href: string) => {
+    if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href)) return match;
+    const [target = '', anchor] = href.split('#', 2);
+    const rebased = path.relative(toDir, path.resolve(fromDir, target)).split(path.sep).join('/');
+    return `](${rebased}${anchor === undefined ? '' : `#${anchor}`})`;
+  });
 }
 
 function makeFlatName(category: string, name: string): string {

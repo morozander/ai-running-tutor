@@ -14,7 +14,7 @@
 **Pipeline (GitHub Actions):** the reusable `_deploy.yml` workflow runs the stages below; it is
 called by `deploy-dev.yml`, `deploy-staging.yml` and `deploy-production.yml`.
 
-- **infra** (Terragrunt apply; runs only when `iaac/**` changes, gated via `dorny/paths-filter`).
+- **infra** (Terragrunt apply; runs on every deploy — full apply on a fresh env, otherwise only `secrets-manager` + `cognito`, see `.github/scripts/iaac_apply.sh`).
 - **dotenv** (reads Terragrunt outputs, writes `build.env` + Secrets Manager; uploaded as an artifact).
 - **build-backend** (BuildKit → ECR).
 - **deploy-backend** (Lambda update from ECR).
@@ -23,7 +23,7 @@ called by `deploy-dev.yml`, `deploy-staging.yml` and `deploy-production.yml`.
 
 Environments:
 
-- **dev**: branch `main` (`deploy-dev.yml`). Currently manual-only (`workflow_dispatch`), as is `pr-environment.yml`, until the dev AWS account is provisioned.
+- **dev**: `deploy-dev.yml`. Currently manual-only (`workflow_dispatch`), as is `pr-environment.yml`, until the dev AWS account is provisioned.
 - **staging**: branches `release/*` (`deploy-staging.yml`).
 - **production**: tags `v*.*.*` (`deploy-production.yml`).
 
@@ -31,12 +31,9 @@ Environments:
 
 ## Prerequisites
 
-- **Node.js** ≥ 20 (backend/frontend).
-- **pnpm** ≥ 9 (backend; frontend uses npm in CI, pnpm locally per `package.json`).
+- **[mise](https://mise.jdx.dev)** — installs the pinned toolchain from `mise.toml` (`mise install`): Node 22.22, pnpm 9.15, Flutter, Terraform 1.14.5, Terragrunt 0.99.2, AWS CLI, lefthook, uv, jq. Then `mise run bootstrap` installs app deps and git hooks.
 - **Docker** (local backend DB; CI uses BuildKit for backend image).
-- **AWS CLI** (local IaC; CI uses variables).
-- **Terragrunt** ≥ 0.55.1, **Terraform** ≥ 1.7.3 (local IaC; CI uses `alpine/terragrunt:tf1.14.5`).
-- **jq** (bootstrap and CI scripts).
+- CI uses `alpine/terragrunt:tf1.14.5` for IaC and GitHub secrets for AWS credentials.
 - **Flutter** (pinned in `mise.toml`; `mise install`). Android SDK and/or Xcode to run on a device — check with `flutter doctor`.
 - **GitHub** repository with Actions enabled and runners able to run container jobs (Docker/BuildKit) and the AWS CLI.
 
@@ -54,9 +51,8 @@ secrets under **Settings → Environments → {dev,staging,production}**. Requir
 | `AWS_ACCESS_KEY_ID` | IAM user used by Terragrunt in CI (e.g. from `iaac/scripts/bootstrap.sh`) |
 | `AWS_SECRET_ACCESS_KEY` | Corresponding secret key |
 | `AWS_DEFAULT_REGION` | AWS region (e.g. `eu-central-1`) |
-| `AWS_PROFILE` | Shared profile name written by `iaac_pre_apply.sh` (e.g. `<app>-shared`) |
 | `G_APPLICATION_ID` | Application id used in Terragrunt (`root.hcl`, ECR key, post_apply) |
-| `G_AWS_PROFILE_SHARED` | Same value as `AWS_PROFILE`; used by Terragrunt env files |
+| `G_AWS_PROFILE_SHARED` | Shared profile name written by `iaac_pre_apply.sh` (e.g. `<app>-shared`); used by Terragrunt env files |
 | `G_AWS_REGION_DEFAULT` | Default region for Terragrunt state (e.g. `eu-central-1`) |
 | `SSH_PRIVATE_KEY` | Private key (e.g. ED25519) for SSH in `iaac_pre_apply.sh` |
 
@@ -84,17 +80,17 @@ Full list (and optional secrets like `SONAR_TOKEN`, `RENOVATE_TOKEN`, `SLACK_WEB
 
 2. **Configure GitHub secrets**  
    `bootstrap.sh` sets them automatically, or add all secrets from the tables above (and optional ones from `iaac/docs/GITHUB_SECRETS.md`).  
-   Use the same profile name for `AWS_PROFILE` and `G_AWS_PROFILE_SHARED`.
 
 3. **Run infrastructure (so dotenv and app deploys can run)**  
-   - Push a change under **iaac/** to `main`.  
-   - The deploy workflow runs the **infra** job (only when `iaac/**` changes).  
+   - Run **deploy-dev** from **Actions → Run workflow** (dev is manual until its AWS account exists).  
+   - The deploy workflow runs the **infra** job first (every deploy).  
    - After it succeeds, the **dotenv** job produces the `build.env` artifact.
 
 4. **Backend and frontend**  
    - The **build-backend** / **deploy-backend** jobs consume the `build.env` artifact from the **dotenv** job.  
    - The **build-frontend** / **deploy-frontend** jobs do the same.  
-   After the first successful **infra** + **dotenv**, subsequent pushes to `main` build and deploy backend and frontend.
+   Every deploy run then builds and deploys backend and frontend.  
+   - **Migrations** are not run by the deploy: invoke the `<app>-migrations-<env>` Lambda after deploying a migration.
 
 5. **Staging / production**  
    - Staging: push branch `release/*` → `deploy-staging.yml`.  
@@ -104,8 +100,8 @@ Full list (and optional secrets like `SONAR_TOKEN`, `RENOVATE_TOKEN`, `SLACK_WEB
 
 ## Pipeline behavior (reference)
 
-- The **infra** job runs only when there are **changes under `iaac/**`** (gated by `dorny/paths-filter` in `.github/workflows/_deploy.yml`).
-- The **dotenv** job runs on every pipeline for the env (main / release branch / release tag) and reads existing Terragrunt outputs.
+- The **infra** job runs on every deploy (Terragrunt apply is idempotent; after the first full apply only `secrets-manager` + `cognito` are re-applied).
+- The **dotenv** job runs on every deploy for the env and reads existing Terragrunt outputs.
 - **build/deploy backend** and **build/deploy frontend** jobs **need** the `build.env` artifact from the **dotenv** job. If no infra has been applied yet, the first run may fail until **infra** + **dotenv** have succeeded once.
 
 Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend** → **build-frontend** → **deploy-frontend**.
@@ -116,20 +112,30 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 
 ### Backend
 
-- Node ≥ 20, pnpm.  
-- Copy `backend/.env.example` to `backend/.env` and set DB and optional AWS/Cognito vars.  
-- Start Postgres (e.g. `docker compose -f backend/docker-compose.yml up -d postgres`).  
-- Run migrations: `pnpm run db:migrate:up`.  
-- Start app: `pnpm run start:dev`.  
-- GraphQL: [http://localhost:3000/api/v1](http://localhost:3000/api/v1).  
+- Toolchain via `mise install` (Node 22.22, pnpm 9.15).  
+- Copy `backend/.env.example` to `backend/.env`; for a host-run backend set `RDS_DATABASE_HOST=localhost` (the example uses the compose hostname `db`).  
+- Start Postgres: `docker compose up -d db` (tests use `db-test` on port 5433: `docker compose up -d db-test`).  
+- Run migrations: `mise run db-up` (= `pnpm run db:migrate:up` in `backend/`).  
+- Start app: `mise run dev` (= `pnpm run start:dev`). Or run the whole stack in Docker: `docker compose up` (db, backend, frontend).  
+- GraphQL: [http://localhost:3001/api/v1](http://localhost:3001/api/v1).  
+- After changing resolvers/DTOs: `mise run codegen` (regenerates `backend/schema.graphql`, then the frontend and mobile clients).  
 - See [backend/README.md](backend/README.md) for full commands and structure.
 
 ### Frontend
 
-- Node (version per `frontend/.nvmrc`), npm or pnpm.  
-- Copy `frontend/.env.example` to `frontend/.env` and set `VITE_*` (and API URL, Cognito, etc.).  
-- Install and run: `npm install` (or pnpm), `npm run dev`.  
+- Toolchain via `mise install` (Node 22.22, pnpm 9.15).  
+- Copy `frontend/.env.example` to `frontend/.env` and set `VITE_*` (API URL, Cognito, etc.).  
+- Install and run: `pnpm install`, `pnpm dev` ([http://localhost:3000](http://localhost:3000)).  
 - See [frontend/README.md](frontend/README.md) for scripts and conventions.
+
+### Local auth (cognito-local)
+
+Email/password sign-in and sign-up without real AWS:
+
+- `mise run cognito-up` — starts [cognito-local](https://github.com/jagregory/cognito-local) on port 9229 from the committed seed in `cognito-local/seed/` (pool, client and a test user; credentials in `frontend/.env.cognito-local`).
+- Frontend: `cp frontend/.env.cognito-local frontend/.env.local` (Vite loads it over `.env`).
+- Google federation is not emulated; it stays UI-only locally.
+- The backend verifies JWTs against real Cognito's issuer, so authenticated GraphQL calls still need a real user pool.
 
 ### Mobile
 
@@ -140,7 +146,7 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 ### Iaac (optional local Terragrunt)
 
 - Set env: `G_APPLICATION_ID`, `G_AWS_PROFILE_SHARED`, `G_AWS_REGION_DEFAULT` (and `AWS_PROFILE` if needed).  
-- From repo root: `cd iaac/terragrunt/dev/eu-central-1/<module>` then `terragrunt plan` / `terragrunt apply`.  
+- From repo root: `cd iaac/terragrunt/dev/eu-central-1/<module>` then `mise exec -- terragrunt plan -lock=false` (apply is for humans/CI).  
 - See [iaac/docs/README.md](iaac/docs/README.md) and [iaac/docs/QUICKSTART.md](iaac/docs/QUICKSTART.md).
 
 ---
@@ -148,8 +154,7 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 ## Troubleshooting
 
 - **Backend/frontend jobs fail with missing env**: ensure the **dotenv** job ran and passed (and that **infra** for that env has run at least once so Terragrunt outputs exist).  
-- **infra job never runs**: push a change under `iaac/`; the infra job only runs when `iaac/**` changes.  
-- **AWS/SSH errors in iaac**: check [iaac/docs/GITHUB_SECRETS.md](iaac/docs/GITHUB_SECRETS.md) and that `AWS_PROFILE` / `G_AWS_PROFILE_SHARED` match and credentials are for the bootstrap IAM user.  
+- **AWS/SSH errors in iaac**: check [iaac/docs/GITHUB_SECRETS.md](iaac/docs/GITHUB_SECRETS.md) and that `G_AWS_PROFILE_SHARED` is set and credentials are for the bootstrap IAM user.  
 - **State / lock issues**: see [iaac/docs/README.md](iaac/docs/README.md) (e.g. `terragrunt force-unlock`).
 
 ---

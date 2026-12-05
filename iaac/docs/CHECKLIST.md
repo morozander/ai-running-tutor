@@ -12,8 +12,8 @@ Use this checklist to ensure all steps are completed before deploying infrastruc
 - [ ] jq installed (`jq --version`)
 
 ### Local Environment
-- [ ] Terraform installed (>= 1.7.3)
-- [ ] Terragrunt installed (>= 0.55.1)
+- [ ] Terraform 1.14.5 installed (`mise install` pins it)
+- [ ] Terragrunt 0.99.2 installed (`mise install` pins it)
 - [ ] Git configured with SSH keys for GitHub
 - [ ] Repository cloned locally
 
@@ -189,8 +189,8 @@ terragrunt plan
 
 # Test all dev modules
 cd iaac/dev
-terragrunt run-all validate
-terragrunt run-all plan --terragrunt-non-interactive
+terragrunt run --all -- validate
+terragrunt run --all --non-interactive -- plan
 ```
 
 ### Expected Output

@@ -261,7 +261,7 @@ ecr (shared, independent)
 ```bash
 # Validate all configurations
 cd iaac/dev
-terragrunt run-all validate
+terragrunt run --all -- validate
 
 # Check formatting
 cd iaac
@@ -324,8 +324,8 @@ Consider adding:
    ```yaml
    drift:detect:
      script:
-       - terragrunt run-all refresh
-       - terragrunt run-all plan -detailed-exitcode
+       - terragrunt run --all -- refresh
+       - terragrunt run --all -- plan -detailed-exitcode
      only:
        - schedules
    ```

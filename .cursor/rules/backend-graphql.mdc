@@ -6,7 +6,7 @@ alwaysApply: false
 
 # GraphQL Patterns
 
-The client-facing API is GraphQL-only. **No REST controllers, no Swagger for anything your own frontend/mobile clients call.** WHEN the caller is a machine that cannot speak your GraphQL contract (identity-provider trigger, webhook callback), a narrow secured REST controller is correct — the signal is WHO calls it; see [architecture.md](./architecture.md#api-style).
+The client-facing API is GraphQL-only. **No REST controllers, no Swagger for anything your own frontend/mobile clients call.** WHEN the caller is a machine that cannot speak your GraphQL contract (identity-provider trigger, webhook callback), a narrow secured REST controller is correct — the signal is WHO calls it; see [architecture.md](../../.agents/rules/backend/architecture.md#api-style).
 
 ## Code-first approach
 
@@ -57,7 +57,7 @@ export class RegisterUserInput {
 ### Two validation layers, different jobs
 
 - **class-validator on `@InputType` = transport SHAPE** — format, length, presence (`@IsEmail`, `@MinLength`).
-- **Entity invariants = BUSINESS rules** — uniqueness-bearing normalization, cross-field rules; they live in the entity factory (see [entities.md](./entities.md)).
+- **Entity invariants = BUSINESS rules** — uniqueness-bearing normalization, cross-field rules; they live in the entity factory (see [entities.md](../../.agents/rules/backend/entities.md)).
 - Don't duplicate one as the other: shape goes on the DTO, meaning goes on the entity.
 
 **Foot-gun (THIS repo): the global `ValidationPipe` runs with `whitelist` + `forbidNonWhitelisted`** (`src/main.ts` and `src/lambda.ts`) — an input field with `@Field` but NO class-validator decorator is INVISIBLE to validation: with `forbidNonWhitelisted` the request is REJECTED ("property X should not exist"); with `whitelist` alone it would be silently stripped. Either way the field never works — every input field needs at least one validator (or `@Allow`).
@@ -110,8 +110,8 @@ export class UserResolver {
 
 - One file = one resolver class
 - Resolvers don't contain business logic — delegate to feature services
-- A read that needs **authorization or a computed/cross-aggregate value is NOT a dumb passthrough**: apply the guard at the resolver (`@UseGuards`) and keep any computation/cross-aggregate fetch in the feature or domain layer — the resolver stays logic-free, but the query is a *named* read, not a generic parameterized one (see [domain-services.md](./domain-services.md) read-shape). Trivial CRUD with no such logic should NOT be dressed up in extra machinery either — match the shape to the read.
+- A read that needs **authorization or a computed/cross-aggregate value is NOT a dumb passthrough**: apply the guard at the resolver (`@UseGuards`) and keep any computation/cross-aggregate fetch in the feature or domain layer — the resolver stays logic-free, but the query is a *named* read, not a generic parameterized one (see [domain-services.md](../../.agents/rules/backend/domain-services.md) read-shape). Trivial CRUD with no such logic should NOT be dressed up in extra machinery either — match the shape to the read.
 - **The FE/mobile GraphQL selection set is the contract.** If you change a query's arguments or return shape, the consuming FE/mobile documents and their codegen MUST change in the same diff. Don't make a query selection-driven on the backend and leave consumers to drift.
-- Errors return as GraphQL errors with `extensions.code` — see [exceptions.md](./exceptions.md)
+- Errors return as GraphQL errors with `extensions.code` — see [exceptions.md](../../.agents/rules/backend/exceptions.md)
 - HTTP status codes don't apply — return error codes via `extensions`
-- Subscriptions are **not enabled** — they're opt-in in `@nestjs/graphql` (no `subscriptions` config = off), and Lambda can't hold the connections anyway — see [lambda.md](./lambda.md)
+- Subscriptions are **not enabled** — they're opt-in in `@nestjs/graphql` (no `subscriptions` config = off), and Lambda can't hold the connections anyway — see [lambda.md](../../.agents/rules/backend/lambda.md)

@@ -227,10 +227,10 @@ After setup is complete:
 
 - [ ] Bootstrap script completed successfully
 - [ ] All required secrets added to GitHub (see [GITHUB_SECRETS.md](GITHUB_SECRETS.md))
-- [ ] Push a change under `iaac/` to `main` and confirm `deploy-dev` runs
-- [ ] `generate-dotenv-dev` runs and backend/frontend jobs receive dotenv
+- [ ] Run `deploy-dev` from **Actions → Run workflow** and confirm it succeeds
+- [ ] The `dotenv` job runs and the backend/frontend jobs receive `build.env`
 - [ ] Resources visible in AWS Console
 
 ## 🎉 You're done
 
-The pipeline will run **deploy-dev** (or deploy-staging/production) whenever there are changes under `iaac/` on the matching branch or tag. Keep credentials secure and rotate regularly (see [rotate-credentials.sh](../rotate-credentials.sh)).
+**deploy-staging** runs on pushes to `release/**` and **deploy-production** on `v*.*.*` tags; **deploy-dev** is manual for now. Every deploy runs the infra job. Keep credentials secure and rotate regularly (see [rotate-credentials.sh](../scripts/rotate-credentials.sh)).

@@ -71,13 +71,13 @@ The everyday "read shape gone wrong" in MikroORM is the N+1, not exotic column s
 
 ## Partial loading — `fields` driven by the GraphQL selection
 
-`em.find`/`findAndCount` accept a `fields` option to return ONLY specific columns. For a **consumer-driven query** (the frontend selects what the layout needs), derive `fields` (and which relations to `populate`) from the GraphQL selection set rather than hand-picking per query — see the read-shape section in [domain-services.md](./domain-services.md) for WHEN this is worth it and the whitelist/soft-delete/auth guardrails. For an ordinary read whose single consumer takes a fixed small set of columns, a plain `em.find` returning the whole row is fine — don't add selection plumbing without a varying-consumer need.
+`em.find`/`findAndCount` accept a `fields` option to return ONLY specific columns. For a **consumer-driven query** (the frontend selects what the layout needs), derive `fields` (and which relations to `populate`) from the GraphQL selection set rather than hand-picking per query — see the read-shape section in [domain-services.md](../../.agents/rules/backend/domain-services.md) for WHEN this is worth it and the whitelist/soft-delete/auth guardrails. For an ordinary read whose single consumer takes a fixed small set of columns, a plain `em.find` returning the whole row is fine — don't add selection plumbing without a varying-consumer need.
 
 ## Pagination: paginate collections that can grow
 
 A list that can grow unbounded **needs pagination** (limit/offset like `findAndCount`, or cursor); a small, bounded reference set (e.g. a fixed enum-like lookup) may return all rows. The signal: *can this collection grow with normal usage?* If yes, paginate from the start — don't ship an unpaginated `find`/`findAll` of a growing table and discover the scaling cliff later.
 
-**Response contract: ONE envelope shape per repo.** Paginated reads return an object envelope with a named collection plus `total` — e.g. (THIS repo): `{ users, total }`, matching the real `UserService.findAll` — never a bare array, a tuple, or a per-query invented shape. Every new shape churns the FE/mobile codegen contract (see [graphql.md](./graphql.md) selection-set rule). New paginated queries use the envelope; existing shapes are grandfathered until next touched.
+**Response contract: ONE envelope shape per repo.** Paginated reads return an object envelope with a named collection plus `total` — e.g. (THIS repo): `{ users, total }`, matching the real `UserService.findAll` — never a bare array, a tuple, or a per-query invented shape. Every new shape churns the FE/mobile codegen contract (see [graphql.md](../../.agents/rules/backend/graphql.md) selection-set rule). New paginated queries use the envelope; existing shapes are grandfathered until next touched.
 
 **Offset vs cursor:**
 
@@ -109,7 +109,7 @@ async transferFunds(fromId: string, toId: string, amount: number) {
 
 ## Constraint violations → domain errors at flush
 
-The friendly pre-check (`isEmailTaken`-style, see [feature-modules.md](./feature-modules.md)) stays — but it's racy; **the DB constraint is the source of truth**. WHEN a write carries a uniqueness (or exclusion) constraint → wrap the flush in a translator keyed on **SQLSTATE + constraint NAME** that rethrows a domain exception with a stable code; rethrow everything unmatched so unknown errors still surface. A raw `DriverException` must never reach the client.
+The friendly pre-check (`isEmailTaken`-style, see [feature-modules.md](../../.agents/rules/backend/feature-modules.md)) stays — but it's racy; **the DB constraint is the source of truth**. WHEN a write carries a uniqueness (or exclusion) constraint → wrap the flush in a translator keyed on **SQLSTATE + constraint NAME** that rethrows a domain exception with a stable code; rethrow everything unmatched so unknown errors still surface. A raw `DriverException` must never reach the client.
 
 ```ts
 try {
@@ -126,7 +126,7 @@ Trap: Postgres **exclusion** constraints surface as SQLSTATE `23P01`, NOT as `Un
 
 ## EM context outside HTTP
 
-The request-scoped EM context comes from middleware that only fires on HTTP requests. WHEN MikroORM code runs where no HTTP middleware fires — a cron tick, a queue-worker invocation, any standalone entrypoint → open a fresh context **per execution**: `@CreateRequestContext()` (with the MikroORM instance injected) or `em.fork()`. Sharing the global EM across ticks means a stale identity map and state leaking between runs. (THIS repo): every queue-worker and cron Lambda handler needs its own per-invocation context — see [background-work.md](./background-work.md).
+The request-scoped EM context comes from middleware that only fires on HTTP requests. WHEN MikroORM code runs where no HTTP middleware fires — a cron tick, a queue-worker invocation, any standalone entrypoint → open a fresh context **per execution**: `@CreateRequestContext()` (with the MikroORM instance injected) or `em.fork()`. Sharing the global EM across ticks means a stale identity map and state leaking between runs. (THIS repo): every queue-worker and cron Lambda handler needs its own per-invocation context — see [background-work.md](../../.agents/rules/backend/background-work.md).
 
 ## Naming strategy
 
@@ -163,4 +163,4 @@ pnpm db:migrate:up       # apply pending migrations
 pnpm db:migrate:down     # roll back one
 ```
 
-Never edit applied migrations. If a change is needed, create a new one that corrects it. Full workflow: [migrations.md](./migrations.md).
+Never edit applied migrations. If a change is needed, create a new one that corrects it. Full workflow: [migrations.md](../../.agents/rules/backend/migrations.md).

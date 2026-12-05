@@ -8,17 +8,14 @@ Read the git-workflow skill at `.agents/skills/git-workflow/SKILL.md` for branch
 
 ## Input Parameters
 
-- **Type**: {{type}} (e.g., feature, fix, improvement, docs)
-- **Ticket Number**: {{ticket}} (e.g., TICKET-1598, leave empty if none)
+- **Type**: {{type}} (a commit type: feat, fix, refactor, chore, docs, test, style, ci, perf, build)
 - **Description**: {{description}} (brief kebab-case description)
 
 ## Instructions
 
-1. Convert description to kebab-case (lowercase, hyphens)
-2. Keep description concise (max 30 characters recommended)
-3. Ticket number should be uppercase
-4. For bug fixes with tickets, use `fix` (not `bug`)
-5. If no ticket provided, omit the ticket segment
+1. Branch name is `<type>/<short-kebab-name>` (see `.agents/rules/_shared/branch-conventions.md`)
+2. Convert description to kebab-case (lowercase, hyphens), ≤4 words
+3. For bug fixes use `fix` (not `bug`); for features `feat` (not `feature`)
 
 ## Command
 

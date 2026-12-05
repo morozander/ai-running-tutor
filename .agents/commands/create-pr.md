@@ -8,11 +8,7 @@ Read the git-workflow skill at `.agents/skills/git-workflow/SKILL.md` for PR tit
 
 ## Instructions
 
-1. **Extract ticket from branch:**
-
-   ```bash
-   git branch --show-current
-   ```
+1. **Find the issue file (if any)** under `.scratch/<feature>/issues/` that this branch implements.
 
 2. **Analyze all changes on the branch:**
 
@@ -22,21 +18,22 @@ Read the git-workflow skill at `.agents/skills/git-workflow/SKILL.md` for PR tit
    ```
 
 3. **Create the PR:**
-   - Extract ticket number from branch name
-   - Determine the type (fix, feat, refactor, etc.)
+   - Determine the type (fix, feat, refactor, etc.) and scope (package or domain)
    - Write concise, file-specific bullet points
 
-4. **Run build check before pushing:**
+4. **Run build check before pushing** (for each package the branch touches):
 
    ```bash
-   yarn build
+   pnpm -C backend build
+   pnpm -C frontend build
+   (cd mobile && flutter analyze)
    ```
 
 5. **Push and create PR using gh CLI:**
 
    ```bash
    git push -u origin HEAD
-   gh pr create --title "<type>(<TICKET>): <description>" --body "$(cat <<'EOF'
+   gh pr create --title "<type>(<scope>): <description>" --body "$(cat <<'EOF'
    ## What was done
 
    - <bullet points>

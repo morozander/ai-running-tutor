@@ -855,7 +855,6 @@ github_integration() {
 
   # Region & profile (repo-level)
   set_github_secret "AWS_DEFAULT_REGION" "$AWS_REGION" || ((failed++))
-  set_github_secret "AWS_PROFILE" "${APPLICATION_ID}-shared" || ((failed++))
 
   # Terragrunt env variables (repo-level / global)
   set_github_secret "G_APPLICATION_ID" "$APPLICATION_ID" || ((failed++))

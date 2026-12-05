@@ -9,6 +9,10 @@
  *   2. SCRIPT REFERENCES `pnpm <script>` / `npm run <script>` must exist in the package.json
  *                        inferred from the rule's folder (_shared may match any).
  *   3. GLOBS             every frontmatter glob must match ≥1 real file (dead glob = rule never loads).
+ *   4. LINKS             relative markdown links must resolve from where the file is READ:
+ *                        rules/** from their own dir (sync.ts rebases the .mdc copies),
+ *                        packages/<pkg>.md from <pkg>/ (via the <pkg>/CLAUDE.md symlink),
+ *                        AGENTS.md from the repo root (via the root symlinks). Missing = ERROR.
  *
  * Usage: pnpm rules:check   — exits 1 if any high-confidence violation.
  */
@@ -23,8 +27,8 @@ const AGENTS_DIR = path.join(REPO_ROOT, '.agents');
 
 const PKG_BASES: Record<string, string[]> = {
   backend: ['backend'],
-  frontend: ['frontend'],
-  mobile: ['mobile'],
+  frontend: ['frontend', 'frontend/src'],
+  mobile: ['mobile', 'mobile/lib'],
   iaac: ['iaac', 'iaac/terragrunt'],
 };
 const ALL_BASES = [...new Set(Object.values(PKG_BASES).flat())];
@@ -73,6 +77,7 @@ async function main() {
     (f) => f.endsWith('.md') && (f.startsWith('rules/') || f.startsWith('packages/')),
   );
   for (const rel of files.sort()) await checkFile(rel);
+  await checkLinks('AGENTS.md');
 
   report();
   process.exit(errors.length > 0 ? 1 : 0);
@@ -84,6 +89,7 @@ async function checkFile(rel: string) {
   const category = (parts[0] === 'rules' ? parts[1] : path.basename(rel, '.md')) ?? ''; // packages/backend.md → backend
   const raw = await fsp.readFile(path.join(AGENTS_DIR, rel), 'utf8');
   const lines = raw.split('\n');
+  await checkLinks(rel);
 
   // ── 3. globs ──
   const fm = matter(raw).data as { globs?: string[] | string };
@@ -132,6 +138,32 @@ async function checkFile(rel: string) {
       }
     }
   }
+}
+
+// ── 4. links ──
+// Directory (repo-root-relative) that relative links in a .agents file resolve from at read time.
+function readDirFor(rel: string): string {
+  if (rel === 'AGENTS.md') return '';
+  if (rel.startsWith('packages/')) return path.basename(rel, '.md');
+  return path.join('.agents', path.dirname(rel));
+}
+
+async function checkLinks(rel: string) {
+  const display = path.join('.agents', rel);
+  const baseDir = readDirFor(rel);
+  const lines = (await fsp.readFile(path.join(AGENTS_DIR, rel), 'utf8')).split('\n');
+  let inFence = false;
+  lines.forEach((line, i) => {
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return; }
+    if (inFence) return;
+    for (const m of line.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const href = m[1] ?? '';
+      if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href)) continue;
+      const target = href.split('#')[0] ?? '';
+      if (existsSync(path.join(REPO_ROOT, baseDir, target))) continue;
+      record(errors, { file: display, line: i + 1, claim: `](${href})`, why: `link does not resolve from ${baseDir || 'repo root'}/ (where this file is read)` });
+    }
+  });
 }
 
 function checkPath(claim: string, category: string, file: string, line: number, level: Finding[]) {

@@ -90,8 +90,8 @@ cd iaac && ./scripts/bootstrap.sh
 
 # Local testing
 cd iaac/dev
-terragrunt run-all validate
-terragrunt run-all plan
+terragrunt run --all -- validate
+terragrunt run --all -- plan
 
 # Rotate credentials
 cd iaac && ./rotate-credentials.sh

@@ -8,7 +8,7 @@ alwaysApply: false
 
 Covers the three "not called by your own frontend" entry points: SQS queue workers, scheduled crons, and inbound webhooks. The common thread: **the caller retries**, so every handler here must be safe to run twice.
 
-All of these run outside the HTTP request scope — each invocation opens its own MikroORM context, never the shared EM (see [mikroorm.md](./mikroorm.md) §EM context outside HTTP).
+All of these run outside the HTTP request scope — each invocation opens its own MikroORM context, never the shared EM (see [mikroorm.md](../../.agents/rules/backend/mikroorm.md) §EM context outside HTTP).
 
 ## Queue workers (SQS)
 
@@ -22,7 +22,7 @@ Partial-batch responses only work WHEN the Lambda event source mapping enables t
 
 ### Idempotent consumers
 
-SQS is at-least-once: a successfully processed message CAN arrive again (redelivery after a partial-batch retry, visibility-timeout expiry, producer retry). WHEN a consumer has side effects (email, payment, DB write) → make repeating it safe: dedupe on `messageId` or a natural key, or treat "already in target state" as success. The mutation-side mechanics live in [feature-modules.md](./feature-modules.md) — don't restate them here, reuse them.
+SQS is at-least-once: a successfully processed message CAN arrive again (redelivery after a partial-batch retry, visibility-timeout expiry, producer retry). WHEN a consumer has side effects (email, payment, DB write) → make repeating it safe: dedupe on `messageId` or a natural key, or treat "already in target state" as success. The mutation-side mechanics live in [feature-modules.md](../../.agents/rules/backend/feature-modules.md) — don't restate them here, reuse them.
 
 ### Ordering
 
@@ -42,4 +42,4 @@ WHEN message order matters (per-entity state machines) → FIFO queue + `Message
 - **Idempotent effect.** Webhook providers re-fire on timeout — make the effect an idempotent upsert. e.g. (THIS repo): `cognito-webhook.service.ts` check-then-acts on the user id and returns `created: false` on replay instead of throwing.
 - Respond fast: verify, map to a feature service, return — keep slow work async.
 
-WHEN a webhook needs a REST controller at all is decided by WHO calls it — see [architecture.md](./architecture.md).
+WHEN a webhook needs a REST controller at all is decided by WHO calls it — see [architecture.md](../../.agents/rules/backend/architecture.md).

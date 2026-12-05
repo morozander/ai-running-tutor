@@ -87,7 +87,7 @@ inputs = {
 
 Agents run `validate` and `plan` ONLY — never `apply`, `destroy`, `import`, or `state rm`. The `permissions.deny` lists in `.claude/settings.json` and `.cursor/cli.json` enforce this for Claude Code and the Cursor CLI; **for any other tool, this rule is the only guard.** `apply` belongs to humans and CI: WHEN your task needs a resource to exist before code works, list it as a **Deployment Prerequisite** in the issue and the PR description — do not apply it yourself.
 
-What merging actually triggers (THIS repo — `.gitlab/ci/iaac.gitlab-ci.yml`): `deploy-dev` applies on pushes to `main` touching `iaac/**`; `deploy-staging` on `release/*` branches touching `iaac/**` (same changes filter); `deploy-production` on `v*.*.*` tags. Each job injects CI keys + assumes a per-env role (`.gitlab/ci/scripts/iaac_pre_apply.sh`), then runs `terragrunt run --all apply --non-interactive`. There is **no terragrunt-plan gate** in CI — the CI `validate` stage runs checkov/trivy/gitleaks-style scans, not `terragrunt plan`. The staged flow `MR → plan → reviewer approves → apply dev → staging → production` is **TARGET state (aspiration), not the current pipeline** — do not describe it as what merging does today.
+What merging actually triggers (THIS repo — GitHub Actions, `.github/workflows/`): merging to `main` deploys nothing — `deploy-dev` and `pr-environment` are `workflow_dispatch` (manual) until the dev AWS account exists; `deploy-staging` runs on pushes to `release/**`; `deploy-production` on `v*.*.*` tags. All three call `_deploy.yml`, whose `infra` job runs on every deploy (no path filter): it injects CI keys + assumes a per-env role (`.github/scripts/iaac_pre_apply.sh`), then `.github/scripts/iaac_apply.sh` runs `terragrunt run --all apply --non-interactive` (full apply on a fresh env, otherwise only `secrets-manager` + `cognito`). There is **no terragrunt-plan gate** in CI — the CI `validate` stage runs checkov/trivy/gitleaks-style scans, not `terragrunt plan`. The staged flow `MR → plan → reviewer approves → apply dev → staging → production` is **TARGET state (aspiration), not the current pipeline** — do not describe it as what merging does today.
 
 ### 2. **State is sacred.** S3 state is created by `bootstrap.sh` once. Never edit state files. Never `terraform state rm` without senior review.
 
@@ -166,7 +166,7 @@ mise exec -- terragrunt output             # read outputs
 
 # Run all modules in a folder (use carefully)
 cd iaac/terragrunt/dev/eu-central-1
-mise exec -- terragrunt run-all plan -lock=false
+mise exec -- terragrunt run --all -- plan -lock=false
 ```
 
 `apply` and `destroy` are deliberately absent: they are human/CI deployment steps (see §Who applies). WHEN a task needs them, that's a Deployment Prerequisite in the issue and PR, not a local command.

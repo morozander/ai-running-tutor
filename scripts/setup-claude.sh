@@ -74,13 +74,13 @@ activate_toolchain() {
   step "Pinned toolchain (mise)"
 
   if ! command -v mise >/dev/null 2>&1; then
-    warn "mise not found. Install it (https://mise.run) and re-run — it pins Node 22.22.0 + pnpm 9.15.0 and provides jq/typescript-language-server."
+    warn "mise not found. Install it (https://mise.run) and re-run — it pins the toolchain in mise.toml (node, pnpm, flutter, terraform, terragrunt, aws-cli, lefthook, uv, jq, …)."
     return
   fi
 
   mise trust >/dev/null 2>&1 || true
   if mise install; then
-    ok "Toolchain installed (node, pnpm, jq, typescript-language-server)"
+    ok "Toolchain installed (see mise.toml [tools])"
   else
     warn "mise install reported issues — review the output above."
   fi
@@ -152,8 +152,10 @@ print_next_steps() {
          /plugin install superpowers@claude-plugins-official
          /plugin install typescript-lsp@claude-plugins-official       # LSP code-intelligence
          /plugin install security-guidance@claude-plugins-official    # in-session security review
-     - /mcp  → figma is already enabled in committed settings.json:
+         /plugin install playwright@claude-plugins-official           # browser automation
+     - /mcp  → figma + figma-desktop are already enabled in committed settings.json:
          figma  → OAuth prompt in browser on first use (no token needed here)
+         aws-mcp (read-only AWS) is opt-in: needs uvx (mise) and an AWS SSO login
 
   2. Try it:
        /ask-matt

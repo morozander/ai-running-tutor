@@ -37,7 +37,7 @@ docs/update-setup
 
 | Branch | Purpose |
 |---|---|
-| `main` | Trunk. Always deployable. Direct commits forbidden — use MRs. |
+| `main` | Trunk. Always deployable. Direct commits forbidden — use PRs. |
 | `release/vX.Y.Z` | Pre-release stabilization. Cut from `main`, deploys to staging. |
 
 ## Tags
