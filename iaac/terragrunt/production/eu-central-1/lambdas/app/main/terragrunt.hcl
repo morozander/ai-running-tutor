@@ -47,16 +47,19 @@ dependency "s3" {
     bucket_arn = {
       "media" = "arn:aws:s3:::test-bucket"
     }
+    bucket_name = {
+      "media" = "test-bucket"
+    }
   }
 }
 
 dependency "rds" {
   config_path = "../../../rds-aurora"
   mock_outputs = {
-    db_instance_master_user_secret_arn = "arn:aws:secretsmanager:eu-central-1:083915485705:secret:rds-12345678901234567890123456789012"
-    db_instance_address                = "test-db.example.com"
-    db_instance_port                   = 3306
-    db_name                            = "test-db"
+    cluster_master_user_secret_arn = "arn:aws:secretsmanager:eu-central-1:083915485705:secret:rds-12345678901234567890123456789012"
+    cluster_endpoint               = "test-db.cluster-mock.eu-central-1.rds.amazonaws.com"
+    cluster_port                   = 5432
+    cluster_database_name          = "test_db"
   }
 }
 
@@ -118,7 +121,7 @@ inputs = merge(
     # Use this param if you use RDS database proviisoned by rds-aurora module otherwise define values in  "lambda/main" secret yourself
     rds_secrets_manager_secret_id = dependency.rds.outputs.cluster_master_user_secret_arn
     rds_database_connection = {
-      host     = dependency.rds.outputs.cluster_reader_endpoint
+      host     = dependency.rds.outputs.cluster_endpoint # writer: the app and migrations both write
       port     = dependency.rds.outputs.cluster_port
       database = dependency.rds.outputs.cluster_database_name
     }
@@ -133,6 +136,8 @@ inputs = merge(
     schedulers           = {}
 
     environment_variables = {
+      # Deployed code always runs production semantics (introspection off, masked errors, strict webhook auth).
+      NODE_ENV             = "production"
       COGNITO_USER_POOL_ID = dependency.cognito.outputs.id
       COGNITO_CLIENT_ID    = dependency.cognito.outputs.client_ids[0]
       S3_BUCKET            = dependency.s3.outputs.bucket_name["media"]

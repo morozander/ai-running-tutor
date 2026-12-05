@@ -65,6 +65,11 @@ export class LoginService implements OnModuleInit {
    *
    * Uses USER_PASSWORD_AUTH flow which requires the app client to have
    * ALLOW_USER_PASSWORD_AUTH enabled in Cognito.
+   *
+   * NOTE: the deployed app clients (iaac/terragrunt/<env>/eu-central-1/cognito)
+   * do NOT enable ALLOW_USER_PASSWORD_AUTH, so this mutation is rejected by
+   * Cognito there. Web and mobile sign in through Amplify (SRP) instead. Kept
+   * deliberately; enable the flow on the app client before relying on it.
    */
   async login(input: LoginInput): Promise<LoginResponse> {
     if (!this.client || !this.config) {

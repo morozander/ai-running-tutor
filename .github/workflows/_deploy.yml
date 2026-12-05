@@ -138,15 +138,7 @@ jobs:
           pnpm config set store-dir "${GITHUB_WORKSPACE}/.pnpm-store"
           env | grep '^VITE_' | sort > .env
           pnpm install --frozen-lockfile --ignore-scripts
-          # codegen loads the schema from the live API; retry to ride out a
-          # freshly-deployed Lambda's cold-start 503 (Service Unavailable).
-          codegen_ok=false
-          for i in 1 2 3 4 5 6; do
-            if pnpm run codegen; then codegen_ok=true; break; fi
-            echo "codegen attempt $i failed (API warming up?), retrying in 15s..."
-            sleep 15
-          done
-          [ "$codegen_ok" = true ] || { echo "codegen failed after retries"; exit 1; }
+          pnpm run codegen
           pnpm run build
       - uses: actions/upload-artifact@v4
         with:

@@ -13,10 +13,10 @@ Amplify v6 (Gen 2) expects a `ResourcesConfig` object with nested keys (`Auth.Co
 All values are read from Vite environment variables at build time (`import.meta.env.VITE_*`). Set them in your `.env` (see `.env.example`):
 
 ```
-VITE_AWS_REGION=eu-west-1
-VITE_AWS_USER_POOL_ID=eu-west-1_XXXXXXXXX
+VITE_AWS_REGION=eu-central-1
+VITE_AWS_USER_POOL_ID=eu-central-1_XXXXXXXXX
 VITE_AWS_USER_POOL_WEB_CLIENT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxx
-VITE_APP_API_URL=https://xxxxxxxxxx.appsync-api.eu-west-1.amazonaws.com/xxx
+VITE_APP_API_URL=https://xxxxxxxxxx.execute-api.eu-central-1.amazonaws.com/api/v1
 ```
 
 The exported config uses the Gen 2 `ResourcesConfig` shape:

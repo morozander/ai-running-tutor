@@ -31,7 +31,8 @@
     "db:schema:update": "mikro-orm schema:update --run",
     "db:seed": "mikro-orm seeder:run",
     "prepare": "lefthook install",
-    "create:domain": "ts-node scripts/generate-domain.ts"
+    "create:domain": "ts-node scripts/generate-domain.ts",
+    "schema:generate": "ts-node -r tsconfig-paths/register scripts/generate-schema.ts"
   },
   "dependencies": {
     "@apollo/server": "^5.5.1",

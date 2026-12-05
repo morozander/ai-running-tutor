@@ -20,7 +20,7 @@ export default registerAs<CognitoConfig>(COGNITO_CONFIG_KEY, () => ({
   userPoolId: process.env.COGNITO_USER_POOL_ID || '',
   clientId: process.env.COGNITO_CLIENT_ID || '',
   clientSecret: process.env.COGNITO_CLIENT_SECRET || undefined,
-  region: process.env.AWS_REGION || 'us-east-1',
+  region: process.env.AWS_REGION || 'eu-central-1',
   webhookSecret: process.env.WEBHOOK_SECRET || undefined,
   webhookAllowUnverified: process.env.WEBHOOK_ALLOW_UNVERIFIED === 'true',
 }));

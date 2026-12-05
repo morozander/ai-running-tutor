@@ -12,7 +12,7 @@ export interface S3Config {
 export const S3_CONFIG_KEY = 's3';
 
 export default registerAs<S3Config>(S3_CONFIG_KEY, () => ({
-  region: process.env.AWS_REGION || 'us-east-1',
+  region: process.env.AWS_REGION || 'eu-central-1',
   bucket: process.env.S3_BUCKET || '',
   accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
   secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',

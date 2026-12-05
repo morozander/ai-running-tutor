@@ -95,6 +95,10 @@ callback_urls = [
 - Option A: Add to Terragrunt (recommended)
 - Option B: Deploy separately and remove dependencies
 
+#### Secret values (`lambda/be` in Secrets Manager)
+Fill its JSON by hand per environment; the backend reads its keys as env vars.
+- [ ] `WEBHOOK_SECRET` (random, e.g. `openssl rand -hex 32`): the backend verifies it on `/webhooks/cognito/user-confirmed`, and the Cognito post-confirmation trigger reads the same key from this secret at runtime. If it is missing, confirmed users never get a database row.
+
 ### 4. VPC Configuration
 - [ ] Review VPC CIDR in `iaac/dev/eu-central-1/vpc/terragrunt.hcl`
 - [ ] Adjust subnet counts if needed

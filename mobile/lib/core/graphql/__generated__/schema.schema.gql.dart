@@ -68,6 +68,52 @@ abstract class GLoginInput implements Built<GLoginInput, GLoginInputBuilder> {
       _i1.serializers.deserializeWith(GLoginInput.serializer, json);
 }
 
+abstract class GPresignedDownloadUrlInput
+    implements
+        Built<GPresignedDownloadUrlInput, GPresignedDownloadUrlInputBuilder> {
+  GPresignedDownloadUrlInput._();
+
+  factory GPresignedDownloadUrlInput([
+    void Function(GPresignedDownloadUrlInputBuilder b) updates,
+  ]) = _$GPresignedDownloadUrlInput;
+
+  String get key;
+  static Serializer<GPresignedDownloadUrlInput> get serializer =>
+      _$gPresignedDownloadUrlInputSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+    GPresignedDownloadUrlInput.serializer,
+    this,
+  ) as Map<String, dynamic>);
+
+  static GPresignedDownloadUrlInput? fromJson(Map<String, dynamic> json) => _i1
+      .serializers
+      .deserializeWith(GPresignedDownloadUrlInput.serializer, json);
+}
+
+abstract class GPresignedUploadUrlInput
+    implements
+        Built<GPresignedUploadUrlInput, GPresignedUploadUrlInputBuilder> {
+  GPresignedUploadUrlInput._();
+
+  factory GPresignedUploadUrlInput([
+    void Function(GPresignedUploadUrlInputBuilder b) updates,
+  ]) = _$GPresignedUploadUrlInput;
+
+  String get contentType;
+  String? get folder;
+  static Serializer<GPresignedUploadUrlInput> get serializer =>
+      _$gPresignedUploadUrlInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GPresignedUploadUrlInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GPresignedUploadUrlInput? fromJson(Map<String, dynamic> json) => _i1
+      .serializers
+      .deserializeWith(GPresignedUploadUrlInput.serializer, json);
+}
+
 abstract class GRefreshTokenInput
     implements Built<GRefreshTokenInput, GRefreshTokenInputBuilder> {
   GRefreshTokenInput._();
