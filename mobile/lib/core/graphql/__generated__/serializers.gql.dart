@@ -11,10 +11,13 @@ import 'package:running_tutor/core/graphql/__generated__/schema.schema.gql.dart'
     show
         GAboutYouInput,
         GDateTime,
+        GGoalInput,
+        GGoalTrack,
         GMissingFact,
         GOnboardingState,
         GPresignedDownloadUrlInput,
         GPresignedUploadUrlInput,
+        GRaceDistance,
         GUserRole;
 import 'package:running_tutor/features/home/data/__generated__/me.data.gql.dart'
     show GMeData, GMeData_me;
@@ -31,6 +34,8 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
 @SerializersFor([
   GAboutYouInput,
   GDateTime,
+  GGoalInput,
+  GGoalTrack,
   GMeData,
   GMeData_me,
   GMeReq,
@@ -39,6 +44,7 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   GOnboardingState,
   GPresignedDownloadUrlInput,
   GPresignedUploadUrlInput,
+  GRaceDistance,
   GUserRole,
 ])
 final Serializers serializers = _serializersBuilder.build();

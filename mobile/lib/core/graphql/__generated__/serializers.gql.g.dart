@@ -11,6 +11,8 @@ Serializers _$serializers =
           ..add(FetchPolicy.serializer)
           ..add(GAboutYouInput.serializer)
           ..add(GDateTime.serializer)
+          ..add(GGoalInput.serializer)
+          ..add(GGoalTrack.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
           ..add(GMeReq.serializer)
@@ -19,6 +21,7 @@ Serializers _$serializers =
           ..add(GOnboardingState.serializer)
           ..add(GPresignedDownloadUrlInput.serializer)
           ..add(GPresignedUploadUrlInput.serializer)
+          ..add(GRaceDistance.serializer)
           ..add(GUserRole.serializer))
         .build();
 

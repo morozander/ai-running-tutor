@@ -12,6 +12,21 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input GoalInput {
+  """YYYY-MM-DD, after today"""
+  goalDate: String
+  goalTrack: GoalTrack!
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
+}
+
+"""The runner's current intent"""
+enum GoalTrack {
+  FINISH_LINE
+  LONGEVITY
+  PERFORMANCE
+}
+
 """A required fact the runner has not given yet"""
 enum MissingFact {
   AVAILABILITY
@@ -31,6 +46,9 @@ type Mutation {
 
   """Save the About you step of onboarding"""
   saveAboutYou(input: AboutYouInput!): Onboarding!
+
+  """Save the Goal step of onboarding"""
+  saveGoal(input: GoalInput!): Onboarding!
 }
 
 type Onboarding {
@@ -82,12 +100,26 @@ type Query {
   user(id: ID!): User!
 }
 
+"""A race distance"""
+enum RaceDistance {
+  FIVE_K
+  HALF_MARATHON
+  MARATHON
+  TEN_K
+}
+
 type RunnerProfile {
   createdAt: DateTime!
 
   """YYYY-MM-DD"""
   dateOfBirth: String
+
+  """YYYY-MM-DD"""
+  goalDate: String
+  goalTrack: GoalTrack
   id: ID!
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
   updatedAt: DateTime!
 }
 
