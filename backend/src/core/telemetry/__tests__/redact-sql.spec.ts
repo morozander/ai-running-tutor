@@ -8,4 +8,12 @@ describe('redactSqlLiterals', () => {
       `insert into "runner_profiles" ("id", "date_of_birth", "note", "bpm") values (?, ?, ?, ?) returning "u0"."id", $1`,
     );
   });
+
+  it('replaces booleans too, and keeps the words where they are names', () => {
+    const statement = `update "runner_profiles" set "has_heart_rate_monitor" = true, "is_false" = FALSE, "true" = false where "u0"."true_up" is null`;
+
+    expect(redactSqlLiterals(statement)).toBe(
+      `update "runner_profiles" set "has_heart_rate_monitor" = ?, "is_false" = ?, "true" = ? where "u0"."true_up" is null`,
+    );
+  });
 });
