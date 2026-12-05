@@ -7,14 +7,14 @@ import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 import 'package:ferry_exec/ferry_exec.dart' as _i1;
 import 'package:gql_exec/gql_exec.dart' as _i4;
+import 'package:running_tutor/core/account/__generated__/me.ast.gql.dart'
+    as _i5;
+import 'package:running_tutor/core/account/__generated__/me.data.gql.dart'
+    as _i2;
+import 'package:running_tutor/core/account/__generated__/me.var.gql.dart'
+    as _i3;
 import 'package:running_tutor/core/graphql/__generated__/serializers.gql.dart'
     as _i6;
-import 'package:running_tutor/features/home/data/__generated__/me.ast.gql.dart'
-    as _i5;
-import 'package:running_tutor/features/home/data/__generated__/me.data.gql.dart'
-    as _i2;
-import 'package:running_tutor/features/home/data/__generated__/me.var.gql.dart'
-    as _i3;
 
 part 'me.req.gql.g.dart';
 

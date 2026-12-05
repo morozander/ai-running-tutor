@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/widgets/form_error_text.dart';
+import '../../../core/widgets/submit_button.dart';
 import 'auth_error_message.dart';
 import 'auth_navigation.dart';
 import 'auth_validators.dart';
-import 'auth_widgets.dart';
 import 'confirm_sign_up_controller.dart';
 import 'pending_account.dart';
 
@@ -133,7 +134,7 @@ class _ConfirmSignUpScreenState extends ConsumerState<ConfirmSignUpScreen> {
                     ),
                     if (formError != null) ...[
                       const SizedBox(height: 16),
-                      AuthErrorText(formError),
+                      FormErrorText(formError),
                     ],
                     const SizedBox(height: 24),
                     SubmitButton(

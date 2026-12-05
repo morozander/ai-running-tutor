@@ -20,14 +20,25 @@ Serializers _$serializers =
           ..add(GHealthInput.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
+          ..add(GMeData_me_onboarding.serializer)
+          ..add(GMeData_me_onboarding_profile.serializer)
           ..add(GMeReq.serializer)
           ..add(GMeVars.serializer)
           ..add(GMissingFact.serializer)
+          ..add(GOnboardingFieldsData.serializer)
+          ..add(GOnboardingFieldsData_profile.serializer)
+          ..add(GOnboardingFieldsReq.serializer)
+          ..add(GOnboardingFieldsVars.serializer)
           ..add(GOnboardingState.serializer)
           ..add(GPresignedDownloadUrlInput.serializer)
           ..add(GPresignedUploadUrlInput.serializer)
           ..add(GRaceDistance.serializer)
           ..add(GRunningNowInput.serializer)
+          ..add(GSaveAboutYouData.serializer)
+          ..add(GSaveAboutYouData_saveAboutYou.serializer)
+          ..add(GSaveAboutYouData_saveAboutYou_profile.serializer)
+          ..add(GSaveAboutYouReq.serializer)
+          ..add(GSaveAboutYouVars.serializer)
           ..add(GUserRole.serializer)
           ..add(GWeekday.serializer)
           ..addBuilderFactory(
@@ -35,6 +46,18 @@ Serializers _$serializers =
               const FullType(GAvailabilityDayInput),
             ]),
             () => ListBuilder<GAvailabilityDayInput>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(GMissingFact)]),
+            () => ListBuilder<GMissingFact>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(GMissingFact)]),
+            () => ListBuilder<GMissingFact>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(GMissingFact)]),
+            () => ListBuilder<GMissingFact>(),
           )
           ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(String)]),

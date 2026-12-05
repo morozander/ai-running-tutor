@@ -1,0 +1,8 @@
+fragment OnboardingFields on Onboarding {
+  state
+  missingFacts
+  profile {
+    id
+    dateOfBirth
+  }
+}
