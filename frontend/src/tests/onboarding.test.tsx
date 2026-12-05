@@ -96,6 +96,46 @@ describe("the onboarding gate", () => {
     expect(router.state.location.pathname).toBe("/onboarding/about-you")
   })
 
+  it.each(["/", "/blog", "/blog/first-post", "/403", "/404"])("sends a new runner from the public page %s to onboarding too", async path => {
+    serve(NEW_RUNNER)
+
+    const { router } = await renderApp(path)
+
+    expect(await heading("About you")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/onboarding/about-you")
+  })
+
+  it.each([
+    ["/", "Home page"],
+    ["/blog", "Blog page"],
+    ["/blog/first-post", "Post page"],
+    ["/403", "403"],
+    ["/404", "404"],
+  ])("leaves a runner who finished on the public page %s", async (path, title) => {
+    serve(completedOnboarding())
+
+    const { router } = await renderApp(path)
+
+    expect(await heading(title)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(path)
+  })
+
+  it.each([
+    ["/", "Home page"],
+    ["/blog", "Blog page"],
+    ["/blog/first-post", "Post page"],
+    ["/403", "403"],
+    ["/404", "404"],
+  ])("shows %s to a signed-out visitor without asking who they are", async (path, title) => {
+    amplify.getCurrentUser.mockRejectedValue(new Error("not signed in"))
+
+    const { router } = await renderApp(path)
+
+    expect(await heading(title)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(path)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it("takes a runner who has just signed in to onboarding", async () => {
     serve(NEW_RUNNER)
     amplify.getCurrentUser.mockRejectedValue(new Error("not signed in"))
