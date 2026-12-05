@@ -1,11 +1,13 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
-import { Entity, OneToOne, Property } from '@mikro-orm/core';
+import { Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
 import { User } from '@modules/domain/user/entities/user.entity';
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { BaseEntity } from '@shared/database/base.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
+import { aimsAtRace, aimsAtTime, GoalTrack } from './goal-track';
 import { MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
 import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
+import { assertRaceTime, RaceDistance } from './race-distance';
 
 const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
 const ADULT_AGE = 18;
@@ -29,7 +31,17 @@ const REQUIRED_FACTS: readonly RequiredFact[] = [
 
   { fact: MissingFact.CURRENT_PAIN, isMissing: notRecorded },
 
-  { fact: MissingFact.GOAL_TRACK, isMissing: notRecorded },
+  { fact: MissingFact.GOAL_TRACK, isMissing: (profile) => !profile.goalTrack },
+
+  {
+    fact: MissingFact.RACE_DISTANCE,
+    isMissing: (profile) => aimsAtRace(profile.goalTrack) && !profile.raceDistance,
+  },
+
+  {
+    fact: MissingFact.TARGET_TIME,
+    isMissing: (profile) => aimsAtTime(profile.goalTrack) && !profile.targetTimeSeconds,
+  },
 ];
 
 /**
@@ -50,6 +62,22 @@ export class RunnerProfile extends BaseEntity {
   @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
   @Property({ type: 'date', nullable: true })
   dateOfBirth?: string;
+
+  @Field(() => GoalTrack, { nullable: true })
+  @Enum({ items: () => GoalTrack, nullable: true })
+  goalTrack?: GoalTrack | null;
+
+  @Field(() => RaceDistance, { nullable: true })
+  @Enum({ items: () => RaceDistance, nullable: true })
+  raceDistance?: RaceDistance | null;
+
+  @Field(() => Int, { nullable: true })
+  @Property({ type: 'integer', nullable: true })
+  targetTimeSeconds?: number | null;
+
+  @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
+  @Property({ type: 'date', nullable: true })
+  goalDate?: string | null;
 
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
@@ -94,6 +122,39 @@ export class RunnerProfile extends BaseEntity {
     this.dateOfBirth = dateOfBirth;
   }
 
+  /** Replaces the goal. Answers the chosen track does not use are dropped unread. */
+  saveGoal(
+    input: {
+      goalTrack: GoalTrack;
+      raceDistance?: RaceDistance | null;
+      targetTimeSeconds?: number | null;
+      goalDate?: string | null;
+    },
+    now: Date,
+  ): void {
+    this.assertAccepts(OnboardingStep.GOAL, now);
+    const { goalTrack } = input;
+    const raceDistance = aimsAtRace(goalTrack) ? (input.raceDistance ?? null) : null;
+    const targetTimeSeconds = aimsAtTime(goalTrack) ? (input.targetTimeSeconds ?? null) : null;
+    const goalDate = aimsAtRace(goalTrack) ? (input.goalDate?.trim() ?? null) : null;
+
+    if (targetTimeSeconds !== null) {
+      if (!raceDistance) {
+        throw new DomainValidationException('A target time needs a race distance', 'raceDistance');
+      }
+      assertRaceTime(raceDistance, targetTimeSeconds, {
+        field: 'targetTimeSeconds',
+        label: 'Target time',
+      });
+    }
+    if (goalDate !== null) RunnerProfile.validateGoalDate(goalDate, now);
+
+    this.goalTrack = goalTrack;
+    this.raceDistance = raceDistance;
+    this.targetTimeSeconds = targetTimeSeconds;
+    this.goalDate = goalDate;
+  }
+
   private isUnder18(now: Date): boolean {
     if (!this.dateOfBirth) return false;
     return toCalendarDate(now) < addYears(this.dateOfBirth, ADULT_AGE);
@@ -111,6 +172,15 @@ export class RunnerProfile extends BaseEntity {
         `Date of birth must be from ${EARLIEST_DATE_OF_BIRTH} up to today`,
         'dateOfBirth',
       );
+    }
+  }
+
+  private static validateGoalDate(value: string, now: Date): void {
+    if (!isCalendarDate(value)) {
+      throw new DomainValidationException('Goal date must be a date as YYYY-MM-DD', 'goalDate');
+    }
+    if (value <= toCalendarDate(now)) {
+      throw new DomainValidationException('Goal date must be after today', 'goalDate');
     }
   }
 }

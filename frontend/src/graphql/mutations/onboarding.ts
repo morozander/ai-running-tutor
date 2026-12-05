@@ -10,3 +10,12 @@ export const SAVE_ABOUT_YOU = gql`
     }
   }
 `
+
+export const SAVE_GOAL = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveGoal($input: GoalInput!) {
+    saveGoal(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
