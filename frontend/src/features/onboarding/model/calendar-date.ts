@@ -1,6 +1,4 @@
-/** `date` as `YYYY-MM-DD` on the runner's own calendar, the form date inputs use. */
-export function toCalendarDate(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-  return `${date.getFullYear()}-${month}-${day}`
+/** `instant` as `YYYY-MM-DD` in UTC, the calendar the server judges dates by. */
+export function toCalendarDate(instant: Date): string {
+  return instant.toISOString().slice(0, 10)
 }

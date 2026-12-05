@@ -52,11 +52,11 @@ const press = (name: string) => fireEvent.click(screen.getByRole("button", { nam
 const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }))
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
-/** `days` from today, on the runner's own calendar. */
-function localDate(days: number) {
+/** `days` from today, on the UTC calendar the server judges dates by. */
+function utcDate(days: number) {
   const date = new Date()
-  date.setDate(date.getDate() + days)
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-")
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
 }
 
 async function openGoal(...saves: Reply[]) {
@@ -112,7 +112,7 @@ describe("the Goal step", () => {
   })
 
   it("saves a target time in seconds with its date, and Back shows the saved goal", async () => {
-    const goalDate = localDate(1)
+    const goalDate = utcDate(1)
     const goal = { goalTrack: "PERFORMANCE" as const, raceDistance: "MARATHON" as const, targetTimeSeconds: 12_605, goalDate }
     await openGoal(saved(goal))
 
@@ -140,7 +140,7 @@ describe("the Goal step", () => {
     choose("Run a target time")
     fill("Race distance", "FIVE_K")
     fill("Target time (h:mm:ss)", "0:00:01")
-    fill("Race or time-trial date (optional)", localDate(-1))
+    fill("Race or time-trial date (optional)", utcDate(-1))
     choose("Keep a running habit")
     press("Continue")
 
@@ -217,8 +217,8 @@ describe("the Goal step", () => {
   })
 
   it.each([
-    ["today", localDate(0)],
-    ["a day gone by", localDate(-1)],
+    ["today", utcDate(0)],
+    ["a day gone by", utcDate(-1)],
   ])("holds back %s as a goal date", async (_case, date) => {
     await openGoal()
 

@@ -59,11 +59,11 @@ const press = (name: string) => fireEvent.click(screen.getByRole("button", { nam
 const dateOfBirthField = () => screen.getByLabelText("Date of birth")
 const typeDateOfBirth = (value: string) => fireEvent.change(dateOfBirthField(), { target: { value } })
 
-/** `days` from today, on the runner's own calendar. */
-function localDate(days: number) {
+/** `days` from today, on the UTC calendar the server judges dates by. */
+function utcDate(days: number) {
   const date = new Date()
-  date.setDate(date.getDate() + days)
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-")
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
 }
 
 beforeEach(() => {
@@ -220,7 +220,7 @@ describe("the wizard", () => {
   it.each([
     ["nothing", "", "Enter your date of birth."],
     ["a date before 1900", "1899-12-31", "Date of birth must be from 1900-01-01 up to today."],
-    ["a date after today", localDate(1), "Date of birth must be from 1900-01-01 up to today."],
+    ["a date after today", utcDate(1), "Date of birth must be from 1900-01-01 up to today."],
   ])("holds back %s, with the rule beside the field", async (_case, value, message) => {
     serve(NEW_RUNNER)
     await renderApp("/onboarding")
@@ -236,7 +236,7 @@ describe("the wizard", () => {
 
   it.each([
     ["1900-01-01", "1900-01-01"],
-    ["today", localDate(0)],
+    ["today", utcDate(0)],
   ])("accepts %s as a date of birth", async (_case, value) => {
     serve(NEW_RUNNER, saved(ABOUT_YOU_SAVED))
     await renderApp("/onboarding")
