@@ -289,7 +289,7 @@ void main() {
         'Date of birth must be a date as YYYY-MM-DD.',
       ),
       ('a date before 1900', '1899-12-31', dateOfBirthRange),
-      ('a date after today', localDate(1), dateOfBirthRange),
+      ('a date after today', utcDate(1), dateOfBirthRange),
     ]) {
       appTest('holds back $name, with the rule beside the field', (
         tester,
@@ -308,7 +308,7 @@ void main() {
 
     for (final (name, value) in [
       ('1900-01-01', '1900-01-01'),
-      ('today', localDate(0)),
+      ('today', utcDate(0)),
     ]) {
       appTest('accepts $name as a date of birth', (tester, auth, api) async {
         api

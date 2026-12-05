@@ -334,10 +334,10 @@ Finder errorBeside(String label, String message) =>
 String typed(WidgetTester tester, String label) =>
     tester.widget<TextField>(textField(label)).controller!.text;
 
-/// `days` from today, on the runner's own calendar.
-String localDate(int days) {
-  final now = DateTime.now();
-  final date = DateTime(now.year, now.month, now.day + days);
+/// `days` from today, on the UTC calendar the server judges dates by.
+String utcDate(int days) {
+  final now = DateTime.now().toUtc();
+  final date = DateTime.utc(now.year, now.month, now.day + days);
   return date.toIso8601String().substring(0, 10);
 }
 

@@ -2,6 +2,8 @@
 // `frontend/src/features/onboarding/schemas`, and the server's limits. Each
 // returns null for a valid value.
 
+import 'package:clock/clock.dart';
+
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
 import 'distance.dart';
 import 'race.dart';
@@ -14,6 +16,9 @@ final _calendarDate = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 String _toCalendarDate(DateTime date) =>
     date.toIso8601String().substring(0, 10);
 
+/// The date in UTC, the calendar the server judges dates by.
+String _today() => _toCalendarDate(clock.now().toUtc());
+
 /// True for a well-formed date that exists: `2001-02-29` does not.
 bool _isCalendarDate(String value) {
   if (!_calendarDate.hasMatch(value)) return false;
@@ -21,7 +26,6 @@ bool _isCalendarDate(String value) {
   return date != null && _toCalendarDate(date) == value;
 }
 
-/// "Today" is the date on the runner's own calendar.
 String? validateDateOfBirth(String? value) {
   final date = value?.trim() ?? '';
   if (date.isEmpty) return 'Enter your date of birth.';
@@ -29,7 +33,7 @@ String? validateDateOfBirth(String? value) {
     return 'Date of birth must be a date as YYYY-MM-DD.';
   }
   if (date.compareTo(_earliestDateOfBirth) < 0 ||
-      date.compareTo(_toCalendarDate(DateTime.now())) > 0) {
+      date.compareTo(_today()) > 0) {
     return 'Date of birth must be from $_earliestDateOfBirth up to today.';
   }
   return null;
@@ -143,8 +147,7 @@ String? validateCooperResult(String? value) {
       : null;
 }
 
-bool _isStillToCome(String date) =>
-    date.compareTo(_toCalendarDate(DateTime.now())) > 0;
+bool _isStillToCome(String date) => date.compareTo(_today()) > 0;
 
 /// A past race is left blank altogether, or given whole: [raceGiven] is true once
 /// any of its answers is.
@@ -206,7 +209,7 @@ String? validateGoalDate(String? value) {
   final date = value?.trim() ?? '';
   if (date.isEmpty) return null;
   if (!_isCalendarDate(date)) return 'Goal date must be a date as YYYY-MM-DD.';
-  if (date.compareTo(_toCalendarDate(DateTime.now())) <= 0) {
+  if (date.compareTo(_today()) <= 0) {
     return 'Goal date must be after today.';
   }
   return null;

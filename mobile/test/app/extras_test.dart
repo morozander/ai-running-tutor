@@ -80,7 +80,7 @@ void main() {
   });
 
   appTest('saves every extra, then finishes', (tester, auth, api) async {
-    final today = localDate(0);
+    final today = utcDate(0);
     await _open(tester, auth, api, _available);
     _accept(api);
 
@@ -301,7 +301,7 @@ void main() {
     ),
     (
       'a past race still to come',
-      {pastDate: localDate(1)},
+      {pastDate: utcDate(1)},
       pastDate,
       'Past race date must be today or earlier.',
     ),
@@ -347,7 +347,7 @@ void main() {
       ),
       (
         'a $dateField still to come',
-        {dateField: localDate(1)},
+        {dateField: utcDate(1)},
         dateField,
         'The date must be today or earlier.',
       ),
@@ -404,7 +404,7 @@ void main() {
       auth,
       api,
     ) async {
-      final today = localDate(0);
+      final today = utcDate(0);
       await _open(tester, auth, api);
       _accept(api);
 

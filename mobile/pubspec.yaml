@@ -9,6 +9,8 @@ environment:
 dependencies:
   amplify_auth_cognito: ^2.16.0
   amplify_flutter: ^2.16.0
+  # "Today" is read through it, so tests can set the date.
+  clock: ^1.1.2
   ferry: ^0.16.1+2
   flutter:
     sdk: flutter

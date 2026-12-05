@@ -81,7 +81,7 @@ void main() {
 
   appTest('saves a target time in seconds with its date, and Back shows the '
       'saved goal', (tester, auth, api) async {
-    final date = localDate(1);
+    final date = utcDate(1);
     await _open(tester, auth, api);
     api.saveReplies.add(
       _goalSaved({
@@ -128,7 +128,7 @@ void main() {
     await choose(tester, targetATime);
     await choose(tester, '5K');
     await fill(tester, targetTime, '0:00:01');
-    await fill(tester, trialDate, localDate(-1));
+    await fill(tester, trialDate, utcDate(-1));
     await choose(tester, keepAHabit);
     await press(tester, 'Continue');
 
@@ -260,8 +260,8 @@ void main() {
   }
 
   for (final (name, date, message) in [
-    ('today', localDate(0), 'Goal date must be after today.'),
-    ('a day gone by', localDate(-1), 'Goal date must be after today.'),
+    ('today', utcDate(0), 'Goal date must be after today.'),
+    ('a day gone by', utcDate(-1), 'Goal date must be after today.'),
     (
       'something that is not a date',
       '2030-02-30',
