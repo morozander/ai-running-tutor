@@ -9,6 +9,8 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 **Status:** ready-for-human
 
 - [ ] Before starting: on dev, a fresh sign-up via web and phone creates the user row through `me`.
+- [ ] On dev, a forced session refresh is proven on web and on phone (cognito-local can't refresh).
+- [ ] On dev, resending the confirmation code is proven (cognito-local can't resend).
 - [ ] The auto-confirm pre-sign-up and the post-confirmation triggers are unwired and their Lambdas removed; the custom-message trigger stays.
 - [ ] The webhook controller, its config and secret usage are removed.
 - [ ] Backend rule examples that point at the webhook (architecture, background-work, feature-modules, exceptions, auth) get new references; adapters re-synced.
