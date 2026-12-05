@@ -11,6 +11,11 @@ export const ONBOARDING_FIELDS = gql`
     profile {
       id
       dateOfBirth
+      injuryHistory {
+        noPastInjuries
+        injuries
+      }
+      currentPain
     }
   }
 `
