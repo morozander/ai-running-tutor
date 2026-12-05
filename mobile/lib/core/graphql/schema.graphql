@@ -2,14 +2,52 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AboutYouInput {
+  """YYYY-MM-DD"""
+  dateOfBirth: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
 
+"""A required fact the runner has not given yet"""
+enum MissingFact {
+  AVAILABILITY
+  CURRENT_PAIN
+  DATE_OF_BIRTH
+  GOAL_TRACK
+  INJURY_HISTORY
+  LONGEST_EASY_TIME
+  RACE_DISTANCE
+  TARGET_TIME
+  WEEKLY_VOLUME
+}
+
 type Mutation {
   """Generate a presigned URL for uploading a file directly to S3"""
   getPresignedUploadUrl(input: PresignedUploadUrlInput!): PresignedUploadUrlResponse!
+
+  """Save the About you step of onboarding"""
+  saveAboutYou(input: AboutYouInput!): Onboarding!
+}
+
+type Onboarding {
+  missingFacts: [MissingFact!]!
+
+  """Null while not started"""
+  profile: RunnerProfile
+  state: OnboardingState!
+}
+
+"""Where an account stands in onboarding"""
+enum OnboardingState {
+  COMPLETE
+  IN_PROGRESS
+  NOT_STARTED
+  SHARP_PAIN
+  UNDER_18
 }
 
 input PresignedDownloadUrlInput {
@@ -44,6 +82,15 @@ type Query {
   user(id: ID!): User!
 }
 
+type RunnerProfile {
+  createdAt: DateTime!
+
+  """YYYY-MM-DD"""
+  dateOfBirth: String
+  id: ID!
+  updatedAt: DateTime!
+}
+
 type User {
   createdAt: DateTime!
   email: String!
@@ -52,6 +99,9 @@ type User {
   id: ID!
   lastLoginAt: DateTime
   lastName: String
+
+  """Readable by the account itself only"""
+  onboarding: Onboarding!
   role: UserRole!
   updatedAt: DateTime!
 }

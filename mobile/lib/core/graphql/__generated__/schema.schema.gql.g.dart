@@ -6,6 +6,115 @@ part of 'schema.schema.gql.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const GMissingFact _$gMissingFactAVAILABILITY = const GMissingFact._(
+  'AVAILABILITY',
+);
+const GMissingFact _$gMissingFactCURRENT_PAIN = const GMissingFact._(
+  'CURRENT_PAIN',
+);
+const GMissingFact _$gMissingFactDATE_OF_BIRTH = const GMissingFact._(
+  'DATE_OF_BIRTH',
+);
+const GMissingFact _$gMissingFactGOAL_TRACK = const GMissingFact._(
+  'GOAL_TRACK',
+);
+const GMissingFact _$gMissingFactINJURY_HISTORY = const GMissingFact._(
+  'INJURY_HISTORY',
+);
+const GMissingFact _$gMissingFactLONGEST_EASY_TIME = const GMissingFact._(
+  'LONGEST_EASY_TIME',
+);
+const GMissingFact _$gMissingFactRACE_DISTANCE = const GMissingFact._(
+  'RACE_DISTANCE',
+);
+const GMissingFact _$gMissingFactTARGET_TIME = const GMissingFact._(
+  'TARGET_TIME',
+);
+const GMissingFact _$gMissingFactWEEKLY_VOLUME = const GMissingFact._(
+  'WEEKLY_VOLUME',
+);
+
+GMissingFact _$gMissingFactValueOf(String name) {
+  switch (name) {
+    case 'AVAILABILITY':
+      return _$gMissingFactAVAILABILITY;
+    case 'CURRENT_PAIN':
+      return _$gMissingFactCURRENT_PAIN;
+    case 'DATE_OF_BIRTH':
+      return _$gMissingFactDATE_OF_BIRTH;
+    case 'GOAL_TRACK':
+      return _$gMissingFactGOAL_TRACK;
+    case 'INJURY_HISTORY':
+      return _$gMissingFactINJURY_HISTORY;
+    case 'LONGEST_EASY_TIME':
+      return _$gMissingFactLONGEST_EASY_TIME;
+    case 'RACE_DISTANCE':
+      return _$gMissingFactRACE_DISTANCE;
+    case 'TARGET_TIME':
+      return _$gMissingFactTARGET_TIME;
+    case 'WEEKLY_VOLUME':
+      return _$gMissingFactWEEKLY_VOLUME;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GMissingFact> _$gMissingFactValues = BuiltSet<GMissingFact>(
+  const <GMissingFact>[
+    _$gMissingFactAVAILABILITY,
+    _$gMissingFactCURRENT_PAIN,
+    _$gMissingFactDATE_OF_BIRTH,
+    _$gMissingFactGOAL_TRACK,
+    _$gMissingFactINJURY_HISTORY,
+    _$gMissingFactLONGEST_EASY_TIME,
+    _$gMissingFactRACE_DISTANCE,
+    _$gMissingFactTARGET_TIME,
+    _$gMissingFactWEEKLY_VOLUME,
+  ],
+);
+
+const GOnboardingState _$gOnboardingStateCOMPLETE = const GOnboardingState._(
+  'COMPLETE',
+);
+const GOnboardingState _$gOnboardingStateIN_PROGRESS = const GOnboardingState._(
+  'IN_PROGRESS',
+);
+const GOnboardingState _$gOnboardingStateNOT_STARTED = const GOnboardingState._(
+  'NOT_STARTED',
+);
+const GOnboardingState _$gOnboardingStateSHARP_PAIN = const GOnboardingState._(
+  'SHARP_PAIN',
+);
+const GOnboardingState _$gOnboardingStateUNDER_18 = const GOnboardingState._(
+  'UNDER_18',
+);
+
+GOnboardingState _$gOnboardingStateValueOf(String name) {
+  switch (name) {
+    case 'COMPLETE':
+      return _$gOnboardingStateCOMPLETE;
+    case 'IN_PROGRESS':
+      return _$gOnboardingStateIN_PROGRESS;
+    case 'NOT_STARTED':
+      return _$gOnboardingStateNOT_STARTED;
+    case 'SHARP_PAIN':
+      return _$gOnboardingStateSHARP_PAIN;
+    case 'UNDER_18':
+      return _$gOnboardingStateUNDER_18;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GOnboardingState> _$gOnboardingStateValues =
+    BuiltSet<GOnboardingState>(const <GOnboardingState>[
+      _$gOnboardingStateCOMPLETE,
+      _$gOnboardingStateIN_PROGRESS,
+      _$gOnboardingStateNOT_STARTED,
+      _$gOnboardingStateSHARP_PAIN,
+      _$gOnboardingStateUNDER_18,
+    ]);
+
 const GUserRole _$gUserRoleADMIN = const GUserRole._('ADMIN');
 const GUserRole _$gUserRoleUSER = const GUserRole._('USER');
 
@@ -24,11 +133,112 @@ final BuiltSet<GUserRole> _$gUserRoleValues = BuiltSet<GUserRole>(
   const <GUserRole>[_$gUserRoleADMIN, _$gUserRoleUSER],
 );
 
+Serializer<GAboutYouInput> _$gAboutYouInputSerializer =
+    _$GAboutYouInputSerializer();
+Serializer<GMissingFact> _$gMissingFactSerializer = _$GMissingFactSerializer();
+Serializer<GOnboardingState> _$gOnboardingStateSerializer =
+    _$GOnboardingStateSerializer();
 Serializer<GPresignedDownloadUrlInput> _$gPresignedDownloadUrlInputSerializer =
     _$GPresignedDownloadUrlInputSerializer();
 Serializer<GPresignedUploadUrlInput> _$gPresignedUploadUrlInputSerializer =
     _$GPresignedUploadUrlInputSerializer();
 Serializer<GUserRole> _$gUserRoleSerializer = _$GUserRoleSerializer();
+
+class _$GAboutYouInputSerializer
+    implements StructuredSerializer<GAboutYouInput> {
+  @override
+  final Iterable<Type> types = const [GAboutYouInput, _$GAboutYouInput];
+  @override
+  final String wireName = 'GAboutYouInput';
+
+  @override
+  Iterable<Object?> serialize(
+    Serializers serializers,
+    GAboutYouInput object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = <Object?>[
+      'dateOfBirth',
+      serializers.serialize(
+        object.dateOfBirth,
+        specifiedType: const FullType(String),
+      ),
+    ];
+
+    return result;
+  }
+
+  @override
+  GAboutYouInput deserialize(
+    Serializers serializers,
+    Iterable<Object?> serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GAboutYouInputBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case 'dateOfBirth':
+          result.dateOfBirth =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(String),
+                  )!
+                  as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GMissingFactSerializer implements PrimitiveSerializer<GMissingFact> {
+  @override
+  final Iterable<Type> types = const <Type>[GMissingFact];
+  @override
+  final String wireName = 'GMissingFact';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GMissingFact object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GMissingFact deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GMissingFact.valueOf(serialized as String);
+}
+
+class _$GOnboardingStateSerializer
+    implements PrimitiveSerializer<GOnboardingState> {
+  @override
+  final Iterable<Type> types = const <Type>[GOnboardingState];
+  @override
+  final String wireName = 'GOnboardingState';
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GOnboardingState object, {
+    FullType specifiedType = FullType.unspecified,
+  }) => object.name;
+
+  @override
+  GOnboardingState deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) => GOnboardingState.valueOf(serialized as String);
+}
 
 class _$GPresignedDownloadUrlInputSerializer
     implements StructuredSerializer<GPresignedDownloadUrlInput> {
@@ -172,6 +382,90 @@ class _$GUserRoleSerializer implements PrimitiveSerializer<GUserRole> {
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) => GUserRole.valueOf(serialized as String);
+}
+
+class _$GAboutYouInput extends GAboutYouInput {
+  @override
+  final String dateOfBirth;
+
+  factory _$GAboutYouInput([void Function(GAboutYouInputBuilder)? updates]) =>
+      (GAboutYouInputBuilder()..update(updates))._build();
+
+  _$GAboutYouInput._({required this.dateOfBirth}) : super._();
+  @override
+  GAboutYouInput rebuild(void Function(GAboutYouInputBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GAboutYouInputBuilder toBuilder() => GAboutYouInputBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GAboutYouInput && dateOfBirth == other.dateOfBirth;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, dateOfBirth.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+      r'GAboutYouInput',
+    )..add('dateOfBirth', dateOfBirth)).toString();
+  }
+}
+
+class GAboutYouInputBuilder
+    implements Builder<GAboutYouInput, GAboutYouInputBuilder> {
+  _$GAboutYouInput? _$v;
+
+  String? _dateOfBirth;
+  String? get dateOfBirth => _$this._dateOfBirth;
+  set dateOfBirth(String? dateOfBirth) => _$this._dateOfBirth = dateOfBirth;
+
+  GAboutYouInputBuilder();
+
+  GAboutYouInputBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _dateOfBirth = $v.dateOfBirth;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GAboutYouInput other) {
+    _$v = other as _$GAboutYouInput;
+  }
+
+  @override
+  void update(void Function(GAboutYouInputBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GAboutYouInput build() => _build();
+
+  _$GAboutYouInput _build() {
+    final _$result =
+        _$v ??
+        _$GAboutYouInput._(
+          dateOfBirth: BuiltValueNullFieldError.checkNotNull(
+            dateOfBirth,
+            r'GAboutYouInput',
+            'dateOfBirth',
+          ),
+        );
+    replace(_$result);
+    return _$result;
+  }
 }
 
 class _$GDateTime extends GDateTime {
