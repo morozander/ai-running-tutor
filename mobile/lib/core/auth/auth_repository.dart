@@ -15,6 +15,19 @@ enum AuthStep {
   confirmSignUp,
 }
 
+/// Refresh failures no later try can recover from. Amplify turns only a refused
+/// token into [SessionExpiredException]; the rest arrive as themselves.
+bool isSessionDead(AuthException exception) => switch (exception) {
+  SignedOutException() ||
+  SessionExpiredException() ||
+  AuthNotAuthorizedException() ||
+  UserNotFoundException() ||
+  PasswordResetRequiredException() ||
+  RefreshTokenReuseException() ||
+  UserNotConfirmedException() => true,
+  _ => false,
+};
+
 /// Wraps Amplify. Amplify owns token storage (Keychain/Keystore) and refresh —
 /// never persist tokens elsewhere.
 class AuthRepository {
@@ -103,12 +116,7 @@ class AuthRepository {
     ) as CognitoAuthSession;
     return switch (session.userPoolTokensResult) {
       AWSSuccessResult(:final value) => value.idToken.raw,
-      AWSErrorResult(
-        exception: SignedOutException() ||
-            SessionExpiredException() ||
-            AuthNotAuthorizedException(),
-      ) =>
-        null,
+      AWSErrorResult(:final exception) when isSessionDead(exception) => null,
       AWSErrorResult(:final exception) => throw exception,
     };
   }
