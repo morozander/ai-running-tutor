@@ -1,4 +1,5 @@
 import { env } from "@/shared/config/env"
+import { ROUTES } from "@/shared/config/routes"
 
 /** @type {import('aws-amplify').ResourcesConfig} */
 const amplifyConfig = {
@@ -13,7 +14,7 @@ const amplifyConfig = {
         oauth: {
           domain: `${env.VITE_COGNITO_DOMAIN}.auth.${env.VITE_AWS_REGION}.amazoncognito.com`,
           scopes: ["email", "openid", "profile"],
-          redirectSignIn: [`${env.VITE_APP_BASE_URL}/callback`],
+          redirectSignIn: [`${env.VITE_APP_BASE_URL}${ROUTES.CALLBACK}`],
           redirectSignOut: [`${env.VITE_APP_BASE_URL}/`],
           responseType: "code",
           providers: ["Google"],

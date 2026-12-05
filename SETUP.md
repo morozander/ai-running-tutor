@@ -145,6 +145,7 @@ Email/password auth without AWS or a real user pool:
 
 - Database: `mise run db-up`. No seeding is needed: an account's user row is created by its first `me` query.
 - Confirmation codes are not emailed: read them from the emulator's logs (`docker compose logs cognito-local`).
+- cognito-local can't resend a confirmation code (`ResendConfirmationCode` is unsupported), so "Send a new code" fails locally.
 - cognito-local does not enforce the pool's password rules, so a weak password it accepts is still rejected by real Cognito.
 - Google federation is not emulated; it stays UI-only locally.
 

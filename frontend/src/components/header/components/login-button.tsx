@@ -2,6 +2,7 @@ import { useNavigate } from "react-router"
 
 import Button from "@/components/ui/button"
 import useAuth from "@/context/auth-provider/use-auth"
+import { ROUTES } from "@/shared/config/routes"
 
 function LoginButton() {
   const { isAuthenticated, signOut } = useAuth()
@@ -16,7 +17,7 @@ function LoginButton() {
   }
 
   return (
-    <Button className="cursor-pointer" onClick={() => navigate("/login")}>
+    <Button className="cursor-pointer" onClick={() => navigate(ROUTES.SIGN_IN)}>
       Login
     </Button>
   )

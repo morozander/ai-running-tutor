@@ -1,6 +1,7 @@
 import { Navigate } from "react-router"
 
 import useAuth from "@/context/auth-provider/use-auth"
+import { ROUTES } from "@/shared/config/routes"
 
 /**
  * Handles the OAuth redirect from Cognito Hosted UI.
@@ -18,7 +19,7 @@ function Callback() {
     )
   }
 
-  return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />
+  return <Navigate to={isAuthenticated ? ROUTES.DASHBOARD : ROUTES.SIGN_IN} replace />
 }
 
 export default Callback

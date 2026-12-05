@@ -4,11 +4,12 @@ import reactLogo from "@/assets/react.svg"
 import LoginButton from "@/components/header/components/login-button"
 import ThemeToggle from "@/components/header/components/theme-toggle"
 import useAuth from "@/context/auth-provider/use-auth"
+import { ROUTES } from "@/shared/config/routes"
 
 const navigation = [
-  { link: "/form", name: "form", protected: true },
-  { link: "/pdf", name: "pdf", protected: true },
-  { link: "/blog", name: "blog", protected: false },
+  { link: ROUTES.FORM, name: "form", protected: true },
+  { link: ROUTES.PDF, name: "pdf", protected: true },
+  { link: ROUTES.BLOG, name: "blog", protected: false },
 ]
 
 function Header() {
@@ -16,7 +17,7 @@ function Header() {
 
   return (
     <header className="flex gap-4 p-2">
-      <NavLink to="/">
+      <NavLink to={ROUTES.HOME}>
         <img src={reactLogo} alt="logo" />
       </NavLink>
       <ul className="flex items-center gap-4">
