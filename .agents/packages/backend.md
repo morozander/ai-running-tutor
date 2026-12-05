@@ -71,7 +71,7 @@ After changing any resolver/DTO/`@ObjectType`, run `mise run codegen` from the r
 
 ## Known gaps
 
-- The `login` mutation uses `USER_PASSWORD_AUTH`, but the deployed Cognito app clients don't enable `ALLOW_USER_PASSWORD_AUTH`, so Cognito rejects it (`refreshToken` is unaffected). Clients sign in through Amplify (SRP). This is kept on purpose: enable the flow on the app client before building on this mutation.
+- No welcome email is sent: `core/sendgrid` has no caller. Sign-up happens in Cognito, so a welcome email needs a new trigger (for example, the first `me`).
 
 ## Relevant rule files
 
