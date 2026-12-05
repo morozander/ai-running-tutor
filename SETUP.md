@@ -130,12 +130,23 @@ Stage order: **infra** → **dotenv** → **build-backend** → **deploy-backend
 
 ### Local auth (cognito-local)
 
-Email/password sign-in and sign-up without real AWS:
+Email/password auth without AWS or a real user pool:
 
-- `mise run cognito-up` — starts [cognito-local](https://github.com/jagregory/cognito-local) on port 9229 from the committed seed in `cognito-local/seed/` (pool, client and a test user; credentials in `frontend/.env.cognito-local`).
-- Frontend: `cp frontend/.env.cognito-local frontend/.env.local` (Vite loads it over `.env`).
+- `mise run cognito-up` — starts [cognito-local](https://github.com/jagregory/cognito-local) on port 9229 from the committed seed in `cognito-local/seed/` (pool, client and a test user; credentials in `frontend/.env.cognito-local`). It wipes and reseeds the emulator on every run. Its issuer is `http://localhost:9229/local_0RBa2N3u`.
+- Frontend: `cp frontend/.env.cognito-local frontend/.env.local` (Vite loads it over `.env`). It sets `VITE_AUTH_FLOW_TYPE=USER_PASSWORD_AUTH` because cognito-local has no SRP; leave it unset everywhere else.
+- Backend: run it on the host (the compose `backend` service can't reach the issuer at `localhost:9229`) with these values in `backend/.env`:
+
+  ```
+  RDS_DATABASE_HOST=localhost
+  COGNITO_USER_POOL_ID=local_0RBa2N3u
+  COGNITO_CLIENT_ID=2herzcktkafklwmwwcya48sus
+  COGNITO_ISSUER=http://localhost:9229/local_0RBa2N3u
+  ```
+
+- Database: `mise run db-up`, then `mise run db-seed` to create the user row for the seeded account.
+- Confirmation codes are not emailed: read them from the emulator's logs (`docker compose logs cognito-local`).
+- cognito-local does not enforce the pool's password rules, so a weak password it accepts is still rejected by real Cognito.
 - Google federation is not emulated; it stays UI-only locally.
-- The backend verifies JWTs against real Cognito's issuer, so authenticated GraphQL calls still need a real user pool.
 
 ### Mobile
 

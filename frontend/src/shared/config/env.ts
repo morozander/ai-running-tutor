@@ -15,6 +15,11 @@ const envSchema = z.object({
   VITE_BASE_PATH: optional,
   // cognito-local endpoint for local dev; empty in real environments.
   VITE_COGNITO_ENDPOINT: optional,
+  // Sign-in flow override for cognito-local; empty keeps Amplify's SRP default.
+  VITE_AUTH_FLOW_TYPE: z
+    .enum(["", "USER_SRP_AUTH", "USER_PASSWORD_AUTH"])
+    .optional()
+    .transform(value => value || undefined),
 })
 
 const parsed = envSchema.safeParse(import.meta.env)
