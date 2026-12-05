@@ -2,10 +2,10 @@ import type { ComponentType } from "react"
 
 import { AboutYouForm } from "@/features/onboarding/components/about-you/about-you-form"
 import { AvailabilityForm } from "@/features/onboarding/components/availability/availability-form"
+import { ExtrasForm } from "@/features/onboarding/components/extras/extras-form"
 import { GoalForm } from "@/features/onboarding/components/goal/goal-form"
 import { HealthForm } from "@/features/onboarding/components/health/health-form"
 import { RunningNowForm } from "@/features/onboarding/components/running-now/running-now-form"
-import { UpcomingStep } from "@/features/onboarding/components/upcoming-step"
 import type { OnboardingStepId } from "@/features/onboarding/model/steps"
 import type { OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
@@ -30,5 +30,5 @@ export const STEP_CONTENT: Record<OnboardingStepId, ComponentType<StepContentPro
   availability: AvailabilityForm,
   health: HealthStep,
   goal: GoalForm,
-  extras: UpcomingStep,
+  extras: ExtrasForm,
 }

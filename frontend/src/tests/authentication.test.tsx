@@ -69,13 +69,13 @@ afterEach(() => {
 })
 
 describe("the dashboard's guarded API call", () => {
-  it("is sent with the id token and shows the account", async () => {
+  it("is sent with the id token and lets the account in", async () => {
     signedIn()
     fetchMock.mockImplementation(meReply)
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(sentTokens()).toEqual(["Bearer id-token"])
   })
 
@@ -89,7 +89,7 @@ describe("the dashboard's guarded API call", () => {
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(sentTokens()).toEqual(["Bearer stale-token", "Bearer fresh-token"])
     expect(amplify.signOut).not.toHaveBeenCalled()
   })
@@ -138,7 +138,7 @@ describe("the dashboard's guarded API call", () => {
     signedIn()
     fetchMock.mockImplementation(meReply)
     await renderApp("/dashboard")
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     reportRefreshFailure("UserNotFoundException")
 
@@ -215,26 +215,26 @@ describe("signing in", () => {
     await renderApp("/sign-in")
     await submitSignIn()
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(amplify.signIn).toHaveBeenCalledWith({ username: "test@ai-running-tutor.local", password: "Test1234!" })
   })
 
   it("asks the API who the account is after every sign-in, not once per page load", async () => {
     await renderApp("/sign-in")
     await submitSignIn()
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
     await submitSignIn()
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     await waitFor(() => expect(sentOperations()).toEqual(["Me", "Me"]))
   })
 
   it("forgets what the previous session was told once it signs out", async () => {
     await renderApp("/sign-in")
     await submitSignIn()
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
     // The next session's answer never arrives, so anything shown comes from the cache.
