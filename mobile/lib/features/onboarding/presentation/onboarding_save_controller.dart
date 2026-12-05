@@ -14,6 +14,7 @@ const _refusals = {
   'ONBOARDING_UNDER_18': 'No plan is offered under 18.',
   'ONBOARDING_SHARP_PAIN': 'Stop running and see a clinician.',
   'ONBOARDING_COMPLETE': 'Onboarding is already complete.',
+  'ONBOARDING_FACTS_MISSING': 'Some required answers are still missing.',
 };
 
 /// Why a step was not saved.

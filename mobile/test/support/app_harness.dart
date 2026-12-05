@@ -303,6 +303,27 @@ Future<void> choose(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// The drop-down labelled [label].
+Finder dropdown(String label) => find.ancestor(
+  of: find.text(label),
+  matching: find.bySubtype<DropdownButtonFormField<Object?>>(),
+);
+
+/// Opens the drop-down labelled [label] and taps [option] in its menu.
+Future<void> pick(WidgetTester tester, String label, String option) async {
+  await tester.ensureVisible(dropdown(label));
+  await tester.pump();
+  await tester.tap(dropdown(label));
+  await tester.pumpAndSettle();
+  // The menu lies over the form, which may show the same text.
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
+
+/// True when the drop-down labelled [label] shows [option].
+Finder picked(String label, String option) =>
+    find.descendant(of: dropdown(label), matching: find.text(option));
+
 Finder textField(String label) => find.widgetWithText(TextField, label);
 
 /// [message] as shown by the field labelled [label].

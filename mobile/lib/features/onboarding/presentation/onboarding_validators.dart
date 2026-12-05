@@ -131,6 +131,76 @@ String? validateTargetTime(String? value, GRaceDistance? distance) {
       : raceTimeProblem(time, distance, 'Target time');
 }
 
+const _minCooperMetres = 1000;
+const _maxCooperMetres = 5000;
+
+/// The Cooper result, which may be left empty.
+String? validateCooperResult(String? value) {
+  final metres = value?.trim() ?? '';
+  if (metres.isEmpty) return null;
+  return _wholeNumberWithin(metres, _minCooperMetres, _maxCooperMetres) == null
+      ? 'Cooper result must be from $_minCooperMetres to $_maxCooperMetres m.'
+      : null;
+}
+
+bool _isStillToCome(String date) =>
+    date.compareTo(_toCalendarDate(DateTime.now())) > 0;
+
+/// A past race is left blank altogether, or given whole: [raceGiven] is true once
+/// any of its answers is.
+String? validatePastRaceDistance(
+  GRaceDistance? distance, {
+  required bool raceGiven,
+}) => raceGiven && distance == null ? 'Choose the race distance.' : null;
+
+/// The time as typed, judged against [distance] once one is chosen.
+String? validatePastRaceTime(
+  String? value, {
+  required GRaceDistance? distance,
+  required bool raceGiven,
+}) {
+  if (!raceGiven) return null;
+  final time = value?.trim() ?? '';
+  if (time.isEmpty) return 'Enter your finishing time.';
+  return distance == null
+      ? null
+      : raceTimeProblem(time, distance, 'Past race time');
+}
+
+String? validatePastRaceDate(String? value, {required bool raceGiven}) {
+  if (!raceGiven) return null;
+  final date = value?.trim() ?? '';
+  if (date.isEmpty) return 'Enter the date of the race.';
+  if (!_isCalendarDate(date)) {
+    return 'Past race date must be a date as YYYY-MM-DD.';
+  }
+  if (_isStillToCome(date)) return 'Past race date must be today or earlier.';
+  return null;
+}
+
+const _minBpm = 100;
+const _maxBpm = 230;
+
+/// A heart-rate figure is left blank altogether, or given with the date it was
+/// measured: [figureGiven] is true once either is.
+String? validateHeartRate(String? value, {required bool figureGiven}) {
+  if (!figureGiven) return null;
+  final bpm = value?.trim() ?? '';
+  if (bpm.isEmpty) return 'Enter the heart rate.';
+  return _wholeNumberWithin(bpm, _minBpm, _maxBpm) == null
+      ? 'Heart rate must be from $_minBpm to $_maxBpm bpm.'
+      : null;
+}
+
+String? validateMeasurementDate(String? value, {required bool figureGiven}) {
+  if (!figureGiven) return null;
+  final date = value?.trim() ?? '';
+  if (date.isEmpty) return 'Enter the date you measured it.';
+  if (!_isCalendarDate(date)) return 'The date must be a date as YYYY-MM-DD.';
+  if (_isStillToCome(date)) return 'The date must be today or earlier.';
+  return null;
+}
+
 /// The goal date, which may be left empty.
 String? validateGoalDate(String? value) {
   final date = value?.trim() ?? '';
