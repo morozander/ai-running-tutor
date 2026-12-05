@@ -1,33 +1,11 @@
-import 'package:ferry/ferry.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/auth/auth_repository.dart';
-import '../../../core/graphql/client.dart';
-import '../data/__generated__/me.data.gql.dart';
-import '../data/__generated__/me.req.gql.dart';
+import '../../../core/account/me_provider.dart';
+import '../../../core/auth/sign_out_button.dart';
 
-/// The signed-in account. Asking for it is also what creates the account's user
-/// row (ADR 0001), so it goes to the network every time: an earlier session's
-/// cached answer never stands in.
-final meProvider = FutureProvider.autoDispose<GMeData_me>(
-  (ref) async {
-    final response = await ref
-        .watch(graphqlClientProvider)
-        .request(GMeReq((b) => b.fetchPolicy = FetchPolicy.NetworkOnly))
-        .first;
-    final me = response.data?.me;
-    if (me == null) throw const AccountUnavailable();
-    return me;
-  },
-  // The screen offers the retry.
-  retry: (_, _) => null,
-);
-
-class AccountUnavailable implements Exception {
-  const AccountUnavailable();
-}
-
+/// Also where a signed-in runner waits until `me` has answered: the router opens
+/// no other screen before then.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -37,18 +15,14 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Running Tutor'),
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authStateProvider.notifier).signOut(),
-          ),
-        ],
+        actions: const [SignOutButton()],
       ),
       body: Center(
         child: me.when(
           skipLoadingOnRefresh: false,
-          data: (user) => _Account(name: user.fullName, email: user.email),
+          data: (user) => user == null
+              ? const CircularProgressIndicator()
+              : _Account(name: user.fullName, email: user.email),
           loading: () => const CircularProgressIndicator(),
           error: (_, _) =>
               _AccountError(onRetry: () => ref.invalidate(meProvider)),

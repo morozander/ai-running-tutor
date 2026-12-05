@@ -85,6 +85,50 @@ class FakeAuthRepository implements AuthRepository {
   }
 }
 
+const everyRequiredFact = [
+  'DATE_OF_BIRTH',
+  'WEEKLY_VOLUME',
+  'LONGEST_EASY_TIME',
+  'AVAILABILITY',
+  'INJURY_HISTORY',
+  'CURRENT_PAIN',
+  'GOAL_TRACK',
+];
+
+/// An `Onboarding` as the API sends it. A [dateOfBirth] comes with a profile.
+Map<String, Object?> onboardingReply(
+  String state, [
+  List<String> missingFacts = const [],
+  String? dateOfBirth,
+]) => {
+  '__typename': 'Onboarding',
+  'state': state,
+  'missingFacts': missingFacts,
+  'profile': dateOfBirth == null
+      ? null
+      : {
+          '__typename': 'RunnerProfile',
+          'id': 'profile-1',
+          'dateOfBirth': dateOfBirth,
+        },
+};
+
+/// The API's answer to a save of About you that it accepted.
+Map<String, Object?> saved(Map<String, Object?> onboarding) => {
+  'data': {'__typename': 'Mutation', 'saveAboutYou': onboarding},
+};
+
+/// The API's answer to a request it refused.
+Map<String, Object?> refused(String code, {String? field, String? message}) => {
+  'data': null,
+  'errors': [
+    {
+      'message': message ?? 'Refused',
+      'extensions': {'code': code, 'field': ?field},
+    },
+  ],
+};
+
 /// Stands in for the API at the network edge, so the app's own GraphQL client,
 /// links and generated types all run for real.
 class StubApi {
@@ -95,35 +139,52 @@ class StubApi {
     'email': 'runner@example.com',
     'fullName': 'Ada Runner',
   };
+
+  /// What `me` says of onboarding. Done with it unless a test says otherwise.
+  Map<String, Object?> onboarding = onboardingReply(
+    'COMPLETE',
+    const [],
+    '1990-05-17',
+  );
   bool offline = false;
 
   /// The `extensions.code` to reject a request with, given its bearer token.
   String? Function(String? token) reject = (_) => null;
 
+  /// The answers to the saves to come, in turn.
+  final saveReplies = <Map<String, Object?>>[];
+
+  /// Every save received: the operation's name and its variables.
+  final saves = <(String, Object?)>[];
+
+  /// Holds saves in flight until completed.
+  Completer<void>? saveGate;
+
   late final client = MockClient((request) async {
     if (offline) throw http.ClientException('Connection refused');
     final token = request.headers['Authorization']?.replaceFirst('Bearer ', '');
     tokens.add(token);
+    final sent = jsonDecode(request.body) as Map<String, Object?>;
+    final operation = sent['operationName']! as String;
     final code = reject(token);
+    final Map<String, Object?> answer;
+    if (code != null) {
+      answer = refused(code);
+    } else if (operation == 'Me') {
+      answer = {
+        'data': {
+          '__typename': 'Query',
+          'me': {'__typename': 'User', ...account, 'onboarding': onboarding},
+        },
+      };
+    } else {
+      saves.add((operation, sent['variables']));
+      await saveGate?.future;
+      if (saveReplies.isEmpty) fail('Unexpected $operation');
+      answer = saveReplies.removeAt(0);
+    }
     return http.Response(
-      jsonEncode(
-        code == null
-            ? {
-                'data': {
-                  '__typename': 'Query',
-                  'me': {'__typename': 'User', ...account},
-                },
-              }
-            : {
-                'data': null,
-                'errors': [
-                  {
-                    'message': 'Rejected',
-                    'extensions': {'code': code},
-                  },
-                ],
-              },
-      ),
+      jsonEncode(answer),
       200,
       headers: {'content-type': 'application/json'},
     );

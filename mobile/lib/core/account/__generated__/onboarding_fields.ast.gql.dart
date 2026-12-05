@@ -5,15 +5,33 @@
 
 import 'package:gql/ast.dart' as _i1;
 
-const Me = _i1.OperationDefinitionNode(
-  type: _i1.OperationType.query,
-  name: _i1.NameNode(value: 'Me'),
-  variableDefinitions: [],
+const OnboardingFields = _i1.FragmentDefinitionNode(
+  name: _i1.NameNode(value: 'OnboardingFields'),
+  typeCondition: _i1.TypeConditionNode(
+    on: _i1.NamedTypeNode(
+      name: _i1.NameNode(value: 'Onboarding'),
+      isNonNull: false,
+    ),
+  ),
   directives: [],
   selectionSet: _i1.SelectionSetNode(
     selections: [
       _i1.FieldNode(
-        name: _i1.NameNode(value: 'me'),
+        name: _i1.NameNode(value: 'state'),
+        alias: null,
+        arguments: [],
+        directives: [],
+        selectionSet: null,
+      ),
+      _i1.FieldNode(
+        name: _i1.NameNode(value: 'missingFacts'),
+        alias: null,
+        arguments: [],
+        directives: [],
+        selectionSet: null,
+      ),
+      _i1.FieldNode(
+        name: _i1.NameNode(value: 'profile'),
         alias: null,
         arguments: [],
         directives: [],
@@ -27,14 +45,7 @@ const Me = _i1.OperationDefinitionNode(
               selectionSet: null,
             ),
             _i1.FieldNode(
-              name: _i1.NameNode(value: 'email'),
-              alias: null,
-              arguments: [],
-              directives: [],
-              selectionSet: null,
-            ),
-            _i1.FieldNode(
-              name: _i1.NameNode(value: 'fullName'),
+              name: _i1.NameNode(value: 'dateOfBirth'),
               alias: null,
               arguments: [],
               directives: [],
@@ -46,4 +57,4 @@ const Me = _i1.OperationDefinitionNode(
     ],
   ),
 );
-const document = _i1.DocumentNode(definitions: [Me]);
+const document = _i1.DocumentNode(definitions: [OnboardingFields]);

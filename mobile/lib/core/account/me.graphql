@@ -1,0 +1,12 @@
+# import 'onboarding_fields.graphql'
+
+query Me {
+  me {
+    id
+    email
+    fullName
+    onboarding {
+      ...OnboardingFields
+    }
+  }
+}
