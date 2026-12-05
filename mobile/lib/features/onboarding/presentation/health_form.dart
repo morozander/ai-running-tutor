@@ -36,9 +36,7 @@ class _HealthFormState extends State<HealthForm> {
 
   /// One name each. Empty unless the history is [_History.named].
   late final _injuries = [
-    for (final name
-        in widget.onboarding.profile?.injuryHistory?.injuries.toList() ??
-            const <String>[])
+    for (final name in [...?widget.onboarding.profile?.injuryHistory?.injuries])
       TextEditingController(text: name),
   ];
 

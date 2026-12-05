@@ -30,7 +30,7 @@ class AvailabilityForm extends StatefulWidget {
 
 class _AvailabilityFormState extends State<AvailabilityForm> {
   late final _saved = {
-    for (final entry in widget.onboarding.profile?.availability?.toList() ?? [])
+    for (final entry in [...?widget.onboarding.profile?.availability])
       entry.day: entry.minutes,
   };
   late final _chosen = <GWeekday>{..._saved.keys};

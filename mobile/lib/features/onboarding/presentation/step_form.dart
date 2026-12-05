@@ -82,7 +82,8 @@ class _StepFormState extends ConsumerState<StepForm> {
       _ => null,
     };
     // A refused step is announced as the runner is moved on.
-    final formFailed = error != null && error is! StepRefused;
+    final formFailed =
+        error != null && error is! StepRefused && refused == null;
     return Form(
       key: _form,
       autovalidateMode: _submitted
@@ -98,7 +99,7 @@ class _StepFormState extends ConsumerState<StepForm> {
               submit: _submit,
             ),
           ),
-          if (formFailed && refused == null) ...[
+          if (formFailed) ...[
             const SizedBox(height: 16),
             const FormErrorText(saveFailedMessage),
           ],
