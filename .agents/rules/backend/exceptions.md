@@ -48,7 +48,7 @@ Domain exceptions are mapped to GraphQL errors automatically by `GraphqlExceptio
 
 Frontend consumers read `extensions.code`, not `statusCode` — GraphQL doesn't carry HTTP semantics.
 
-Heads-up (THIS repo): `graphql.module.ts`'s `formatError` currently rewrites errors to top-level `{ code, statusCode }` despite an "ONLY FOR DEV ENVS" comment — it runs unconditionally. Until that's aligned with the `extensions.code` contract (owner decision pending), verify the actual wire shape before writing consumer error handling.
+(THIS repo): `graphql.module.ts`'s `formatError` puts `code`, `statusCode` and (for auth rejections) `category` under `extensions`. A guard's own `code` in its HTTP exception response wins over the status-derived one.
 
 ## Where to throw what
 

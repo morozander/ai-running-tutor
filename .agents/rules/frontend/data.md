@@ -30,37 +30,22 @@ import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { HttpLink } from '@apollo/client/link/http';
 import { fetchAuthSession } from 'aws-amplify/auth';
-import { from } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { from, of } from 'rxjs';
+import { mergeMap, tap } from 'rxjs/operators';
 
-const httpLink = new HttpLink({
-  uri: import.meta.env.VITE_APP_API_URL, // e.g. (THIS repo) — see vite-env.d.ts / .env.example
-});
-
-// Proactive: attach the current token. Amplify serves it from cache and
+// Proactive: attach the current ID token. Amplify serves it from cache and
 // transparently refreshes when expired — no manual expiry checks here.
 const authLink = new SetContextLink(async prevContext => {
   const session = await fetchAuthSession();
-  const token = session.tokens?.accessToken?.toString();
-
-  return {
-    ...prevContext,
-    headers: {
-      ...prevContext.headers,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  };
+  const token = session.tokens?.idToken?.toString();
+  // ...set `Authorization: Bearer ${token}` when present
 });
 
-// Reactive: on UNAUTHENTICATED, force one refresh and replay the operation.
-const errorLink = new ErrorLink(({ error, forward, operation }) => {
-  const isUnauthenticated = CombinedGraphQLErrors.is(error)
-    ? error.errors.some(err => err.extensions?.code === 'UNAUTHENTICATED')
-    : true;
-
-  if (isUnauthenticated) {
-    return from(fetchAuthSession({ forceRefresh: true })).pipe(switchMap(() => forward(operation)));
-  }
+// Reactive: TOKEN_EXPIRED gets one forced refresh + replay; any other auth code
+// (and a failed refresh or replay) signs out. Network errors are left alone.
+const errorLink = new ErrorLink(({ error, result, forward, operation }) => {
+  if (!CombinedGraphQLErrors.is(error)) return;
+  // ...see the file for the full handler
 });
 
 const client = new ApolloClient({
@@ -74,13 +59,13 @@ export default client;
 Decision signals:
 
 - **WHEN attaching tokens per request** → plain `fetchAuthSession()` (cached). `forceRefresh: true` belongs ONLY in the reactive 401 path — per-request force-refresh defeats Amplify's token cache and adds a Cognito round-trip to every operation.
-- **WHEN a request fails with `UNAUTHENTICATED`** → force one refresh, replay the operation once (the `ErrorLink` + rxjs `switchMap` pattern above). Don't build a manual `isRefreshing`/pending-queue — Amplify already serializes refreshes.
+- **WHEN a request fails with `extensions.code = TOKEN_EXPIRED`** → force one refresh, replay the operation once (the `ErrorLink` + rxjs pattern above). `TOKEN_INVALID` / `TOKEN_NOT_PROVIDED` → sign out, no refresh. A network error is never treated as unauthenticated. Don't build a manual `isRefreshing`/pending-queue — Amplify already serializes refreshes.
 - **WHEN working in a non-Amplify project** → a shared-module refresh queue is the equivalent pattern, but in THIS repo it would contradict the Cognito setup; don't introduce one.
 - **WHEN a non-auth operation error reaches the link chain** → the `ErrorLink` also owns the default user-facing toast: sanitized message for any operation that hasn't claimed its own error UX, silenced per operation via `context: { skipGlobalErrorToast: true }` — see the centralized error surface in [ux.md](./ux.md). Copy-pasted `toast.error` in every mutation `onError` is the violation signal.
 
 ### Auth header contract
 
-The backend `AuthGuard` accepts **exactly** `Authorization: Bearer <token>` (it splits on the space and rejects any other format), verifies it against the Cognito pool, and reads `sub`/`email`/`cognito:groups` claims. The web client above complies (`Bearer ${accessToken}`) — but note, flagged for the owner (THIS repo): Cognito ACCESS tokens don't carry the `email` claim the guard maps, and mobile sends the `idToken`. The id-vs-access token choice is an owner decision pending — see the matching note in `mobile/data.md`; don't change token type unilaterally.
+The backend `AuthGuard` accepts **exactly** `Authorization: Bearer <id token>` (it splits on the space and rejects any other format). Access tokens are rejected: only the id token carries the `email` claim. Rejection codes are listed in [backend/auth.md](../backend/auth.md).
 
 Note Apollo 4 entry points: core classes from `@apollo/client`/deep entry points, errors from `@apollo/client/errors`, links from `@apollo/client/link/*` — and React hooks from `@apollo/client/react` (see below).
 
