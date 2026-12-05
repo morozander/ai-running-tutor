@@ -45,6 +45,19 @@ registerEnumType(DistanceUnit, {
   description: 'The unit a runner reads distances in',
 });
 
+/** In week order. */
+export enum Weekday {
+  MONDAY = 'MONDAY',
+  TUESDAY = 'TUESDAY',
+  WEDNESDAY = 'WEDNESDAY',
+  THURSDAY = 'THURSDAY',
+  FRIDAY = 'FRIDAY',
+  SATURDAY = 'SATURDAY',
+  SUNDAY = 'SUNDAY',
+}
+
+registerEnumType(Weekday, { name: 'Weekday', description: 'A day of the week' });
+
 registerEnumType(OnboardingState, {
   name: 'OnboardingState',
   description: 'Where an account stands in onboarding',

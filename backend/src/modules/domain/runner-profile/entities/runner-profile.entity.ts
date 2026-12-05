@@ -1,10 +1,17 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
-import { Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
+import { Embedded, Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
 import { User } from '@modules/domain/user/entities/user.entity';
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { BaseEntity } from '@shared/database/base.entity';
+import { AvailabilityDay } from './availability-day.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
-import { DistanceUnit, MissingFact, OnboardingState, OnboardingStep } from './onboarding.enums';
+import {
+  DistanceUnit,
+  MissingFact,
+  OnboardingState,
+  OnboardingStep,
+  Weekday,
+} from './onboarding.enums';
 import { ONBOARDING_REFUSALS, OnboardingRefusedException } from './onboarding-refused.exception';
 
 const EARLIEST_DATE_OF_BIRTH = '1900-01-01';
@@ -12,6 +19,11 @@ const ADULT_AGE = 18;
 const MAX_WEEKLY_DISTANCE_METRES = 300_000;
 const MAX_WEEKLY_MINUTES = 1500;
 const MAX_LONGEST_EASY_MINUTES = 300;
+const MIN_DAY_MINUTES = 10;
+const MAX_DAY_MINUTES = 300;
+const WEEK = Object.values(Weekday);
+
+type TrainingDay = { day: Weekday; minutes: number };
 
 type RunningNow = {
   distanceUnit: DistanceUnit;
@@ -43,7 +55,7 @@ const REQUIRED_FACTS: readonly RequiredFact[] = [
     isMissing: (profile) => profile.longestEasyMinutes == null,
   },
 
-  { fact: MissingFact.AVAILABILITY, isMissing: notRecorded },
+  { fact: MissingFact.AVAILABILITY, isMissing: (profile) => !profile.availability?.length },
 
   { fact: MissingFact.INJURY_HISTORY, isMissing: notRecorded },
 
@@ -89,6 +101,10 @@ export class RunnerProfile extends BaseEntity {
   @Field(() => Int, { nullable: true, description: 'The longest continuous easy running' })
   @Property({ type: 'integer', nullable: true })
   longestEasyMinutes?: number | null;
+
+  @Field(() => [AvailabilityDay], { nullable: true, description: 'In week order' })
+  @Embedded(() => AvailabilityDay, { array: true, nullable: true })
+  availability?: AvailabilityDay[];
 
   static startFor(accountId: string): RunnerProfile {
     const profile = new RunnerProfile();
@@ -140,6 +156,14 @@ export class RunnerProfile extends BaseEntity {
     this.weeklyDistanceMetres = input.weeklyDistanceMetres ?? null;
     this.weeklyMinutes = input.weeklyMinutes ?? null;
     this.longestEasyMinutes = input.longestEasyMinutes;
+  }
+
+  saveAvailability(input: { days: readonly TrainingDay[] }, now: Date): void {
+    this.assertAccepts(OnboardingStep.AVAILABILITY, now);
+    RunnerProfile.validateAvailability(input.days);
+    this.availability = input.days
+      .map(({ day, minutes }) => AvailabilityDay.of(day, minutes))
+      .sort((a, b) => WEEK.indexOf(a.day) - WEEK.indexOf(b.day));
   }
 
   private isUnder18(now: Date): boolean {
@@ -196,6 +220,25 @@ export class RunnerProfile extends BaseEntity {
       throw new DomainValidationException(
         'Longest easy time cannot be more than the weekly time',
         'longestEasyMinutes',
+      );
+    }
+  }
+
+  /** A refused time limit is named by its place in the input: `days.<index>.minutes`. */
+  private static validateAvailability(days: readonly TrainingDay[]): void {
+    if (days.length === 0) {
+      throw new DomainValidationException('Availability needs at least one day', 'days');
+    }
+    if (new Set(days.map(({ day }) => day)).size !== days.length) {
+      throw new DomainValidationException('Availability takes each day at most once', 'days');
+    }
+    const refused = days.findIndex(
+      ({ minutes }) => minutes < MIN_DAY_MINUTES || !isWithin(minutes, MAX_DAY_MINUTES),
+    );
+    if (refused !== -1) {
+      throw new DomainValidationException(
+        `A day's time limit must be from ${MIN_DAY_MINUTES} to ${MAX_DAY_MINUTES} minutes`,
+        `days.${refused}.minutes`,
       );
     }
   }
