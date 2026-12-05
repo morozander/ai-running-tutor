@@ -26,9 +26,11 @@ import 'package:running_tutor/core/account/__generated__/onboarding_fields.var.g
 import 'package:running_tutor/core/graphql/__generated__/schema.schema.gql.dart'
     show
         GAboutYouInput,
+        GCurrentPain,
         GDateTime,
         GGoalInput,
         GGoalTrack,
+        GHealthInput,
         GMissingFact,
         GOnboardingState,
         GPresignedDownloadUrlInput,
@@ -52,9 +54,11 @@ final SerializersBuilder _serializersBuilder = _$serializers.toBuilder()
   ..addPlugin(StandardJsonPlugin());
 @SerializersFor([
   GAboutYouInput,
+  GCurrentPain,
   GDateTime,
   GGoalInput,
   GGoalTrack,
+  GHealthInput,
   GMeData,
   GMeData_me,
   GMeData_me_onboarding,

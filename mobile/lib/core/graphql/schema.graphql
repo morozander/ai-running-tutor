@@ -7,6 +7,13 @@ input AboutYouInput {
   dateOfBirth: String!
 }
 
+"""The pain a runner reports having now"""
+enum CurrentPain {
+  NIGGLE
+  NONE
+  SHARP
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -27,6 +34,24 @@ enum GoalTrack {
   PERFORMANCE
 }
 
+input HealthInput {
+  currentPain: CurrentPain!
+
+  """In the runner’s own words; empty when there are none"""
+  injuries: [String!]!
+
+  """True only when the runner says they have had no injury"""
+  noPastInjuries: Boolean!
+}
+
+type InjuryHistory {
+  """Empty when there are none"""
+  injuries: [String!]!
+
+  """The runner said they have had none"""
+  noPastInjuries: Boolean!
+}
+
 """A required fact the runner has not given yet"""
 enum MissingFact {
   AVAILABILITY
@@ -44,11 +69,17 @@ type Mutation {
   """Generate a presigned URL for uploading a file directly to S3"""
   getPresignedUploadUrl(input: PresignedUploadUrlInput!): PresignedUploadUrlResponse!
 
+  """Report that sharp pain has stopped"""
+  reportPainStopped: Onboarding!
+
   """Save the About you step of onboarding"""
   saveAboutYou(input: AboutYouInput!): Onboarding!
 
   """Save the Goal step of onboarding"""
   saveGoal(input: GoalInput!): Onboarding!
+
+  """Save the Health step of onboarding"""
+  saveHealth(input: HealthInput!): Onboarding!
 }
 
 type Onboarding {
@@ -110,6 +141,7 @@ enum RaceDistance {
 
 type RunnerProfile {
   createdAt: DateTime!
+  currentPain: CurrentPain
 
   """YYYY-MM-DD"""
   dateOfBirth: String
@@ -118,6 +150,9 @@ type RunnerProfile {
   goalDate: String
   goalTrack: GoalTrack
   id: ID!
+
+  """Null while not given"""
+  injuryHistory: InjuryHistory
   raceDistance: RaceDistance
   targetTimeSeconds: Int
   updatedAt: DateTime!

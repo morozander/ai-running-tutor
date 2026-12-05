@@ -3,6 +3,8 @@ import { UserModule } from '@modules/domain/user/user.module';
 import { Module } from '@nestjs/common';
 import { AboutYouResolver } from './resolvers/about-you.resolver';
 import { GoalResolver } from './resolvers/goal.resolver';
+import { HealthResolver } from './resolvers/health.resolver';
+import { PainStoppedResolver } from './resolvers/pain-stopped.resolver';
 import { UserOnboardingResolver } from './resolvers/user-onboarding.resolver';
 import { OnboardingService } from './services/onboarding.service';
 
@@ -13,6 +15,13 @@ import { OnboardingService } from './services/onboarding.service';
  */
 @Module({
   imports: [RunnerProfileModule, UserModule],
-  providers: [OnboardingService, UserOnboardingResolver, AboutYouResolver, GoalResolver],
+  providers: [
+    OnboardingService,
+    UserOnboardingResolver,
+    AboutYouResolver,
+    HealthResolver,
+    GoalResolver,
+    PainStoppedResolver,
+  ],
 })
 export class OnboardingModule {}

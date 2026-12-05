@@ -11,6 +11,24 @@ export const SAVE_ABOUT_YOU = gql`
   }
 `
 
+export const SAVE_HEALTH = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveHealth($input: HealthInput!) {
+    saveHealth(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
+
+export const REPORT_PAIN_STOPPED = gql`
+  ${ONBOARDING_FIELDS}
+  mutation ReportPainStopped {
+    reportPainStopped {
+      ...OnboardingFields
+    }
+  }
+`
+
 export const SAVE_GOAL = gql`
   ${ONBOARDING_FIELDS}
   mutation SaveGoal($input: GoalInput!) {

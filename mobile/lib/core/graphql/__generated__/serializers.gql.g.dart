@@ -10,9 +10,11 @@ Serializers _$serializers =
     (Serializers().toBuilder()
           ..add(FetchPolicy.serializer)
           ..add(GAboutYouInput.serializer)
+          ..add(GCurrentPain.serializer)
           ..add(GDateTime.serializer)
           ..add(GGoalInput.serializer)
           ..add(GGoalTrack.serializer)
+          ..add(GHealthInput.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
           ..add(GMeData_me_onboarding.serializer)
@@ -45,6 +47,10 @@ Serializers _$serializers =
           ..addBuilderFactory(
             const FullType(BuiltList, const [const FullType(GMissingFact)]),
             () => ListBuilder<GMissingFact>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(String)]),
+            () => ListBuilder<String>(),
           ))
         .build();
 
