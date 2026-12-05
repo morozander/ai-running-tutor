@@ -12,7 +12,7 @@ export class FinishResolver {
   @Mutation(() => Onboarding, { description: 'Press Finish, which completes onboarding' })
   @UseGuards(AuthGuard)
   async finishOnboarding(@CurrentUser() currentUser: CurrentUserPayload): Promise<Onboarding> {
-    // A profile that would refuse is never created: nothing is saved on a refusal.
+    // Applied as a step is: a refused Finish saves nothing, so it creates no profile.
     return this.onboardingService.saveStep(currentUser.userId, (profile, now) =>
       profile.finish(now),
     );
