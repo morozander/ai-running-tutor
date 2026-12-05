@@ -3,6 +3,7 @@ import { CognitoWebhookModule } from './auth/cognito-webhook/cognito-webhook.mod
 import { LoginModule } from './auth/login/login.module';
 import { RegistrationModule } from './auth/registration/registration.module';
 import { FileUploadModule } from './file-upload/file-upload.module';
+import { MeModule } from './me/me.module';
 
 /**
  * Aggregates all feature modules
@@ -23,7 +24,7 @@ import { FileUploadModule } from './file-upload/file-upload.module';
  * - Features map to functional sections in the UI, not 1:1 with domains
  */
 @Module({
-  imports: [LoginModule, RegistrationModule, CognitoWebhookModule, FileUploadModule],
-  exports: [LoginModule, RegistrationModule, CognitoWebhookModule, FileUploadModule],
+  imports: [LoginModule, RegistrationModule, CognitoWebhookModule, FileUploadModule, MeModule],
+  exports: [LoginModule, RegistrationModule, CognitoWebhookModule, FileUploadModule, MeModule],
 })
 export class FeatureModules {}

@@ -25,6 +25,13 @@ export class UserService {
   }
 
   /**
+   * Find user by ID, for callers to whom absence is not an error
+   */
+  async findByIdOrNull(id: string): Promise<User | null> {
+    return this.em.findOne(User, { id });
+  }
+
+  /**
    * Check whether a user with this ID exists
    */
   async existsById(id: string): Promise<boolean> {
