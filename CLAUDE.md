@@ -1,1 +1,1 @@
-.agentic/AGENTS.md
+.agents/AGENTS.md

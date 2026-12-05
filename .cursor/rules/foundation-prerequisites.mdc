@@ -89,7 +89,7 @@ Note what's NOT here (issue scope, not foundation):
 | **GraphQL codegen** | `codegen.ts` config + generated output at `src/graphql/generated/`; never hand-write |
 | **Forms base** | `<BaseForm>` wrapper, `<FormField>` primitives, RHF + Zod via `@hookform/resolvers` |
 | **Routes** | A `ROUTES` const (no magic strings) + `<AuthGuard>`/`<RoleGuard>` exist (the frontend rules target `src/shared/config/routes.ts`; check for the convention, not only the literal path — e.g. (THIS repo) router config lives at `src/router/`) |
-| **UX primitives** | `<Loader>`, `<Spinner>`, `<Skeleton>`, `<EmptyState>` per `.agentic/rules/frontend/ux.md` |
+| **UX primitives** | `<Loader>`, `<Spinner>`, `<Skeleton>`, `<EmptyState>` per `.agents/rules/frontend/ux.md` |
 | **Toaster** | `<Toaster>` mounted once at app root; `toast.success`/`toast.error` from sonner |
 
 ### Backend (`backend/`)

@@ -1,1 +1,1 @@
-../.agentic/packages/backend.md
+../.agents/packages/backend.md

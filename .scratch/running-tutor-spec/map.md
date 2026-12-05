@@ -9,7 +9,7 @@ A product spec for Running Tutor: who it is for, what it promises, what the firs
 - The brief is the pasted idea this map was opened with: an adaptive tutor for a finish-line goal, a performance goal, and a longevity goal, on phone and desktop. Where that brief and the sibling spec disagree, the brief wins.
 - The sibling folder `/Users/oleksandrmorozov/www/running-tutor` is a library (the coach skill, the 2026 athlete artifacts, and an older technical spec). Do not edit it.
 - This map decides. It does not implement the product.
-- Skills for every session: `.claude/skills/grilling/SKILL.md` and `.claude/skills/domain-modeling/SKILL.md`. Research tickets follow `.claude/skills/research/SKILL.md`.
+- Skills for every session: `.agents/skills/grilling/SKILL.md` and `.agents/skills/domain-modeling/SKILL.md`. Research tickets follow `.agents/skills/research/SKILL.md`.
 - Settled for this effort:
   - Three goal tracks ship in the first version: finish-line, performance, and longevity.
   - Physiology is [reported physiology](../../GLOSSARY.md). A skip, a cut-short session, or high fatigue (4 or 5 on a 1–5 report) rewrites the microcycle immediately. The macrocycle moves only when that week no longer leads to the active goal.

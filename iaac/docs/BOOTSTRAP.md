@@ -1,6 +1,6 @@
 # Bootstrap procedure
 
-> **Note (credentials):** the IAM-user/static-access-key setup this document teaches is the **legacy bootstrap path** (first-time account wiring + CI keys). Day-to-day human authentication is the **IAM Identity Center access portal** + `aws sso login --profile <p>` against named profiles. Agents never create credentials at all — they follow [.agentic/rules/iaac/aws-credentials.md](../../.agentic/rules/iaac/aws-credentials.md) (named profiles only, never long-lived keys).
+> **Note (credentials):** the IAM-user/static-access-key setup this document teaches is the **legacy bootstrap path** (first-time account wiring + CI keys). Day-to-day human authentication is the **IAM Identity Center access portal** + `aws sso login --profile <p>` against named profiles. Agents never create credentials at all — they follow [.agents/rules/iaac/aws-credentials.md](../../.agents/rules/iaac/aws-credentials.md) (named profiles only, never long-lived keys).
 
 **Audience:** DevOps engineer performing first-time setup of the monorepo.
 

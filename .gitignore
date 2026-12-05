@@ -47,8 +47,8 @@ lefthook-local.yml
 # Claude Code per-dev state
 .claude/settings.local.json
 
-# .agentic scripts deps
-.agentic/scripts/node_modules/
+# .agents scripts deps
+.agents/scripts/node_modules/
 
 # cognito-local runtime data (seeded from cognito-local/seed/ by `mise run cognito-up`)
 cognito-local/.cognito-data/
@@ -68,4 +68,4 @@ cognito-local/.cognito-data/
 *.tfstate.backup
 
 # Generated run-report dashboard (local viewer)
-.agentic/dashboard/
+.agents/dashboard/

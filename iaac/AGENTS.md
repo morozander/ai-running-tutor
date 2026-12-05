@@ -1,1 +1,1 @@
-../.agentic/packages/iaac.md
+../.agents/packages/iaac.md

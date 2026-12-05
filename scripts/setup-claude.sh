@@ -3,7 +3,7 @@
 #
 # What it does:
 #   1. Verifies prerequisites (node, pnpm, claude CLI)
-#   2. Activates the pinned toolchain and installs .agentic/scripts deps
+#   2. Activates the pinned toolchain and installs .agents/scripts deps
 #   3. Explains Figma MCP auth
 #   4. Copies per-app .env.example files
 #   5. Prints next-steps for the dev to do inside Claude Code
@@ -126,15 +126,16 @@ setup_app_env_files() {
   done
 }
 
-# ─── .agentic/scripts deps ──────────────────────────────────────────────────
+# ─── .agents/scripts deps ──────────────────────────────────────────────────
 
-setup_agentic_scripts() {
-  step "Installing .agentic/scripts deps (for sync.ts)"
+setup_agents_scripts() {
+  step "Installing .agents/scripts deps and syncing adapters"
 
-  if [[ ! -d "$REPO_ROOT/.agentic/scripts/node_modules" ]]; then
-    (cd "$REPO_ROOT/.agentic/scripts" && pnpm install)
+  if [[ ! -d "$REPO_ROOT/.agents/scripts/node_modules" ]]; then
+    (cd "$REPO_ROOT/.agents/scripts" && pnpm install)
   fi
-  ok "sync.ts ready (run from .agentic/scripts: pnpm sync)"
+  (cd "$REPO_ROOT/.agents/scripts" && pnpm sync >/dev/null)
+  ok "Adapters synced from .agents/ (re-run any time: mise run agents:sync)"
 }
 
 # ─── final ─────────────────────────────────────────────────────────────────
@@ -172,7 +173,7 @@ main() {
 
   check_prereqs
   activate_toolchain
-  setup_agentic_scripts
+  setup_agents_scripts
   setup_figma_auth
   setup_app_env_files
   print_next_steps

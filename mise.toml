@@ -38,7 +38,7 @@ jq = "latest"                                # used by the iaac/ and .github/ sc
 # terraform matches the CI image alpine/terragrunt:tf1.14.5 (.gitlab/ci/iaac.gitlab-ci.yml).
 terraform = "1.14.5"
 terragrunt = "0.99.2"
-aws-cli = "2"                                # sts get-caller-identity probe before IaC plans (.agentic/rules/iaac/aws-credentials.md)
+aws-cli = "2"                                # sts get-caller-identity probe before IaC plans (.agents/rules/iaac/aws-credentials.md)
 
 
 # pnpm is pinned above and activated via corepack (enabled in [hooks] below)
@@ -84,16 +84,20 @@ description = "Install dependencies"
 run = "pnpm install"
 
 [tasks.bootstrap]
-description = "One-command turnkey onboarding: pinned toolchain + per-app deps + .agentic + Claude wiring"
+description = "One-command turnkey onboarding: pinned toolchain + per-app deps + .agents adapters + Claude wiring"
 run = [
   "corepack enable",
   "pnpm -C backend install",
   "pnpm -C frontend install",
-  "pnpm -C .agentic/scripts install",
+  "pnpm -C .agents/scripts install",
   "cd mobile && flutter pub get",
   "mise exec -- playwright install chromium",
   "bash scripts/setup-claude.sh",
 ]
+
+[tasks."agents:sync"]
+description = "Regenerate agent adapters from .agents/ (Cursor rules, CLAUDE.md/AGENTS.md, skill + command symlinks)"
+run = "pnpm -C .agents/scripts sync"
 
 [tasks."mobile:codegen"]
 description = "Regenerate the Flutter GraphQL client from backend/schema.graphql"

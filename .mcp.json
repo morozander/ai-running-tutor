@@ -4,7 +4,7 @@
     "figma-desktop": {
       "type": "http",
       "url": "http://127.0.0.1:3845/mcp",
-      "_comment": "Figma LOCAL Dev Mode MCP (desktop app) \u2014 FALLBACK, user-assisted. No remote quota, but reads ONLY the CURRENT SELECTION (cannot navigate/search). Used when the remote is unreachable/exhausted or for a high-fidelity single-frame render; the agent prompts the dev to select the frame. Requires the desktop app running with Dev Mode + 'Enable desktop MCP server'. See .agentic/rules/_shared/figma-usage.md"
+      "_comment": "Figma LOCAL Dev Mode MCP (desktop app) \u2014 FALLBACK, user-assisted. No remote quota, but reads ONLY the CURRENT SELECTION (cannot navigate/search). Used when the remote is unreachable/exhausted or for a high-fidelity single-frame render; the agent prompts the dev to select the frame. Requires the desktop app running with Dev Mode + 'Enable desktop MCP server'. See .agents/rules/_shared/figma-usage.md"
     },
     "figma": {
       "type": "http",
@@ -22,7 +22,7 @@
       "env": {
         "AWS_MCP_PROXY_PROFILES": "conflead-readonly"
       },
-      "_comment": "AWS Agent Toolkit \u2014 managed remote MCP (Frankfurt, eu-central-1). READ-ONLY governed AWS surface + current AWS docs/skills; SigV4-signed from ~/.aws via the local uvx proxy. Profile conflead-readonly assumes acct 527165097939 role/ai-readonly (ReadOnlyAccess); agent can't reach the admin source profile. Does NOT run terragrunt \u2014 IaC stays validate/plan in build-check. Needs `aws sso login --sso-session G-ConfLeadApp` first. See .agentic/rules/iaac/aws-credentials.md"
+      "_comment": "AWS Agent Toolkit \u2014 managed remote MCP (Frankfurt, eu-central-1). READ-ONLY governed AWS surface + current AWS docs/skills; SigV4-signed from ~/.aws via the local uvx proxy. Profile conflead-readonly assumes acct 527165097939 role/ai-readonly (ReadOnlyAccess); agent can't reach the admin source profile. Does NOT run terragrunt \u2014 IaC stays validate/plan in build-check. Needs `aws sso login --sso-session G-ConfLeadApp` first. See .agents/rules/iaac/aws-credentials.md"
     }
   }
 }

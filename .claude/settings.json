@@ -14,7 +14,7 @@
       "Bash(pnpm build*)",
       "Bash(mise *)",
       "Bash(jq *)",
-      "Read(//${CLAUDE_PROJECT_DIR}/.agentic/**)",
+      "Read(//${CLAUDE_PROJECT_DIR}/.agents/**)",
       "Read(//${CLAUDE_PROJECT_DIR}/.claude/**)"
     ],
     "deny": [

@@ -1,1 +1,1 @@
-../.agentic/packages/mobile.md
+../.agents/packages/mobile.md

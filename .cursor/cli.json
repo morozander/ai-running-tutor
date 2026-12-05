@@ -13,7 +13,7 @@
       "Shell(pnpm:build*)",
       "Shell(mise)",
       "Shell(jq)",
-      "Read(.agentic/**)",
+      "Read(.agents/**)",
       "Read(.claude/**)"
     ],
     "deny": [
