@@ -158,6 +158,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				A1C0DE5E2F1A4B7C9D0E1F20 /* Allow Local Networking (Debug) */,
 			);
 			buildRules = (
 			);
@@ -250,6 +251,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		A1C0DE5E2F1A4B7C9D0E1F20 /* Allow Local Networking (Debug) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+			);
+			name = "Allow Local Networking (Debug)";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Debug builds talk to the local API and cognito-local over plain HTTP.\n# Added to the built plist only, so Release and Profile keep the ATS defaults.\n[ \"$CONFIGURATION\" = \"Debug\" ] || exit 0\nplutil -replace NSAppTransportSecurity -json '{\"NSAllowsLocalNetworking\":true}' \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;

@@ -20,6 +20,8 @@ priority: high
 
 - Amplify (Cognito) owns sign-in, token storage (Keychain/Keystore) and refresh. **Never** persist tokens in SharedPreferences or files, and never hand-roll refresh.
 - The backend `AuthGuard` accepts exactly `Authorization: Bearer <token>`. `authLink` attaches it from `AuthRepository.idToken()`.
-- **WHEN a response carries `UNAUTHENTICATED`** → `authLink` forces one token refresh and replays the request once. Do not add other retry loops.
-- **Pending owner decision:** the id token is sent (it carries the `email` claim the guard maps; access tokens do not). The web client sends the access token. Do not switch token type unilaterally — see [frontend/data.md](../frontend/data.md).
-- Local dev points Amplify at cognito-local via `COGNITO_ENDPOINT`; the auth flow itself stays env-agnostic.
+- Both clients send the Cognito **id token** (it carries the `email` claim the guard maps; access tokens do not).
+- **WHEN a response's `extensions.code` is `TOKEN_EXPIRED`** → `authLink` forces one token refresh and replays the request once. Any other auth code, an empty refresh or a rejected replay signs out. Network errors never do. Do not add other retry loops.
+- `AuthRepository.idToken()` returns null only when the session is over; a refresh that could not be attempted throws.
+- **WHEN a request must reflect the current account** (`me`) → `FetchPolicy.NetworkOnly`; the in-memory cache outlives a sign-out.
+- Local dev points Amplify at cognito-local via `COGNITO_ENDPOINT` and `AUTH_FLOW_TYPE=USER_PASSWORD_AUTH` (it has no SRP). Leave both empty elsewhere: unset keeps Amplify's SRP default.

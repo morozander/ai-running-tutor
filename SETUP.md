@@ -151,7 +151,8 @@ Email/password auth without AWS or a real user pool:
 ### Mobile
 
 - `mise install`, then `cd mobile && flutter pub get`.
-- Copy `mobile/.env.example.json` to `mobile/.env.json` and fill in the API URL and Cognito values (Android emulator reaches the host at `10.0.2.2`).
+- Copy `mobile/.env.example.json` to `mobile/.env.json`. As committed it targets the local stack above from the Android emulator, which reaches the host at `10.0.2.2` (iOS simulator: use `localhost`). Only debug builds may use plain HTTP.
+- For a real user pool, set the API URL, pool id, client id and region, and leave `COGNITO_ENDPOINT` and `AUTH_FLOW_TYPE` empty (empty keeps SRP).
 - Run: `flutter run --dart-define-from-file=.env.json`. After GraphQL changes: `mise run mobile:codegen`.
 
 ### Iaac (optional local Terragrunt)
