@@ -23,17 +23,21 @@ import { GraphQLModule } from '@nestjs/graphql';
       // Lambda optimization: disable subscriptions
       // subscriptions: false,
 
-      // Error formatting (ONLY FOR DEV ENVS)
+      // Error shape clients rely on: `extensions.code` is the contract. A guard's own
+      // `code` (e.g. TOKEN_EXPIRED) wins over the generic one derived from the status.
       formatError: (error) => {
         const originalError = error.extensions?.originalError as
-          | { message: string; statusCode?: number }
+          | { message: string; statusCode?: number; code?: string; category?: string }
           | undefined;
 
         return {
           message: originalError?.message || error.message,
-          code: error.extensions?.code || 'INTERNAL_SERVER_ERROR',
-          statusCode: originalError?.statusCode || 500,
           path: error.path,
+          extensions: {
+            code: originalError?.code || error.extensions?.code || 'INTERNAL_SERVER_ERROR',
+            category: originalError?.category,
+            statusCode: originalError?.statusCode || 500,
+          },
         };
       },
     }),
