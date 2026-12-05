@@ -1,4 +1,4 @@
-import type { MissingFact, OnboardingState } from "@/graphql/generated/graphql"
+import type { GoalTrack, MissingFact, OnboardingState, RaceDistance } from "@/graphql/generated/graphql"
 
 export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "DATE_OF_BIRTH",
@@ -10,7 +10,15 @@ export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "GOAL_TRACK",
 ]
 
-export const profileReply = (dateOfBirth: string | null) => ({ __typename: "RunnerProfile", id: "profile-1", dateOfBirth })
+export const profileReply = (dateOfBirth: string | null) => ({
+  __typename: "RunnerProfile",
+  id: "profile-1",
+  dateOfBirth,
+  goalTrack: null as GoalTrack | null,
+  raceDistance: null as RaceDistance | null,
+  targetTimeSeconds: null as number | null,
+  goalDate: null as string | null,
+})
 
 /** `me.onboarding` as the API answers it. */
 export const onboardingReply = (

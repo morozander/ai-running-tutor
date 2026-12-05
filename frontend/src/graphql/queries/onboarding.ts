@@ -11,6 +11,10 @@ export const ONBOARDING_FIELDS = gql`
     profile {
       id
       dateOfBirth
+      goalTrack
+      raceDistance
+      targetTimeSeconds
+      goalDate
     }
   }
 `
