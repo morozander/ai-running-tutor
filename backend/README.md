@@ -83,9 +83,7 @@ src/
 │   │       └── queries/   # CQRS query handlers
 │   │
 │   └── features/          # Feature modules (use-case orchestration)
-│       └── registration/
-│           ├── dto/       # GraphQL input/output types
-│           ├── commands/  # CQRS command handlers
+│       └── me/
 │           ├── services/  # Feature service
 │           └── resolvers/ # GraphQL resolvers
 │
@@ -245,7 +243,6 @@ docker compose logs -f db
 | `AWS_REGION` | AWS region | eu-central-1 |
 | `COGNITO_USER_POOL_ID` | Cognito User Pool ID | - |
 | `COGNITO_CLIENT_ID` | Cognito Client ID | - |
-| `COGNITO_CLIENT_SECRET` | Cognito Client Secret | - |
 | `COGNITO_ISSUER` | Token issuer override for cognito-local; unset derives the AWS issuer from region and pool id | - |
 | `BEDROCK_MODEL_ID` | Bedrock model ID | anthropic.claude-3-sonnet-20240229-v1:0 |
 | `LOG_LEVEL` | Logging level (debug/info/warn/error) | debug |
