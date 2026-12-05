@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Backend Naming Conventions
 
-For repo-wide kebab-case file rules, see [_shared/kebab-case.md](../_shared/kebab-case.md).
+For repo-wide kebab-case file rules, see [_shared/kebab-case.md](../../.agents/rules/_shared/kebab-case.md).
 
 ## File suffixes
 
@@ -46,7 +46,7 @@ For repo-wide kebab-case file rules, see [_shared/kebab-case.md](../_shared/keba
 | Indexes | `idx_<table>_<columns>` | `idx_users_email` |
 | Constraints | `<type>_<table>_<columns>` | `uq_users_email` |
 
-`UnderscoreNamingStrategy` auto-converts entity property names — see [mikroorm.md](./mikroorm.md).
+`UnderscoreNamingStrategy` auto-converts entity property names — see [mikroorm.md](../../.agents/rules/backend/mikroorm.md).
 
 ## GraphQL
 

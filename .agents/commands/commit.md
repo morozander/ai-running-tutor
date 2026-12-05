@@ -13,11 +13,7 @@ Read the git-workflow skill at `.agents/skills/git-workflow/SKILL.md` for commit
 
 ## Instructions
 
-1. **Extract ticket from branch:**
-
-   ```bash
-   git branch --show-current
-   ```
+1. **Find the issue file (if any):** check the branch name and `.scratch/<feature>/issues/` for the issue this work implements.
 
 2. **Get staged changes:**
 
@@ -28,12 +24,13 @@ Read the git-workflow skill at `.agents/skills/git-workflow/SKILL.md` for commit
 
 3. **Analyze and determine:**
    - The commit type (from git-workflow skill conventions)
-   - The ticket number (from branch name or ask user)
+   - The scope (package or domain: `backend`, `frontend`, `mobile`, `iaac`, …)
+   - The `Refs:` issue file, if one applies
    - A concise description of the change
 
 4. **Generate the commit command:**
    ```bash
-   git commit -m "<type>(<TICKET>): <description>"
+   git commit -m "<type>(<scope>): <description>" -m "Refs: .scratch/<feature>/issues/NN-slug.md"   # drop -m Refs if none
    ```
 
 ## Output

@@ -27,7 +27,7 @@ export function Button({ variant, size, children, ...props }: ButtonProps) {
 }
 ```
 
-See [_shared/typescript.md](../_shared/typescript.md) for `type` vs `interface` rules and property ordering.
+See [_shared/typescript.md](../../.agents/rules/_shared/typescript.md) for `type` vs `interface` rules and property ordering.
 
 ## Default vs named exports
 
@@ -95,7 +95,7 @@ Don't reach for `React.memo`, `useMemo`, or `useCallback` speculatively. Apply o
 
 Keep components small instead. Re-renders of a tiny component are cheaper than the memoization overhead.
 
-Scope note: this is about speculative **performance** memoization. `useMemo` to derive a value from props/state ([state.md](./state.md)'s derived-state pattern) is correctness, not perf — it needs no profiler justification.
+Scope note: this is about speculative **performance** memoization. `useMemo` to derive a value from props/state ([state.md](../../.agents/rules/frontend/state.md)'s derived-state pattern) is correctness, not perf — it needs no profiler justification.
 
 ## Static data at module scope
 
@@ -153,7 +153,7 @@ WHEN the same suppression repeats across a folder because the exception is struc
 - ❌ Constants defined inside component bodies
 - ❌ Generic names: `data`, `result`, `response`, `value`, `res`, `info`, `temp`
 - ❌ Shorthand names: `btn`, `nav`, `prev`, `curr`, `temp`
-- ❌ `React.memo` / `useCallback` **for performance** without a measured reason — `useMemo` for derived-value correctness is the normal pattern, not memoization (see [state.md](./state.md))
+- ❌ `React.memo` / `useCallback` **for performance** without a measured reason — `useMemo` for derived-value correctness is the normal pattern, not memoization (see [state.md](../../.agents/rules/frontend/state.md))
 - ❌ `useRef` as a state substitute when the UI must update — refs ARE right for DOM nodes and mutable non-render values (timers, previous values, latest-callback); wrong only for anything that should trigger a re-render
 - ❌ Switch statements or chained ternaries in JSX — use object mapping
 - ❌ Block comments or JSDoc in component code — improve the code instead

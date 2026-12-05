@@ -35,7 +35,7 @@ jq = "latest"                                # used by the iaac/ and .github/ sc
 "npm:playwright" = "latest"                  # browser CLI for runtime-smoke screenshots + design-parity comparison
 # IaC toolchain — pinned so build-check's `mise exec -- terragrunt validate/plan -lock=false`
 # resolves on a clean machine (toolchain-pinning failure class).
-# terraform matches the CI image alpine/terragrunt:tf1.14.5 (.gitlab/ci/iaac.gitlab-ci.yml).
+# terraform matches the CI image alpine/terragrunt:tf1.14.5 (.github/workflows/_deploy.yml).
 terraform = "1.14.5"
 terragrunt = "0.99.2"
 aws-cli = "2"                                # sts get-caller-identity probe before IaC plans (.agents/rules/iaac/aws-credentials.md)

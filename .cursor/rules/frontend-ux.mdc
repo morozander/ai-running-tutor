@@ -136,7 +136,7 @@ WHEN the repo gains a shared list/table primitive → it owns the four render st
 
 Three layers:
 
-1. **Inline form errors** — `FormMessage` / `helperText` from RHF (see [forms.md](./forms.md))
+1. **Inline form errors** — `FormMessage` / `helperText` from RHF (see [forms.md](../../.agents/rules/frontend/forms.md))
 2. **Mutation errors** — `toast.error()` from `sonner` in the `onError` callback
 3. **Uncaught render errors** — `<ErrorBoundary>` with a recovery page (use `react-error-boundary`)
 
@@ -160,7 +160,7 @@ import { Toaster } from 'sonner';
 
 ### Centralized error surface — default on, explicit opt-out
 
-WHEN 3+ mutations carry the same `toast.error(getErrorMessage(...))` body → that default belongs in the client, not in every callsite. An `ErrorLink` in the chain (see [data.md](./data.md)) toasts the sanitized message for any operation that hasn't claimed its own error UX; an operation that owns a custom UX opts out via operation context:
+WHEN 3+ mutations carry the same `toast.error(getErrorMessage(...))` body → that default belongs in the client, not in every callsite. An `ErrorLink` in the chain (see [data.md](../../.agents/rules/frontend/data.md)) toasts the sanitized message for any operation that hasn't claimed its own error UX; an operation that owns a custom UX opts out via operation context:
 
 ```ts
 useMutation(CREATE_ADMIN, {

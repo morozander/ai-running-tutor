@@ -127,5 +127,5 @@ pnpm test:e2e      # Integration tests
 - One file per class under test (`user.service.spec.ts`)
 - Use `describe` blocks per method
 - Mock at the `EntityManager` boundary; never mock entire services in their own test file
-- Integration tests use the real DB (`docker-compose up postgres-test` first) — see [SETUP.md](../../../SETUP.md)
+- Integration tests use the real DB (`docker-compose up postgres-test` first) — see [SETUP.md](../../SETUP.md)
 - Don't mock the DB in integration tests

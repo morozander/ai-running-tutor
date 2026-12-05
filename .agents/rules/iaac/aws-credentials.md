@@ -15,7 +15,7 @@ Credentials reach every AWS-touching command through a **named profile** (`AWS_P
 
 - **Humans** authenticate: via the IAM Identity Center access portal / `aws sso login --profile <p>`. The short-lived cached token does the rest — WHEN the profile is SSO-backed (signal: `sso_session` / `sso_start_url` in `~/.aws/config`), only a human browser step can create or refresh it.
 - **Agents** consume: run commands against profiles that already have a live session. An agent never creates, refreshes, persists, or substitutes credentials.
-- **CI** (legacy path — THIS repo): injected `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` GitLab variables written via `aws configure set`, then a per-env assume-role (`.gitlab/ci/scripts/iaac_pre_apply.sh`). GitLab OIDC federation is the successor — a CI-side decision; not something an agent migrates mid-ticket.
+- **CI** (legacy path — THIS repo): `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` GitHub Actions secrets written via `aws configure set`, then a per-env assume-role (`.github/scripts/iaac_pre_apply.sh` → `aws-assume-env-role.sh`). GitHub OIDC federation is the successor — a CI-side decision; not something an agent migrates mid-ticket.
 
 ## Two profiles, not one — probe BOTH (THIS repo)
 

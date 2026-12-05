@@ -10,11 +10,11 @@ This document describes the full bootstrap flow: from obtaining the repository t
 
 ## Prerequisites
 
-- **Tools:** `git`, `tar`, `make`. For the bootstrap script: `aws`, `jq`, `curl`, `gh` (authenticated via `gh auth login`), `ssh-keygen` (see [README.md](../README.md)).
+- **Tools:** `git`, `tar`, `make`. For the bootstrap script: `aws`, `jq`, `curl`, `gh` (authenticated via `gh auth login`), `ssh-keygen` (see [README.md](../../README.md)).
 - **AWS:** CLI installed and configured; one or more AWS accounts with profiles (shared + dev/staging/production). IAM user with sufficient rights for bootstrap (S3, IAM, EC2 key pairs).
 - **GitHub:** Admin access to the monorepo repository (so `gh` can set Actions secrets, repository + environment) and to `geniusee-software/gsnake-modules` (to add the deploy key).
 
-For more detail on infrastructure prerequisites, see [iaac/docs/QUICKSTART.md](../iaac/docs/QUICKSTART.md) and [iaac/docs/CHECKLIST.md](../iaac/docs/CHECKLIST.md).
+For more detail on infrastructure prerequisites, see [iaac/docs/QUICKSTART.md](QUICKSTART.md) and [iaac/docs/CHECKLIST.md](CHECKLIST.md).
 
 ---
 
@@ -79,7 +79,7 @@ From the repository root, run:
 make
 ```
 
-This runs the default Make goal, which invokes [iaac/scripts/bootstrap.sh](../iaac/scripts/bootstrap.sh) (see [Makefile](../Makefile)).
+This runs the default Make goal, which invokes [iaac/scripts/bootstrap.sh](../scripts/bootstrap.sh) (see [Makefile](../../Makefile)).
 
 ---
 
@@ -130,7 +130,7 @@ The monorepo CI runs on GitHub Actions, so secrets are uploaded with the **GitHu
 
 2. The script auto-detects the `origin` GitHub remote (added in Step 2) and uploads secrets to that repository.
 
-The script creates or updates GitHub Actions secrets: repository-level (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_PROFILE`, `G_APPLICATION_ID`, `G_AWS_PROFILE_SHARED`, `G_AWS_REGION_DEFAULT`, `SSH_PRIVATE_KEY`) and per-environment (`ENV_AWS_ROLE_ARN`, `G_AWS_PROFILE` for each selected env). Full list and behavior are in [iaac/docs/GITHUB_SECRETS.md](../iaac/docs/GITHUB_SECRETS.md).
+The script creates or updates GitHub Actions secrets: repository-level (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `G_APPLICATION_ID`, `G_AWS_PROFILE_SHARED`, `G_AWS_REGION_DEFAULT`, `SSH_PRIVATE_KEY`) and per-environment (`ENV_AWS_ROLE_ARN`, `G_AWS_PROFILE` for each selected env). Full list and behavior are in [iaac/docs/GITHUB_SECRETS.md](GITHUB_SECRETS.md).
 
 ---
 
@@ -185,7 +185,7 @@ When you are ready, push to the remote:
 git push -u origin main
 ```
 
-On the first push to `main`, the `deploy-dev` workflow runs (the `infra` job only when `iaac/**` changes, then `dotenv`, then the backend/frontend build & deploy jobs). For pipeline behavior and setup order, see [SETUP.md](../SETUP.md) and [.github/workflows/](../.github/workflows/).
+Pushing to `main` does not deploy yet: run `deploy-dev` manually (**Actions → Run workflow**) until the dev AWS account exists. It runs `infra` (every deploy), then `dotenv`, then the backend/frontend build & deploy jobs. For pipeline behavior and setup order, see [SETUP.md](../../SETUP.md) and [.github/workflows/](../../.github/workflows/).
 
 ---
 
@@ -198,4 +198,4 @@ The following GitHub Actions secrets are **not** yet set by the bootstrap script
 - `SONAR_HOST_URL`
 - `SONAR_TOKEN`
 
-These are planned to be added in a future update. For the full list of variables used by the pipeline, see [iaac/docs/GITHUB_SECRETS.md](../iaac/docs/GITHUB_SECRETS.md).
+These are planned to be added in a future update. For the full list of variables used by the pipeline, see [iaac/docs/GITHUB_SECRETS.md](GITHUB_SECRETS.md).

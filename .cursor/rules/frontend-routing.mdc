@@ -77,7 +77,7 @@ The signal: *is this route's bundle something a first-paint user doesn't need?*
 
 - **WHEN the route is on the critical first-paint path** (sign-in, the default dashboard) → keep it eager; lazy-loading it just adds a loading flash.
 - Split at routes, not components — component-level `React.lazy` inside a page is rarely worth the suspense plumbing.
-- Chunk-load failures after deploys are handled globally via `vite:preloadError` — see [ux.md](./ux.md); don't add per-route retry logic.
+- Chunk-load failures after deploys are handled globally via `vite:preloadError` — see [ux.md](../../.agents/rules/frontend/ux.md); don't add per-route retry logic.
 
 ## Guards
 

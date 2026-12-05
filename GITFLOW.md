@@ -36,11 +36,14 @@ git checkout -b feat/your-feature-name
 
 ### Step 2: Automated Testing (Full CI)
 
-Since our architecture is monolithic, every push to a feature branch triggers a **full CI pipeline**. This ensures that changes in one part of the system don't accidentally break another.
+Since our architecture is monolithic, every push (and every PR) runs the full `validate` workflow (`.github/workflows/validate.yml`). This ensures that changes in one part of the system don't accidentally break another.
 
-- **Linting & Formatting**
-- **Unit & Integration Tests**
-- **Build Verification**
+- **Lint & format**: Biome (backend, frontend), Stylelint, `dart format` + `flutter analyze`, hadolint
+- **Tests**: Jest (backend), Vitest (frontend), `flutter test`
+- **Generated code is current**: `backend/schema.graphql`, frontend codegen, mobile ferry codegen
+- **Security & hygiene**: gitleaks, Trivy, OSV scanner, checkov, license checks, knip (dead code; non-blocking)
+
+Production builds (`nest build`, `vite build`) run in the deploy workflows, not in `validate`.
 
 ### Step 3: Pull Request & Merge
 
@@ -50,7 +53,7 @@ Once the task is complete:
 2. Pass the mandatory code review.
 3. Merge the PR.
 
-> **Dev Deployment:** Merging to `main` automatically triggers a deployment to the **Development** environment.
+> **Dev Deployment:** Merging to `main` does **not** deploy yet. `deploy-dev` (and the per-PR preview, `pr-environment`) are manual (`workflow_dispatch`: **Actions → Run workflow**) until the dev AWS account exists; the automatic `push: main` trigger is commented out in `.github/workflows/deploy-dev.yml`.
 
 ---
 
@@ -91,7 +94,7 @@ When the code on Staging is verified and ready for real users:
 
 | Action             | Environment     | Trigger Type            |
 | :----------------- | :-------------- | :---------------------- |
-| Merge to `main`    | **Development** | Automatic on Merge      |
+| Run `deploy-dev`   | **Development** | Manual (`workflow_dispatch`); automatic on merge to `main` once re-enabled |
 | Push to `release/*`| **Staging**     | Automatic on Push       |
 | Create Tag `v*.*.*`| **Production**  | Automatic on Tag Push   |
 
@@ -102,7 +105,7 @@ When the code on Staging is verified and ready for real users:
 ```mermaid
 flowchart LR
   subgraph triggers [Deployment triggers]
-    mergeMain["Merge to main"]
+    mergeMain["Run deploy-dev (manual)"]
     pushRelease["Push to release/*"]
     pushTag["Push tag v*.*.*"]
   end
@@ -129,9 +132,9 @@ flowchart TB
   end
 
   subgraph pipelines [CI/CD pipeline]
-    deployDev["deploy-dev\n+ generate-dotenv-dev\n+ backend:dev, frontend:dev"]
-    deployStaging["deploy-staging\n+ generate-dotenv-staging\n+ backend/frontend staging"]
-    deployProd["deploy-production\n+ generate-dotenv-production\n+ backend/frontend production"]
+    deployDev["deploy-dev → _deploy.yml\ninfra → dotenv → build/deploy-backend → build/deploy-frontend"]
+    deployStaging["deploy-staging → _deploy.yml\n(same jobs, staging)"]
+    deployProd["deploy-production → _deploy.yml\n(same jobs, production)"]
   end
 
   subgraph targets [Deployed to]
@@ -140,7 +143,7 @@ flowchart TB
     envProd[Production]
   end
 
-  main -->|"on merge / push"| deployDev
+  main -->|"manual run (workflow_dispatch)"| deployDev
   deployDev --> envDev
 
   releaseBranch -->|"on push"| deployStaging
@@ -171,7 +174,7 @@ flowchart LR
   end
 
   feat --> pr --> main
-  main -->|"Deploy to Dev"| devEnv[Development env]
+  main -.->|"Deploy to Dev (manual for now)"| devEnv[Development env]
 
   main --> release
   release --> pushRelease
