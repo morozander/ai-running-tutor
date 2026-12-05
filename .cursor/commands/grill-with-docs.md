@@ -1,1 +1,0 @@
-../../.agents/commands/grill-with-docs.md

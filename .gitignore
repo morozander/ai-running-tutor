@@ -67,5 +67,3 @@ cognito-local/.cognito-data/
 *.tfstate
 *.tfstate.backup
 
-# Generated run-report dashboard (local viewer)
-.agents/dashboard/

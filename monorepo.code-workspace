@@ -1,12 +1,24 @@
 {
   "folders": [
     {
+      "name": "root",
+      "path": "."
+    },
+    {
       "name": "backend",
       "path": "backend"
     },
     {
       "name": "frontend",
       "path": "frontend"
+    },
+    {
+      "name": "mobile",
+      "path": "mobile"
+    },
+    {
+      "name": "iaac",
+      "path": "iaac"
     }
   ],
   "settings": {
@@ -37,6 +49,9 @@
     "prettier.enable": false,
     "typescript.format.enable": false,
     "javascript.format.enable": false,
-    "biome.enabled": true
+    "biome.enabled": true,
+    "[dart]": {
+      "editor.defaultFormatter": "Dart-Code.dart-code"
+    }
   }
 }

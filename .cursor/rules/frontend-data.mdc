@@ -73,7 +73,7 @@ Decision signals:
 - **WHEN attaching tokens per request** → plain `fetchAuthSession()` (cached). `forceRefresh: true` belongs ONLY in the reactive 401 path — per-request force-refresh defeats Amplify's token cache and adds a Cognito round-trip to every operation.
 - **WHEN a request fails with `UNAUTHENTICATED`** → force one refresh, replay the operation once (the `ErrorLink` + rxjs `switchMap` pattern above). Don't build a manual `isRefreshing`/pending-queue — Amplify already serializes refreshes.
 - **WHEN working in a non-Amplify project** → a shared-module refresh queue is the equivalent pattern, but in THIS repo it would contradict the Cognito setup; don't introduce one.
-- **WHEN a non-auth operation error reaches the link chain** → the `ErrorLink` also owns the default user-facing toast: sanitized message for any operation that hasn't claimed its own error UX, silenced per operation via `context: { skipGlobalErrorToast: true }` — see the centralized error surface in [ux.md](./ux.md). Copy-pasted `toast.error` in every mutation `onError` is the violation signal.
+- **WHEN a non-auth operation error reaches the link chain** → the `ErrorLink` also owns the default user-facing toast: sanitized message for any operation that hasn't claimed its own error UX, silenced per operation via `context: { skipGlobalErrorToast: true }` — see the centralized error surface in [ux.md](../../.agents/rules/frontend/ux.md). Copy-pasted `toast.error` in every mutation `onError` is the violation signal.
 
 ### Auth header contract
 

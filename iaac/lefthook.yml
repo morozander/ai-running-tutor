@@ -1,0 +1,10 @@
+# IaC git hooks — wired up by the root lefthook.yml (see there).
+# Security scanners (checkov, trivy, osv-scanner) run in CI: .github/workflows/validate.yml
+
+pre-commit:
+  commands:
+    iaac-hcl-fmt:
+      root: iaac/
+      glob: "*.hcl"
+      run: mise exec -- terragrunt hcl fmt
+      stage_fixed: true

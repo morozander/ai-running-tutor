@@ -32,4 +32,4 @@ Values come from `flutter run --dart-define-from-file=.env.json` (template: `mob
 
 ## Naming
 
-Dart files and directories are `snake_case` (enforced by the `file_names` lint) — the exception to kebab-case in [kebab-case.md](../_shared/kebab-case.md). `android/` and `ios/` are Flutter-generated; keep their platform names.
+Dart files and directories are `snake_case` (enforced by the `file_names` lint) — the exception to kebab-case in [kebab-case.md](../../.agents/rules/_shared/kebab-case.md). `android/` and `ios/` are Flutter-generated; keep their platform names.

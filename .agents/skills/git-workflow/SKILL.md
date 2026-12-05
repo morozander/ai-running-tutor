@@ -1,13 +1,13 @@
 ---
 name: git-workflow
-description: "Git workflow conventions for branches, commits, and PRs. Use when creating branches, generating commit messages, creating pull requests, or any Git operation that needs to follow project conventions. Covers conventional commits, branch naming, PR formatting, ticket extraction, and pre-push build checks."
+description: "Git workflow conventions for branches, commits, and PRs. Use when creating branches, generating commit messages, creating pull requests, or any Git operation that needs to follow project conventions. Covers conventional commits, branch naming, PR formatting, issue references, and pre-push build checks."
 ---
 
 # Git Workflow
 
 Conventions for Git operations in this project.
 
-Ticket examples use the placeholder prefix `TICKET-`. Replace with your project’s prefix (e.g. `SHIEL-`) in a local override or fork of this skill.
+The canonical rules are [commit-conventions.md](../../rules/_shared/commit-conventions.md) and [branch-conventions.md](../../rules/_shared/branch-conventions.md); this skill applies them. Issues live as local markdown under `.scratch/<feature>/issues/` (see `docs/agents/issue-tracker.md`).
 
 For complete examples of commits, PRs, and branches, see [examples.md](references/examples.md).
 
@@ -40,43 +40,35 @@ For complete examples of commits, PRs, and branches, see [examples.md](reference
 All commits, PR titles, and related messages use:
 
 ```
-<type>(<TICKET>): <short description>
+<type>(<scope>): <short description>
 ```
 
-- Ticket in scope is **required** when available (e.g., `TICKET-1234`)
-- Scope must match: `[A-Z]+-\d+`
-- Description: imperative mood, under 72 chars, no trailing period
-- Keep to 1 line (2 max) — no bullet-point lists in commit messages
+- Scope: the package or domain (`backend`, `frontend`, `mobile`, `iaac`, `auth`, …); optional but encouraged
+- Description: imperative mood, lowercase, under 72 chars, no trailing period
+- Body (optional) explains the **why**
+- Trailer `Refs: .scratch/<feature>/issues/NN-slug.md` when the work implements an issue file
 
 Examples:
 
-- `feat(TICKET-1598): add user team management form`
-- `fix(TICKET-1234): clear error message on modal close`
-- `refactor(TICKET-1500): simplify case filtering logic`
+- `feat(backend): add stop-sequence mutation`
+- `fix(frontend): correct token refresh race`
+- `refactor(mobile): extract auth link into core`
+
+The root `lefthook.yml` `commit-msg` hook rejects messages that don't match.
 
 ## Branch Naming
 
-**With ticket:** `<type>/<TICKET>/<kebab-description>`
-**Without ticket:** `<type>/<kebab-description>`
-
-Branch types: `feature`, `feat`, `fix`, `improvement`, `refactor`, `chore`, `docs`, `test`
+Pattern: `<type>/<short-kebab-name>` — types are the commit types above (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `style`, `ci`, `perf`, `build`); short name is kebab-case, ≤4 words.
 
 Examples:
 
-- `feature/TICKET-1598/user-team-management`
-- `fix/TICKET-1234/fix-form-validation`
-- `docs/add-readme`
+- `feat/stop-sequence-button`
+- `fix/token-refresh-race`
+- `docs/update-setup`
 
-## Ticket Extraction
+## Issue Reference
 
-Extract ticket from branch name:
-
-```bash
-git branch --show-current
-# e.g., "feature/TICKET-1598/user-team-management" → ticket is "TICKET-1598"
-```
-
-If no ticket found in branch name, ask the user.
+If the work implements an issue file, find it under `.scratch/<feature>/issues/` (the branch name or the user usually points at it) and add the `Refs:` trailer. If none applies, omit it — don't invent one.
 
 ## PR Description Format
 
@@ -107,9 +99,9 @@ Every PR description follows this structure. Sections marked _(conditional)_ are
 
 - <What the tests cover>
 
-## Ticket
+## Refs _(conditional — only if an issue file applies)_
 
-TICKET-<number>
+.scratch/<feature>/issues/NN-slug.md
 ```
 
 ### Section Rules
@@ -135,9 +127,9 @@ TICKET-<number>
 - List each test file with the number of tests in parentheses
 - Under each file, summarize what's tested (not individual test names)
 
-**Ticket section:**
+**Refs section:**
 
-- Always include the ticket number extracted from the branch name
+- Include the issue file path when the branch implements one; omit the section otherwise
 
 ### Change Stats
 
@@ -171,10 +163,12 @@ Include a summary line after "What was done" bullets:
 
 - **NEVER push changes unless the user explicitly asks to push**
 - Before pushing, always ask the user for confirmation first
-- If the user asks to push, run the build first to catch errors:
+- If the user asks to push, build the packages you touched first to catch errors (the `pre-push` hook runs their tests):
 
 ```bash
-yarn build
+pnpm -C backend build     # if backend/ changed
+pnpm -C frontend build    # if frontend/ changed
+(cd mobile && flutter analyze)   # if mobile/ changed
 ```
 
 Only push if the build succeeds. The IDE may not show all errors.

@@ -35,8 +35,7 @@ iaac/
 ### Prerequisites
 
 - AWS CLI installed and configured
-- Terragrunt >= 0.55.1
-- Terraform >= 1.7.3
+- Terragrunt 0.99.2 and Terraform 1.14.5 (pinned in the root `mise.toml`; `mise install`)
 - jq (for bootstrap script)
 - Access to AWS account with appropriate permissions
 
@@ -142,13 +141,13 @@ terragrunt destroy
 cd iaac/dev
 
 # Plan all modules
-terragrunt run-all plan
+terragrunt run --all -- plan
 
 # Apply all modules
-terragrunt run-all apply
+terragrunt run --all -- apply
 
 # Validate all configurations
-terragrunt run-all validate
+terragrunt run --all -- validate
 ```
 
 ## 🔄 GitHub Actions pipeline (infrastructure part)

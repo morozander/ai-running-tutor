@@ -13,7 +13,7 @@ alwaysApply: false
 | Auth state | React Context (`AuthProvider`) | Tokens, current user, primary role |
 | Theme | React Context (`ThemeProvider`) | Light/dark, persisted to `localStorage` |
 | Component-local UI | `useState`, `useReducer` | Dialog open/close, transient form state, tab index |
-| Form state | React Hook Form | All form fields — see [forms.md](./forms.md) |
+| Form state | React Hook Form | All form fields — see [forms.md](../../.agents/rules/frontend/forms.md) |
 
 ## No additional global stores
 

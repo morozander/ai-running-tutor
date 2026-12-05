@@ -19,32 +19,22 @@ A high-performance, Lambda-ready NestJS boilerplate using MikroORM and GraphQL w
 
 ### Prerequisites
 
-- Node.js >= 20.0.0
+- [mise](https://mise.jdx.dev/) — pins Node 22.22 and pnpm 9.15 (root `mise.toml`)
 - Docker & Docker Compose
-- pnpm (recommended) or npm
-- [mise](https://mise.jdx.dev/) (optional, for version management)
 
 ### Setup
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd nestjs-lambda-boilerplate
+# From the repo root
+mise trust && mise install   # pinned toolchain
+mise run bootstrap           # installs backend/frontend/mobile deps + git hooks
 
-# Option A: Using mise (recommended)
-mise trust        # Allow mise execute commands here
-mise install        # Installs Node.js and enables pnpm
-mise run install    # Install dependencies
-
-# Option B: Manual setup
-pnpm install
-
-# Copy environment file
+cd backend
+# Copy environment file; for a host-run backend set RDS_DATABASE_HOST=localhost
 cp .env.example .env
 
-# Start PostgreSQL
-docker-compose up -d postgres
-# or: mise run docker-up
+# Start PostgreSQL (root docker-compose.yaml)
+docker compose up -d db
 
 # Run migrations
 pnpm run db:migrate:up
@@ -57,7 +47,7 @@ pnpm run start:dev
 
 ### Access GraphQL Playground
 
-Open [http://localhost:3000/api/v1](http://localhost:3000/api/v1) in your browser.
+Open [http://localhost:3001/api/v1](http://localhost:3001/api/v1) in your browser.
 
 ### CI/CD
 
@@ -172,14 +162,14 @@ echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 ### First Time Setup
 
 ```bash
-cd nestjs-lambda-boilerplate
+cd <repo-root>      # mise.toml lives at the monorepo root
 mise trust          # Trust this project's config (one-time)
-mise install        # Install Node.js version specified in mise.toml
+mise install        # Install the pinned toolchain
 ```
 
 ### Available Tasks
 
-Run tasks with `mise run <task>` or `mise r <task>`:
+Run tasks with `mise run <task>` or `mise r <task>` from anywhere in the repo (backend tasks run in `backend/`):
 
 | Task | Alias | Description |
 |------|-------|-------------|
@@ -194,6 +184,7 @@ Run tasks with `mise run <task>` or `mise r <task>`:
 | `db-down` | - | Rollback last migration |
 | `db-fresh` | - | Fresh database (drop & migrate) |
 | `db-seed` | - | Seed database |
+| `codegen` | - | Regenerate `schema.graphql` + frontend/mobile clients |
 | `docker-up` | `du` | Start Docker services |
 | `docker-down` | `dd` | Stop Docker services |
 | `create-domain` | - | Generate new domain module |
@@ -209,7 +200,7 @@ Run tasks with `mise run <task>` or `mise r <task>`:
 ### Example Workflow
 
 ```bash
-cd nestjs-lambda-boilerplate  # mise auto-activates
+cd <repo-root>                 # mise auto-activates
 mise r du                      # Start Docker (alias for docker-up)
 mise r db-up                   # Run migrations
 mise r d                       # Start dev server (alias for dev)
@@ -221,17 +212,20 @@ mise r t                       # Run tests (alias for test)
 ### Development
 
 ```bash
-# Start PostgreSQL only
-docker-compose up -d postgres
+# Start PostgreSQL only (root docker-compose.yaml)
+docker compose up -d db
 
-# Start test database
-docker-compose up -d postgres-test
+# Start test database (port 5433, used by test/setup.ts)
+docker compose up -d db-test
+
+# Whole stack (db, backend on :3001 with hot reload, frontend on :3000)
+docker compose up
 
 # Stop all services
-docker-compose down
+docker compose down
 
 # View logs
-docker-compose logs -f postgres
+docker compose logs -f db
 ```
 
 ## Environment Variables
@@ -239,12 +233,15 @@ docker-compose logs -f postgres
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `NODE_ENV` | Environment (development/production/test) | development |
-| `PORT` | Application port | 3000 |
-| `DB_HOST` | PostgreSQL host | localhost |
-| `DB_PORT` | PostgreSQL port | 5432 |
-| `DB_USER` | PostgreSQL user | postgres |
-| `DB_PASSWORD` | PostgreSQL password | postgres |
-| `DB_NAME` | PostgreSQL database name | app_database |
+| `PORT` | Application port | 3001 |
+| `RDS_DATABASE_HOST` | PostgreSQL host | localhost |
+| `RDS_DATABASE_PORT` | PostgreSQL port | 5432 |
+| `RDS_DATABASE_USERNAME` | PostgreSQL user | postgres |
+| `RDS_DATABASE_PASSWORD` | PostgreSQL password | postgres |
+| `RDS_DATABASE_NAME` | PostgreSQL database name | app_database |
+| `RDS_DATABASE_SCHEMA` | PostgreSQL schema (PR environments use `pr_<id>`) | public |
+| `RDS_DATABASE_POOL_MIN` / `RDS_DATABASE_POOL_MAX` | Connection pool size | 0 / 10 |
+| `WEBHOOK_SECRET` | Shared secret for the Cognito post-confirmation webhook | - |
 | `AWS_REGION` | AWS region | eu-central-1 |
 | `COGNITO_USER_POOL_ID` | Cognito User Pool ID | - |
 | `COGNITO_CLIENT_ID` | Cognito Client ID | - |

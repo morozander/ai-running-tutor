@@ -1,8 +1,10 @@
 // IMPORTANT: Import tracing FIRST - before any other imports
-// OpenTelemetry must instrument modules before they are loaded
-import { otelSDK } from '@core/telemetry/tracing';
+// OpenTelemetry must instrument modules before they are loaded.
+// Side-effect import = organizeImports boundary, so autofix can't reorder it.
+import '@core/telemetry/tracing';
 import type { AppConfig } from '@config/app.config';
 import { APP_CONFIG_KEY } from '@config/app.config';
+import { otelSDK } from '@core/telemetry/tracing';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -36,7 +38,7 @@ async function bootstrap() {
   const appConfig = app.get(ConfigService).get<AppConfig>(APP_CONFIG_KEY);
   app.enableCors(buildCorsOptions(appConfig?.corsOrigin));
 
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
 
   logger.log(`Application is running on: http://localhost:${port}/api/v1`);

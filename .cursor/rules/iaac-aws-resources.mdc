@@ -25,7 +25,7 @@ Concrete values below are illustrations tagged *(THIS repo)* — when in doubt, 
 - Performance Insights: on in prod *(THIS repo)*; the signal elsewhere is whether anyone will look at it
 - Master credentials → Secrets Manager (never in TF state)
 - Connection security group restricts ingress to Lambda + jumpbox SG only
-- **Stateful**: a plan that replaces or deletes the cluster is an escalate-grade finding even at exit 0 — see [terragrunt.md](./terragrunt.md) §Reading a plan
+- **Stateful**: a plan that replaces or deletes the cluster is an escalate-grade finding even at exit 0 — see [terragrunt.md](../../.agents/rules/iaac/terragrunt.md) §Reading a plan
 
 ## Cognito
 
@@ -35,7 +35,7 @@ Concrete values below are illustrations tagged *(THIS repo)* — when in doubt, 
 - MFA: optional in dev, required in production *(THIS repo)* — the signal is the env's real-user exposure
 - Lambda triggers (pre-token, post-confirmation) configured via `lambda_config`
 - User pool ID + client IDs exposed as outputs, consumed by backend/frontend env vars
-- **Stateful**: user pool replacement = every user and password lost; escalate-grade in any plan — see [terragrunt.md](./terragrunt.md) §Reading a plan
+- **Stateful**: user pool replacement = every user and password lost; escalate-grade in any plan — see [terragrunt.md](../../.agents/rules/iaac/terragrunt.md) §Reading a plan
 
 ## API Gateway
 

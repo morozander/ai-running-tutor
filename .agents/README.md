@@ -29,7 +29,7 @@ Maintaining both by hand drifts. `.agents/` is the source; every tool-specific t
 │   ├── mobile.md
 │   └── iaac.md
 ├── skills/<name>/SKILL.md   # agent skills (Cursor reads natively; linked into .claude/skills/)
-├── commands/<name>.md       # slash commands (linked into .claude/commands/ + .cursor/commands/)
+├── commands/<name>.md       # slash commands that are not skills (linked into .claude/commands/ + .cursor/commands/); skills are already invocable as /<skill>
 └── scripts/
     ├── sync.ts              # the codegen script
     ├── rules-check.ts       # rules ↔ repo drift checker
@@ -67,17 +67,17 @@ pnpm sync:check             # exit 1 if anything differs
 
 ## What `sync.ts` does
 
-1. **Cursor rules** — for each `rules/**/<name>.md`, writes `.cursor/rules/<flat-name>.mdc` with Cursor-compatible frontmatter (strips `applies_to`, `priority`)
+1. **Cursor rules** — for each `rules/**/<name>.md`, writes `.cursor/rules/<flat-name>.mdc` with Cursor-compatible frontmatter (strips `applies_to`, `priority`) and relative links rebased to `.cursor/rules/`
 2. **Root symlinks** — creates `/CLAUDE.md` and `/AGENTS.md` as symlinks to `.agents/AGENTS.md`
 3. **Package symlinks** — creates `<pkg>/CLAUDE.md` and `<pkg>/AGENTS.md` as symlinks to `.agents/packages/<pkg>.md`
-4. **Skill / command links** — symlinks each `skills/<name>/` into `.claude/skills/`, each `commands/<name>.md` into `.claude/commands/` and `.cursor/commands/` (and `agents/<name>.md` into `.claude/agents/` if that dir exists)
+4. **Skill / command links** — symlinks each `skills/<name>/` into `.claude/skills/`, each `commands/<name>.md` into `.claude/commands/` and `.cursor/commands/`
 5. **Stale cleanup** — removes `.cursor/rules/*.mdc` files and adapter symlinks that no longer have a source in `.agents/`
 
 ## When to edit what
 
 - **Edit `.agents/rules/<category>/<name>.md`** — to change a rule's content
 - **Edit `.agents/packages/<pkg>.md`** — to update a package's ambient context
-- **Edit `.agents/AGENTS.md`** — to update repo-wide context
+- **Edit `.agents/AGENTS.md`** — to update repo-wide context (it is read via the root symlinks, so write links relative to the repo root; `.agents/packages/<pkg>.md` links are relative to `<pkg>/`; `pnpm rules:check` verifies both)
 - **Never edit** `.cursor/rules/*.mdc` directly — changes are overwritten by `sync.ts`
 - **Add/remove `.agents/skills/<name>/` or `.agents/commands/<name>.md`** — then `pnpm sync` and commit the symlinks
 - **Never edit** symlinked `CLAUDE.md` / `AGENTS.md` or anything under `.claude/skills|commands`, `.cursor/commands` — edit the source in `.agents/`

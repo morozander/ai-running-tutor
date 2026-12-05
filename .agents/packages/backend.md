@@ -1,5 +1,7 @@
 # Backend Package — AI Context
 
+<!-- Read via the backend/CLAUDE.md and backend/AGENTS.md symlinks: relative links resolve from backend/. -->
+
 ## Stack
 
 - **NestJS 11** with `@nestjs/graphql` (code-first)
@@ -38,7 +40,7 @@ backend/src/
 | `features/<X>/services/` | All mutations, external service orchestration | (none — broad permission) |
 | `features/<X>/resolvers/` | Wire DTO ↔ service, apply guards | Business logic |
 
-See [.agents/rules/backend/architecture.md](../rules/backend/architecture.md) for details.
+See [.agents/rules/backend/architecture.md](../.agents/rules/backend/architecture.md) for details.
 
 ## Path aliases
 
@@ -57,7 +59,7 @@ pnpm install
 pnpm start:dev        # local dev (auto-reload)
 pnpm build            # production build
 pnpm test             # unit tests
-pnpm test:e2e         # integration tests (needs docker-compose up postgres-test)
+pnpm test:e2e         # integration tests (needs `docker compose up -d db-test`)
 pnpm check            # Biome lint + format check
 pnpm check:fix        # auto-fix
 pnpm db:migrate:create # generate new migration from entity diff (see backend/package.json for the full db:* script set)
@@ -73,17 +75,17 @@ After changing any resolver/DTO/`@ObjectType`, run `mise run codegen` from the r
 
 ## Relevant rule files
 
-- [Architecture](../rules/backend/architecture.md)
-- [Adding modules](../rules/backend/adding-modules.md)
-- [Domain services](../rules/backend/domain-services.md)
-- [Feature modules](../rules/backend/feature-modules.md)
-- [Entities](../rules/backend/entities.md)
-- [MikroORM](../rules/backend/mikroorm.md)
-- [GraphQL](../rules/backend/graphql.md)
-- [Auth (Cognito)](../rules/backend/auth.md)
-- [Exceptions](../rules/backend/exceptions.md)
-- [Testing](../rules/backend/testing.md)
-- [Lambda optimization](../rules/backend/lambda.md)
-- [OpenTelemetry](../rules/backend/opentelemetry.md)
-- [Naming](../rules/backend/naming.md)
-- [Code style](../rules/backend/code-style.md)
+- [Architecture](../.agents/rules/backend/architecture.md)
+- [Adding modules](../.agents/rules/backend/adding-modules.md)
+- [Domain services](../.agents/rules/backend/domain-services.md)
+- [Feature modules](../.agents/rules/backend/feature-modules.md)
+- [Entities](../.agents/rules/backend/entities.md)
+- [MikroORM](../.agents/rules/backend/mikroorm.md)
+- [GraphQL](../.agents/rules/backend/graphql.md)
+- [Auth (Cognito)](../.agents/rules/backend/auth.md)
+- [Exceptions](../.agents/rules/backend/exceptions.md)
+- [Testing](../.agents/rules/backend/testing.md)
+- [Lambda optimization](../.agents/rules/backend/lambda.md)
+- [OpenTelemetry](../.agents/rules/backend/opentelemetry.md)
+- [Naming](../.agents/rules/backend/naming.md)
+- [Code style](../.agents/rules/backend/code-style.md)

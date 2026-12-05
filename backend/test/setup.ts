@@ -8,11 +8,12 @@ jest.setTimeout(30000);
 
 // Mock environment variables for tests
 process.env.NODE_ENV = 'test';
-process.env.DB_HOST = 'localhost';
-process.env.DB_PORT = '5432';
-process.env.DB_USER = 'postgres';
-process.env.DB_PASSWORD = 'postgres';
-process.env.DB_NAME = 'app_database_test';
+// Matches the `db-test` service in docker-compose.yaml (host port 5433).
+process.env.RDS_DATABASE_HOST = 'localhost';
+process.env.RDS_DATABASE_PORT = '5433';
+process.env.RDS_DATABASE_USERNAME = 'postgres';
+process.env.RDS_DATABASE_PASSWORD = 'postgres';
+process.env.RDS_DATABASE_NAME = 'app_database_test';
 process.env.LOG_LEVEL = 'error';
 
 // Suppress console output during tests (optional)

@@ -42,7 +42,7 @@ async function main(): Promise<void> {
 
   const schemaFactory = app.get(GraphQLSchemaFactory);
   const schema = await schemaFactory.create(discoverResolvers());
-  writeFileSync(OUTPUT, HEADER + printSchema(lexicographicSortSchema(schema)) + '\n');
+  writeFileSync(OUTPUT, `${HEADER}${printSchema(lexicographicSortSchema(schema))}\n`);
   await app.close();
 }
 

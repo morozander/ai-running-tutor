@@ -23,4 +23,4 @@ The resilience contract for ANY call to an external HTTP service (Bedrock, SendG
 
 A deliberate per-integration override (e.g. a longer timeout for a known-slow batch endpoint) is fine — set it AT the call with a comment naming why. Deviations live at call sites, not in the shared defaults.
 
-Idempotency of the operations these calls belong to: [feature-modules.md](./feature-modules.md). External calls never sit inside a DB transaction: [mikroorm.md](./mikroorm.md) §Transactions.
+Idempotency of the operations these calls belong to: [feature-modules.md](../../.agents/rules/backend/feature-modules.md). External calls never sit inside a DB transaction: [mikroorm.md](../../.agents/rules/backend/mikroorm.md) §Transactions.

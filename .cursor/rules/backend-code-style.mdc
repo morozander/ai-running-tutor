@@ -6,14 +6,14 @@ alwaysApply: false
 
 # Backend Code Style
 
-For repo-wide TypeScript rules, see [_shared/typescript.md](../_shared/typescript.md).
+For repo-wide TypeScript rules, see [_shared/typescript.md](../../.agents/rules/_shared/typescript.md).
 
 ## Tooling
 
 - **Biome** for linting and formatting (not ESLint, not Prettier)
 - **Lefthook** for git hooks (not Husky)
 
-Config: [backend/biome.json](../../../backend/biome.json), [lefthook.yml](../../../lefthook.yml).
+Config: [backend/biome.json](../../backend/biome.json), [lefthook.yml](../../lefthook.yml).
 
 ## Path aliases
 

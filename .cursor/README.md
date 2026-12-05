@@ -9,7 +9,7 @@ config lives here. Verified against cursor.com/docs on 2026-07-08 (Cursor 3.x).
 | Surface | Source | How Cursor gets it |
 |---|---|---|
 | Skills (`/grilling`, `/tdd`, …) | `.agents/skills/` | native path — loaded as-is, do NOT copy here |
-| Slash commands (engineering skills) | `.agents/commands/` | **generated** symlinks → [commands/](./commands/) by the sync script |
+| Slash commands (git: `/commit`, `/create-branch`, `/create-pr`) | `.agents/commands/` | **generated** symlinks → [commands/](./commands/) by the sync script |
 | Rules | `.agents/rules/**` | **generated** → [rules/](./rules/) by the same sync script |
 | Repo context | `.agents/AGENTS.md` | root `AGENTS.md` symlink (read natively) |
 | MCP servers | authored here | [mcp.json](./mcp.json) (hand-maintained twin of root `.mcp.json` — update BOTH when servers change) |

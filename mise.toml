@@ -35,10 +35,12 @@ jq = "latest"                                # used by the iaac/ and .github/ sc
 "npm:playwright" = "latest"                  # browser CLI for runtime-smoke screenshots + design-parity comparison
 # IaC toolchain — pinned so build-check's `mise exec -- terragrunt validate/plan -lock=false`
 # resolves on a clean machine (toolchain-pinning failure class).
-# terraform matches the CI image alpine/terragrunt:tf1.14.5 (.gitlab/ci/iaac.gitlab-ci.yml).
+# terraform matches the CI image alpine/terragrunt:tf1.14.5 (.github/workflows/_deploy.yml).
 terraform = "1.14.5"
 terragrunt = "0.99.2"
 aws-cli = "2"                                # sts get-caller-identity probe before IaC plans (.agents/rules/iaac/aws-credentials.md)
+lefthook = "2.2.4"                           # git hooks: root lefthook.yml extends each package's lefthook.yml
+uv = "0.13.12"                               # provides `uvx` for the aws-mcp server (.mcp.json)
 
 
 # pnpm is pinned above and activated via corepack (enabled in [hooks] below)
@@ -89,8 +91,8 @@ run = [
   "corepack enable",
   "pnpm -C backend install",
   "pnpm -C frontend install",
-  "pnpm -C .agents/scripts install",
   "cd mobile && flutter pub get",
+  "lefthook install",
   "mise exec -- playwright install chromium",
   "bash scripts/setup-claude.sh",
 ]
@@ -129,71 +131,84 @@ run = [
 
 [tasks.dev]
 alias = "d"
-description = "Start development server"
+description = "Backend: Start development server"
+dir = "{{config_root}}/backend"
 run = "pnpm run start:dev"
 
 [tasks.build]
 alias = "b"
-description = "Build for production"
+description = "Backend: Build for production"
+dir = "{{config_root}}/backend"
 run = "pnpm run build"
 
 [tasks.test]
 alias = "t"
-description = "Run tests"
+description = "Backend: Run tests"
+dir = "{{config_root}}/backend"
 run = "pnpm run test"
 
 [tasks.test-watch]
 alias = "tw"
-description = "Run tests in watch mode"
+description = "Backend: Run tests in watch mode"
+dir = "{{config_root}}/backend"
 run = "pnpm run test:watch"
 
 [tasks.lint]
 alias = "l"
-description = "Run linter"
+description = "Backend: Run linter"
+dir = "{{config_root}}/backend"
 run = "pnpm run check"
 
 [tasks.lint-fix]
 alias = "lf"
-description = "Fix linting issues"
+description = "Backend: Fix linting issues"
+dir = "{{config_root}}/backend"
 run = "pnpm run check:fix"
 
 [tasks.db-mr-create]
-description = "Create a new database migration"
+description = "Backend: Create a new database migration"
+dir = "{{config_root}}/backend"
 run = "pnpm run db:migrate:create"
 
 [tasks.db-up]
-description = "Run database migrations"
+description = "Backend: Run database migrations"
+dir = "{{config_root}}/backend"
 run = "pnpm run db:migrate:up"
 
 [tasks.db-down]
-description = "Rollback last migration"
+description = "Backend: Rollback last migration"
+dir = "{{config_root}}/backend"
 run = "pnpm run db:migrate:down"
 
 [tasks.db-fresh]
-description = "Fresh database (drop all & migrate)"
+description = "Backend: Fresh database (drop all & migrate)"
+dir = "{{config_root}}/backend"
 run = "pnpm run db:migrate:fresh"
 
 [tasks.db-seed]
 alias = "seed"
-description = "Seed database with default data (Tags, Users, Tasks, Docs)"
+description = "Backend: Seed database with default data"
+dir = "{{config_root}}/backend"
 run = "pnpm run db:seed"
 
 [tasks.db-sync]
-description = "Sync DB schema with entities"
-run = "pnpm mikro-orm schema:update --run"
+description = "Backend: Sync DB schema with entities"
+dir = "{{config_root}}/backend"
+run = "pnpm run db:schema:update"
 
 [tasks.docker-up]
 alias = "du"
 description = "Start Docker services"
-run = "docker-compose up -d"
+run = "docker compose up -d"
 
 [tasks.docker-down]
 alias = "dd"
 description = "Stop Docker services"
-run = "docker-compose down"
+run = "docker compose down"
 
 [tasks.create-domain]
-description = "Generate a new domain module"
+description = "Backend: Generate a new domain module"
+dir = "{{config_root}}/backend"
 run = "pnpm run create:domain"
 
 #──────────────────────────────────────────────────────────────────────────────

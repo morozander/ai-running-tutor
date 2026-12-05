@@ -63,7 +63,7 @@ WHEN an operation is security-critical beyond being logged in (change email/pass
 
 ## Storing third-party credentials
 
-WHEN persisting per-user third-party credentials or tokens (a user's external API keys, OAuth refresh tokens) → authenticated encryption at the app level: AES-256-GCM with a random IV + auth tag, a leading ciphertext **version byte** so the key/algorithm can rotate without a big-bang migration, key supplied via validated config. **A plaintext credentials column is a review-blocking finding.** (Distinct from infra secrets — those live in Secrets Manager per [iaac/secrets.md](../iaac/secrets.md); this is row-level user data the app must read and write.)
+WHEN persisting per-user third-party credentials or tokens (a user's external API keys, OAuth refresh tokens) → authenticated encryption at the app level: AES-256-GCM with a random IV + auth tag, a leading ciphertext **version byte** so the key/algorithm can rotate without a big-bang migration, key supplied via validated config. **A plaintext credentials column is a review-blocking finding.** (Distinct from infra secrets — those live in Secrets Manager per [iaac/secrets.md](../../.agents/rules/iaac/secrets.md); this is row-level user data the app must read and write.)
 
 ## Roles decorator
 

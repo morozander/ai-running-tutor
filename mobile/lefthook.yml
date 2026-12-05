@@ -1,0 +1,21 @@
+# Mobile (Flutter) git hooks — wired up by the root lefthook.yml (see there).
+
+pre-commit:
+  parallel: true
+  commands:
+    mobile-format:
+      root: mobile/
+      glob: "*.dart"
+      run: mise exec -- dart format {staged_files}
+      stage_fixed: true
+    mobile-analyze:
+      root: mobile/
+      glob: "*.dart"
+      run: mise exec -- flutter analyze
+
+pre-push:
+  commands:
+    mobile-test:
+      root: mobile/
+      glob: "*.dart"
+      run: mise exec -- flutter test

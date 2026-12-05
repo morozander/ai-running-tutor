@@ -14,8 +14,8 @@
       "Bash(pnpm build*)",
       "Bash(mise *)",
       "Bash(jq *)",
-      "Read(//${CLAUDE_PROJECT_DIR}/.agents/**)",
-      "Read(//${CLAUDE_PROJECT_DIR}/.claude/**)"
+      "Read(/.agents/**)",
+      "Read(/.claude/**)"
     ],
     "deny": [
       "Bash(terragrunt *apply*)",

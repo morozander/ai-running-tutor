@@ -15,13 +15,13 @@ logs:
 	docker compose logs -f
 
 db-migrate:
-	docker compose exec backend npm run db:migrate:up
+	docker compose exec backend pnpm run db:migrate:up
 
 db-seed:
-	docker compose exec backend npm run db:seed
+	docker compose exec backend pnpm run db:seed
 
 codegen:
 	docker compose exec frontend pnpm codegen
 
 checkov:
-	checkov -d iaac/ --framework terraform --output cli --config-file iaac/checkov.yaml
+	checkov -d iaac/ --framework terraform --output cli --config-file .github/configs/checkov.yaml

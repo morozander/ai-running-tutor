@@ -1,44 +1,40 @@
-## React SPA Boilerplate
+## Frontend (React SPA)
 
 ### Requirements
 
-- [Node.js](https://nodejs.org) (version specified in [.nvmrc](./.nvmrc))
-- [Nvm](https://github.com/nvm-sh/nvm) recommended for managing Node.js versions. On windows [Fnm](https://github.com/Schniz/fnm) can be used
-- `npm` as package manager
+- [mise](https://mise.jdx.dev) at the repo root: `mise install` pins Node 22.22 (also in [.nvmrc](./.nvmrc)) and pnpm 9.15
+- `pnpm` as package manager
 
 ### Code Quality & Linting
 
 - **Biome** - JavaScript/TypeScript linting and formatting
 - **Stylelint** - CSS linting with Tailwind CSS 4.0 support
-- **Commitlint** - Enforces Conventional Commits format
-
 ### Git hooks
-Removed commit-msg hook for simplicity, now only pre-commit hook is used
-- `commit-msg` – runs `commitlint` (follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0)); each commit message should have a `[type]` prefix
-- `pre-commit` – runs Biome and Stylelint on staged files (auto-fixes issues)
+
+Lefthook, installed by `mise run bootstrap`. Frontend jobs live in [lefthook.yml](./lefthook.yml) and are wired up by the root `lefthook.yml`:
+- `pre-commit` – Biome and Stylelint on staged files (auto-fix), `tsc -b`
+- `pre-push` – Vitest
+- `commit-msg` (repo-wide, root `lefthook.yml`) – [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0)
 
 ### Getting started
 
-1. Clone the repo
-2. Install dependencies: `npm install`
-3. Ensure git hooks are executable
-4. Update the title in [index.html](./index.html)
-5. Replace [favicon.svg](./public/favicon.svg)
-6. Create `.env` file (see [.env.example](./.env.example))
+1. From the repo root: `mise install && mise run bootstrap` (deps + git hooks)
+2. Create `.env` file (see [.env.example](./.env.example)); for local Cognito see the cognito-local section in the root [SETUP.md](../SETUP.md)
+3. `pnpm dev` → [http://localhost:3000](http://localhost:3000)
 
 ### Available scripts
 
-- `npm run dev` – start dev server
-- `npm run build` – build for production
-- `npm run preview` – preview the build locally
-- `npm run prepare` – set up Husky
-- `npm run test` – run tests once
-- `npm run test:watch` – run tests in watch mode
-- `npm run lint` – check all code (Biome + Stylelint)
-- `npm run lint:fix` – fix all code issues
-- `npm run format` – format code with Biome
-- `npm run lint:css` – check CSS only
-- `npm run lint:css:fix` – fix CSS issues only
+- `pnpm dev` – start dev server (port 3000)
+- `pnpm build` – build for production
+- `pnpm preview` – preview the build locally
+- `pnpm test` – run tests once
+- `pnpm test:watch` – run tests in watch mode
+- `pnpm lint` – check all code (Biome + Stylelint)
+- `pnpm lint:fix` – fix all code issues
+- `pnpm format` – format code with Biome
+- `pnpm lint:css` – check CSS only
+- `pnpm lint:css:fix` – fix CSS issues only
+- `pnpm codegen` – regenerate GraphQL types from `../backend/schema.graphql`
 
 ### Main libraries
 
@@ -46,26 +42,24 @@ Removed commit-msg hook for simplicity, now only pre-commit hook is used
 - [Shadcn](https://ui.shadcn.com) + [Tailwind](https://tailwindcss.com)
 - [Sonner](https://sonner.emilkowal.ski)
 - [React Router](https://reactrouter.com)
-- [Axios](https://axios-http.com)
-- [Auth0](https://auth0.com)
-- [TanStack Query](https://tanstack.com/query/latest)
+- [Apollo Client](https://www.apollographql.com/docs/react) + [GraphQL Codegen](https://the-guild.dev/graphql/codegen)
+- [AWS Amplify](https://docs.amplify.aws) (Cognito auth)
 - [Zod](https://zod.dev)
 - [React Hook Form](https://react-hook-form.com)
 - [Vitest](https://vitest.dev)
 - [React Testing Library](https://testing-library.com)
 - [React PDF](https://react-pdf.org)
-- [Framer Motion](https://www.framer.com/motion)
+- [Motion](https://motion.dev)
 
 ### Code Style Guidelines
 
-TypeScript type conventions are documented in [`.mdc/types.mdc`](../.cursor/rules/types.mdc):
+TypeScript type conventions are documented in [`.agents/rules/_shared/typescript.md`](../.agents/rules/_shared/typescript.md):
 
-- ✅ Always use `type` instead of `interface`
-- ✅ Sort properties by name length (shortest → longest)
-- ✅ Place functions at the end of type definitions
-- ✅ Use `const` arrow functions for components and handlers
+- ✅ `type` instead of `interface` (except declaration merging / class contracts)
+- ✅ No `any`; `import type` for type-only imports
+- ✅ Sort properties by name length (shortest → longest); handler functions go last
 
-See the MDC file for detailed examples and best practices.
+See the rule file for detailed examples and best practices.
 
 
 ### Commit Message Format (Conventional Commits)
@@ -172,4 +166,4 @@ git commit -m "feat: New feature."     # ❌ Description should not be capitaliz
 
 ### CI pipeline
 
-The monorepo pipeline builds and deploys the frontend in stages **build-frontend** and **deploy-frontend**. Build uses `npm install`, `npm run codegen`, and `npm run build`; `VITE_*` env vars come from the dotenv report (generate-dotenv-*). Deploy runs `aws s3 sync` and CloudFront invalidation. **Environments:** dev = branch `main`, staging = branch `release/*`, production = tag `release/*`. See root [SETUP.md](../SETUP.md) and [.github/workflows/](../.github/workflows/) for the full pipeline.
+The monorepo pipeline builds and deploys the frontend in stages **build-frontend** and **deploy-frontend**. Build uses `pnpm install`, `pnpm run codegen` (from the committed `backend/schema.graphql`) and `pnpm run build`; `VITE_*` env vars come from the `build.env` artifact of the `dotenv` job. Deploy runs `aws s3 sync` and CloudFront invalidation. **Environments:** dev = manual `deploy-dev` run (for now), staging = branch `release/**`, production = tag `v*.*.*`. See root [SETUP.md](../SETUP.md) and [.github/workflows/](../.github/workflows/) for the full pipeline.

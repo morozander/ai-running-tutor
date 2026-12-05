@@ -1,5 +1,7 @@
 # Mobile Package — AI Context
 
+<!-- Read via the mobile/CLAUDE.md and mobile/AGENTS.md symlinks: relative links resolve from mobile/. -->
+
 Flutter app (iOS + Android), package `running_tutor`, app id `com.airunningtutor.app`. The Flutter project root is `mobile/` itself. Web stays in `frontend/`.
 
 ## Stack
