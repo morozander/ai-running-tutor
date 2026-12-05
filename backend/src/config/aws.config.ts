@@ -14,7 +14,7 @@ export interface AwsConfig {
 export const AWS_CONFIG_KEY = 'aws';
 
 export default registerAs<AwsConfig>(AWS_CONFIG_KEY, () => ({
-  region: process.env.AWS_REGION || 'us-east-1',
+  region: process.env.AWS_REGION || 'eu-central-1',
   cognito: {
     userPoolId: process.env.COGNITO_USER_POOL_ID || '',
     clientId: process.env.COGNITO_CLIENT_ID || '',

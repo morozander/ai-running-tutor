@@ -14,8 +14,17 @@ dependency "apigateway" {
   }
 }
 
+dependency "secrets-manager" {
+  config_path = "../../../secrets-manager"
+  mock_outputs = {
+    secret_names_ids = {
+      "lambda/be" = "arn:aws:secretsmanager:eu-central-1:000000000000:secret:lambda/be-mock"
+    }
+  }
+}
+
 dependencies {
-  paths = ["../../../apigw"]
+  paths = ["../../../apigw", "../../../secrets-manager"]
 }
 
 inputs = {
@@ -29,7 +38,18 @@ inputs = {
   package_type            = "Zip"
 
   environment_variables = {
-    WEBHOOK_URL = "${dependency.apigateway.outputs.api_endpoint}/webhooks/cognito/user-confirmed"
+    WEBHOOK_URL        = "${dependency.apigateway.outputs.api_endpoint}/webhooks/cognito/user-confirmed"
+    WEBHOOK_SECRET_ARN = dependency.secrets-manager.outputs.secret_names_ids["lambda/be"]
+  }
+
+  # Read WEBHOOK_SECRET from the backend's secret at runtime (kept out of state and env vars).
+  attach_policy_statements = true
+  policy_statements = {
+    webhook_secret = {
+      effect    = "Allow"
+      actions   = ["secretsmanager:GetSecretValue"]
+      resources = [dependency.secrets-manager.outputs.secret_names_ids["lambda/be"]]
+    }
   }
 
   create_current_version_allowed_triggers = false

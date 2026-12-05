@@ -147,14 +147,7 @@ jobs:
           export VITE_APP_BASE_URL="https://${AWS_FE_CLOUDFRONT_DOMAIN_NAME}/pr-${PR_ID}"
           env | grep '^VITE_' | sort > .env
           pnpm install --frozen-lockfile --ignore-scripts
-          # Retry codegen to ride out the freshly-deployed Lambda's cold-start 503.
-          codegen_ok=false
-          for i in 1 2 3 4 5 6; do
-            if pnpm run codegen; then codegen_ok=true; break; fi
-            echo "codegen attempt $i failed (API warming up?), retrying in 15s..."
-            sleep 15
-          done
-          [ "$codegen_ok" = true ] || { echo "codegen failed after retries"; exit 1; }
+          pnpm run codegen
           pnpm run build
       - uses: actions/upload-artifact@v4
         with:

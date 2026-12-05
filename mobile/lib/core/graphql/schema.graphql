@@ -41,6 +41,9 @@ type Mutation {
   """Confirm registration with email verification code"""
   confirmRegistration(input: ConfirmRegistrationInput!): ConfirmationResponse!
 
+  """Generate a presigned URL for uploading a file directly to S3"""
+  getPresignedUploadUrl(input: PresignedUploadUrlInput!): PresignedUploadUrlResponse!
+
   """Authenticate user and get access tokens"""
   login(input: LoginInput!): LoginResponse!
 
@@ -54,7 +57,31 @@ type Mutation {
   resendVerificationCode(input: ResendVerificationInput!): ConfirmationResponse!
 }
 
+input PresignedDownloadUrlInput {
+  key: String!
+}
+
+type PresignedDownloadUrlResponse {
+  expiresIn: Float!
+  key: String!
+  url: String!
+}
+
+input PresignedUploadUrlInput {
+  contentType: String!
+  folder: String
+}
+
+type PresignedUploadUrlResponse {
+  expiresIn: Float!
+  key: String!
+  url: String!
+}
+
 type Query {
+  """Generate a presigned URL for downloading a file from S3"""
+  getPresignedDownloadUrl(input: PresignedDownloadUrlInput!): PresignedDownloadUrlResponse!
+
   """Get the currently authenticated user"""
   me: User!
 

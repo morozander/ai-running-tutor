@@ -16,6 +16,8 @@ Serializers _$serializers =
           ..add(GMeData_me.serializer)
           ..add(GMeReq.serializer)
           ..add(GMeVars.serializer)
+          ..add(GPresignedDownloadUrlInput.serializer)
+          ..add(GPresignedUploadUrlInput.serializer)
           ..add(GRefreshTokenInput.serializer)
           ..add(GRegisterUserInput.serializer)
           ..add(GResendVerificationInput.serializer)

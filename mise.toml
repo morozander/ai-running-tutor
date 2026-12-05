@@ -99,6 +99,14 @@ run = [
 description = "Regenerate agent adapters from .agents/ (Cursor rules, CLAUDE.md/AGENTS.md, skill + command symlinks)"
 run = "pnpm -C .agents/scripts sync"
 
+[tasks.codegen]
+description = "Regenerate backend/schema.graphql from resolvers, then the frontend and mobile GraphQL clients"
+run = [
+  "pnpm -C backend schema:generate",
+  "pnpm -C frontend codegen",
+  "mise run mobile:codegen",
+]
+
 [tasks."mobile:codegen"]
 description = "Regenerate the Flutter GraphQL client from backend/schema.graphql"
 run = [

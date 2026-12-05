@@ -35,6 +35,12 @@ jobs:
       - name: Check
         working-directory: backend
         run: pnpm check
+      - name: GraphQL schema is up to date
+        working-directory: backend
+        run: |
+          cp schema.graphql /tmp/schema.committed.graphql
+          pnpm schema:generate
+          diff -u /tmp/schema.committed.graphql schema.graphql || { echo "backend/schema.graphql is stale: run 'pnpm schema:generate' in backend/"; exit 1; }
 
   test-backend:
     runs-on: ubuntu-latest
@@ -75,6 +81,12 @@ jobs:
       - name: Lint
         working-directory: frontend
         run: pnpm lint
+      - name: GraphQL codegen is up to date
+        working-directory: frontend
+        run: |
+          cp -r src/graphql/generated /tmp/generated.committed
+          pnpm codegen
+          diff -ru /tmp/generated.committed src/graphql/generated || { echo "frontend codegen is stale: run 'pnpm codegen' in frontend/"; exit 1; }
 
   test-frontend:
     runs-on: ubuntu-latest

@@ -55,6 +55,8 @@ export type Mutation = {
   __typename?: "Mutation"
   /** Confirm registration with email verification code */
   confirmRegistration: ConfirmationResponse
+  /** Generate a presigned URL for uploading a file directly to S3 */
+  getPresignedUploadUrl: PresignedUploadUrlResponse
   /** Authenticate user and get access tokens */
   login: LoginResponse
   /** Refresh access token using refresh token */
@@ -67,6 +69,10 @@ export type Mutation = {
 
 export type MutationconfirmRegistrationArgs = {
   input: ConfirmRegistrationInput
+}
+
+export type MutationgetPresignedUploadUrlArgs = {
+  input: PresignedUploadUrlInput
 }
 
 export type MutationloginArgs = {
@@ -85,12 +91,41 @@ export type MutationresendVerificationCodeArgs = {
   input: ResendVerificationInput
 }
 
+export type PresignedDownloadUrlInput = {
+  key: Scalars["String"]["input"]
+}
+
+export type PresignedDownloadUrlResponse = {
+  __typename?: "PresignedDownloadUrlResponse"
+  expiresIn: Scalars["Float"]["output"]
+  key: Scalars["String"]["output"]
+  url: Scalars["String"]["output"]
+}
+
+export type PresignedUploadUrlInput = {
+  contentType: Scalars["String"]["input"]
+  folder?: InputMaybe<Scalars["String"]["input"]>
+}
+
+export type PresignedUploadUrlResponse = {
+  __typename?: "PresignedUploadUrlResponse"
+  expiresIn: Scalars["Float"]["output"]
+  key: Scalars["String"]["output"]
+  url: Scalars["String"]["output"]
+}
+
 export type Query = {
   __typename?: "Query"
+  /** Generate a presigned URL for downloading a file from S3 */
+  getPresignedDownloadUrl: PresignedDownloadUrlResponse
   /** Get the currently authenticated user */
   me: User
   /** Get a user by ID (admin only) */
   user: User
+}
+
+export type QuerygetPresignedDownloadUrlArgs = {
+  input: PresignedDownloadUrlInput
 }
 
 export type QueryuserArgs = {

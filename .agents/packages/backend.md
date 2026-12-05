@@ -62,7 +62,14 @@ pnpm check            # Biome lint + format check
 pnpm check:fix        # auto-fix
 pnpm db:migrate:create # generate new migration from entity diff (see backend/package.json for the full db:* script set)
 pnpm db:migrate:up     # apply pending migrations
+pnpm schema:generate   # rewrite backend/schema.graphql from resolvers (no DB needed); commit it — CI fails on a stale schema
 ```
+
+After changing any resolver/DTO/`@ObjectType`, run `mise run codegen` from the repo root: it regenerates `backend/schema.graphql`, then the frontend and mobile clients from that file.
+
+## Known gaps
+
+- The `login` mutation uses `USER_PASSWORD_AUTH`, but the deployed Cognito app clients don't enable `ALLOW_USER_PASSWORD_AUTH`, so Cognito rejects it (`refreshToken` is unaffected). Clients sign in through Amplify (SRP). This is kept on purpose: enable the flow on the app client before building on this mutation.
 
 ## Relevant rule files
 
