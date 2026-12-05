@@ -1,5 +1,6 @@
 import {
   confirmSignUp as amplifyConfirmSignUp,
+  resendSignUpCode as amplifyResendSignUpCode,
   signIn as amplifySignIn,
   signOut as amplifySignOut,
   signUp as amplifySignUp,
@@ -17,29 +18,29 @@ type AuthUser = {
   username: string
 }
 
-type SignInInput = {
-  username: string
-  password: string
-}
-
-type SignUpInput = {
+type Credentials = {
   email: string
-  username: string
   password: string
 }
 
 type ConfirmSignUpInput = {
-  username: string
-  confirmationCode: string
+  email: string
+  code: string
+}
+
+type AuthResult = {
+  /** The account exists, but its email isn't confirmed yet. */
+  isConfirmationRequired: boolean
 }
 
 type AuthContextValue = {
   user: AuthUser | undefined
   isLoading: boolean
   isAuthenticated: boolean
-  signIn: (input: SignInInput) => Promise<void>
-  signUp: (input: SignUpInput) => Promise<{ isConfirmed: boolean }>
+  signIn: (credentials: Credentials) => Promise<AuthResult>
+  signUp: (credentials: Credentials) => Promise<AuthResult>
   confirmSignUp: (input: ConfirmSignUpInput) => Promise<void>
+  resendSignUpCode: (email: string) => Promise<void>
   signOut: () => Promise<void>
   getAccessToken: () => Promise<string | undefined>
   signInWithGoogle: () => Promise<void>
@@ -56,6 +57,7 @@ export const AuthContext = createContext<AuthContextValue>({
   signIn: stub,
   signUp: stub,
   confirmSignUp: stub,
+  resendSignUpCode: stub,
   signOut: stub,
   getAccessToken: stub,
   signInWithGoogle: stub,
@@ -100,26 +102,33 @@ function AuthProvider({ children }: { children: ReactNode }) {
     return unsubscribe
   }, [checkUser])
 
-  const signIn = async ({ username, password }: SignInInput) => {
+  const signIn = async ({ email, password }: Credentials): Promise<AuthResult> => {
     const authFlowType = env.VITE_AUTH_FLOW_TYPE
-    await amplifySignIn({ username, password, ...(authFlowType ? { options: { authFlowType } } : {}) })
+    const { isSignedIn, nextStep } = await amplifySignIn({ username: email, password, ...(authFlowType ? { options: { authFlowType } } : {}) })
+
+    if (nextStep.signInStep === "CONFIRM_SIGN_UP") return { isConfirmationRequired: true }
+    if (!isSignedIn) throw new Error(`Unsupported sign-in step: ${nextStep.signInStep}`)
+
+    // The caller's submit stays pending until the app knows it's signed in.
+    await checkUser()
+    return { isConfirmationRequired: false }
   }
 
   const signInWithGoogle = async () => {
     await signInWithRedirect({ provider: "Google" })
   }
 
-  const signUp = async ({ username, password, email }: SignUpInput) => {
-    const { isSignUpComplete } = await amplifySignUp({
-      username,
-      password,
-      options: { userAttributes: { email } },
-    })
-    return { isConfirmed: isSignUpComplete }
+  const signUp = async ({ email, password }: Credentials): Promise<AuthResult> => {
+    const { isSignUpComplete } = await amplifySignUp({ username: email, password, options: { userAttributes: { email } } })
+    return { isConfirmationRequired: !isSignUpComplete }
   }
 
-  const confirmSignUp = async ({ username, confirmationCode }: ConfirmSignUpInput) => {
-    await amplifyConfirmSignUp({ username, confirmationCode })
+  const confirmSignUp = async ({ email, code }: ConfirmSignUpInput) => {
+    await amplifyConfirmSignUp({ username: email, confirmationCode: code })
+  }
+
+  const resendSignUpCode = async (email: string) => {
+    await amplifyResendSignUpCode({ username: email })
   }
 
   const signOut = async () => {
@@ -141,6 +150,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         confirmSignUp,
+        resendSignUpCode,
         signOut,
         getAccessToken,
         signInWithGoogle,

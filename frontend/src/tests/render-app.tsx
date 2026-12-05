@@ -9,14 +9,17 @@ import render from "@/tests/render"
 /** The real routes behind the real auth and GraphQL providers, opened at `path`. */
 async function renderApp(path: string) {
   await client.clearStore()
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
 
-  return render(
+  const view = render(
     <AuthProvider>
       <GraphQLProvider>
-        <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
+        <RouterProvider router={router} />
       </GraphQLProvider>
     </AuthProvider>,
   )
+
+  return { ...view, router }
 }
 
 export default renderApp

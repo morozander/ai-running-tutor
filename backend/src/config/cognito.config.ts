@@ -3,7 +3,6 @@ import { registerAs } from '@nestjs/config';
 export type CognitoConfig = {
   userPoolId: string;
   clientId: string;
-  clientSecret?: string;
   region: string;
   /**
    * Token issuer the API trusts. Derived from region and pool id; COGNITO_ISSUER
@@ -28,7 +27,6 @@ export default registerAs<CognitoConfig>(COGNITO_CONFIG_KEY, () => {
   return {
     userPoolId,
     clientId: process.env.COGNITO_CLIENT_ID || '',
-    clientSecret: process.env.COGNITO_CLIENT_SECRET || undefined,
     region,
     issuer:
       process.env.COGNITO_ISSUER || `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`,
