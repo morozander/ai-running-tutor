@@ -6,7 +6,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `me` returns the user for the token's `sub`, creating it from the normalized payload (id = `sub`, email) when absent, and records the login time.
 - [ ] Repeat and concurrent first calls produce exactly one row (unique race re-reads).
@@ -15,3 +15,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 - [ ] `me` lives in its own feature module.
 - [ ] The web calls `me` right after every sign-in.
 - [ ] Backend whole-app test: first call creates, second returns the same row, concurrent calls make one row.
+
+## Comments
+
+Merged. Run `mise run db-up` on the local dev database. Not exercised against real AWS.

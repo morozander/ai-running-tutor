@@ -6,7 +6,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Sign-up asks for email and password only; the password rule is shown and enforced client-side exactly as the pool enforces it.
 - [ ] After sign-up the confirm step takes the code without retyping email; resend works; wrong or expired codes show a clear message.
@@ -18,3 +18,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 - [ ] Forms follow the form rules (submit-time validation, on-change revalidation, no native validation, form-owned submitting state, field errors via `setError`, labelled fields, autofill hints).
 - [ ] Router-plus-AuthProvider tests with only Amplify's auth module mocked cover the flows above.
 - [ ] Manual check against cognito-local: new email → code from logs → signed in → user row exists.
+
+## Comments
+
+Merged. Manual check passed on cognito-local. Resend success and expired codes are covered by tests only (cognito-local does not support resend); prove on dev.

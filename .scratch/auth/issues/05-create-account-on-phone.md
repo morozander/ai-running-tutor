@@ -6,7 +6,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [ ] Sign-up asks for email and password only, with the same password rule as the pool and the web.
 - [ ] Confirm step takes the code; resend works; wrong or expired codes show a clear message.
@@ -15,3 +15,7 @@ Spec: [Account sign-up and sign-in](../spec.md) · Decisions: [ADR 0001](../../.
 - [ ] Each screen has its own async controller; fields are labelled with autofill hints.
 - [ ] App-level widget tests with a fake auth repository cover sign-up → confirm → home and unconfirmed sign-in.
 - [ ] Manual check on the emulator against cognito-local.
+
+## Comments
+
+Code merged, tests pass. Sign-up flow ran against cognito-local through a temporary host test only. The emulator manual check is still open.
