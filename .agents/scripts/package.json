@@ -13,7 +13,12 @@
   },
   "devDependencies": {
     "@types/node": "^20.14.10",
-    "tsx": "^4.19.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.5.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "js-yaml@>=3.0.0 <3.15.2": "^3.15.2"
+    }
   }
 }
