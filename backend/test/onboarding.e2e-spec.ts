@@ -124,6 +124,21 @@ describe('Onboarding (e2e)', () => {
     expect(await storedProfiles(account)).toHaveLength(1);
   });
 
+  it('starts a new profile for an account whose profile was soft-deleted', async () => {
+    const account = await newAccount();
+    await saveAboutYou(account, '1990-05-17');
+    await app
+      .get(MikroORM)
+      .em.fork()
+      .nativeUpdate(RunnerProfile, { account: account.sub }, { deletedAt: new Date() });
+
+    const body = await saveAboutYou(account, '1985-01-02');
+
+    expect(body.errors).toBeUndefined();
+    expect((await me(account)).data.me.onboarding.profile).toEqual({ dateOfBirth: '1985-01-02' });
+    expect(await storedProfiles(account)).toHaveLength(2);
+  });
+
   it('makes one profile when first saves arrive together', async () => {
     const account = await newAccount();
 

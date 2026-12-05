@@ -1,5 +1,5 @@
 import { DomainValidationException } from '@core/exceptions/domain.exceptions';
-import { Embedded, Entity, Enum, OneToOne, Property } from '@mikro-orm/core';
+import { Embedded, Entity, Enum, Index, OneToOne, Property } from '@mikro-orm/core';
 import { User } from '@modules/domain/user/entities/user.entity';
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { BaseEntity } from '@shared/database/base.entity';
@@ -99,9 +99,14 @@ const REQUIRED_FACTS: readonly RequiredFact[] = [
  */
 @ObjectType()
 @Entity({ tableName: 'runner_profiles' })
+// One live profile per account: a soft-deleted one does not hold the account's place.
+@Index({
+  name: 'runner_profiles_account_id_unique_active',
+  expression: `create unique index "runner_profiles_account_id_unique_active" on "runner_profiles" ("account_id") where "deleted_at" is null`,
+})
 export class RunnerProfile extends BaseEntity {
   /** The owning account's id. */
-  @OneToOne(() => User, { owner: true, mapToPk: true, deleteRule: 'cascade' })
+  @OneToOne(() => User, { owner: true, mapToPk: true, deleteRule: 'cascade', unique: false })
   account!: string;
 
   @Field(() => String, { nullable: true, description: 'YYYY-MM-DD' })
