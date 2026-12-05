@@ -22,6 +22,14 @@ _Avoid_: free tier, trial
 What a person signs in with, identified by a confirmed email. A runner has exactly one account; the Preview and the subscription belong to it.
 _Avoid_: user, login, profile
 
+**Runner profile**:
+The facts a runner reported about themselves, their running, and their goal. An account has one.
+_Avoid_: account, user, settings
+
+**Onboarding**:
+The steps in which a runner gives every required fact and names a goal track, before any plan exists.
+_Avoid_: setup, registration, sign-up
+
 ## Goals
 
 **Goal track**:
@@ -52,6 +60,10 @@ _Avoid_: intermediate, finish-line track
 A goal track whose success is a sustainable easy-running habit, with no target race.
 _Avoid_: non-race, base building
 
+**Required fact**:
+A fact the first plan cannot be built without: age, available days and time limits, current running, injury history, current pain, and what the goal track needs.
+_Avoid_: mandatory field
+
 ## Training time
 
 **Macrocycle**:
@@ -69,6 +81,10 @@ _Avoid_: recovery week
 **Easy running**:
 Running during which the runner can speak in sentences.
 _Avoid_: jog, zone 2
+
+**Perceived aerobic comfort**:
+How the runner rates their usual easy run, from 1 (could chat all day) to 5 (only a few words at a time).
+_Avoid_: RPE, effort score, fatigue
 
 **Core session**:
 The session in a microcycle that carries the active goal track. Finish-line: the long effort. Performance: easy time on feet until six easy microcycles are done and a race or time trial is logged, then one session at a VDOT pace. Longevity: the planned easy minutes.
@@ -91,6 +107,18 @@ _Avoid_: tired, RPE
 **Reported physiology**:
 A fact the runner types or logs about their body or a session. Includes resting heart rate, a race time, a Cooper estimate, a finished or skipped session, and a fatigue note. The coach acts on the latest report.
 _Avoid_: real-time data, device stream, biometrics
+
+**Heart-rate zone**:
+One of five bands of heart rate worked out from the runner's lactate-threshold heart rate or measured maximum heart rate.
+_Avoid_: training zone, "zone 2" as a word for easy
+
+**Lactate-threshold heart rate**:
+The runner's average heart rate over the last 20 minutes of a 30-minute solo lactate-threshold test.
+_Avoid_: LT, threshold HR test
+
+**Measured maximum heart rate**:
+The highest heart rate the runner has measured, not one estimated from age.
+_Avoid_: max HR formula, age-predicted maximum
 
 **Injury history**:
 Injuries the runner reports as past events that are currently quiet.

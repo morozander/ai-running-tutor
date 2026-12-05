@@ -9,9 +9,9 @@ Spec: [Running Tutor first version](../../running-tutor-spec/spec.md)
 **Status:** ready-for-agent
 
 - [ ] Each workout is an ordered list of blocks (warm-up, main blocks with recovery where needed, cool-down).
-- [ ] Every block has minutes and exactly one effort: easy, walk, or a VDOT pace.
-- [ ] No heart-rate target appears in any workout.
-- [ ] A workout with a block missing minutes or effort, or with a heart-rate target, is not shown.
+- [ ] Every block has minutes and exactly one effort: easy, walk, or a VDOT pace. The test effort and heart-rate zones arrive in ticket 11.
+- [ ] No heart-rate target appears in any workout until ticket 11 adds zones that follow from a block's effort.
+- [ ] A workout with a block missing minutes or effort, or with a heart-rate target that does not follow from its effort, is not shown.
 - [ ] A workout that fails any check is not shown; the runner sees an easy session no longer than the last valid one.
 - [ ] Sharp pain shows the stop message instead of any workout.
 - [ ] Walk blocks appear only on the finish-line track before continuous coverage.
