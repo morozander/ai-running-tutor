@@ -41,6 +41,21 @@ enum DistanceUnit {
   MILES
 }
 
+input ExtrasInput {
+  cooperResultMetres: Int
+  hasCrossTrainingAccess: Boolean
+  hasHeartRateMonitor: Boolean
+  lactateThresholdHeartRate: HeartRateInput
+
+  """One of the available days"""
+  longRunDay: Weekday
+  measuredMaxHeartRate: HeartRateInput
+  pastRace: PastRaceInput
+
+  """From 1 to 5"""
+  perceivedAerobicComfort: Int
+}
+
 input GoalInput {
   """YYYY-MM-DD, after today"""
   goalDate: String
@@ -64,6 +79,22 @@ input HealthInput {
 
   """True only when the runner says they have had no injury"""
   noPastInjuries: Boolean!
+}
+
+input HeartRateInput {
+  """Beats per minute"""
+  bpm: Int!
+
+  """YYYY-MM-DD, today or earlier"""
+  measuredOn: String!
+}
+
+type HeartRateMeasurement {
+  """Beats per minute"""
+  bpm: Int!
+
+  """YYYY-MM-DD"""
+  measuredOn: String!
 }
 
 type InjuryHistory {
@@ -100,6 +131,9 @@ type Mutation {
   """Save the Availability step of onboarding"""
   saveAvailability(input: AvailabilityInput!): Onboarding!
 
+  """Save the Optional extras step of onboarding"""
+  saveExtras(input: ExtrasInput!): Onboarding!
+
   """Save the Goal step of onboarding"""
   saveGoal(input: GoalInput!): Onboarding!
 
@@ -125,6 +159,20 @@ enum OnboardingState {
   NOT_STARTED
   SHARP_PAIN
   UNDER_18
+}
+
+type PastRace {
+  """YYYY-MM-DD"""
+  date: String!
+  distance: RaceDistance!
+  timeSeconds: Int!
+}
+
+input PastRaceInput {
+  """YYYY-MM-DD, today or earlier"""
+  date: String!
+  distance: RaceDistance!
+  timeSeconds: Int!
 }
 
 input PresignedDownloadUrlInput {
@@ -170,6 +218,9 @@ enum RaceDistance {
 type RunnerProfile {
   """In week order"""
   availability: [AvailabilityDay!]
+
+  """The distance covered in a Cooper test"""
+  cooperResultMetres: Int
   createdAt: DateTime!
   currentPain: CurrentPain
 
@@ -180,13 +231,24 @@ type RunnerProfile {
   """YYYY-MM-DD"""
   goalDate: String
   goalTrack: GoalTrack
+  hasCrossTrainingAccess: Boolean
+  hasHeartRateMonitor: Boolean
   id: ID!
 
   """Null while not given"""
   injuryHistory: InjuryHistory
+  lactateThresholdHeartRate: HeartRateMeasurement
+
+  """One of the available days"""
+  longRunDay: Weekday
 
   """The longest continuous easy running"""
   longestEasyMinutes: Int
+  measuredMaxHeartRate: HeartRateMeasurement
+  pastRace: PastRace
+
+  """How the usual easy run feels, from 1 (could chat all day) to 5"""
+  perceivedAerobicComfort: Int
   raceDistance: RaceDistance
   targetTimeSeconds: Int
   updatedAt: DateTime!
