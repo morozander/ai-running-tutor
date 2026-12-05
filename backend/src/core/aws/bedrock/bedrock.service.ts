@@ -4,19 +4,19 @@ import { AppLogger } from '@core/logging/app-logger.service';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-export interface BedrockMessage {
+export type BedrockMessage = {
   role: 'user' | 'assistant';
   content: string;
-}
+};
 
-export interface BedrockResponse {
+export type BedrockResponse = {
   content: string;
   stopReason: string;
   usage: {
     inputTokens: number;
     outputTokens: number;
   };
-}
+};
 
 /**
  * Service for AWS Bedrock AI operations

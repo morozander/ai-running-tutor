@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { registerAs } from '@nestjs/config';
 
-export interface TelemetryConfig {
+export type TelemetryConfig = {
   enabled: boolean;
   serviceName: string;
   serviceVersion: string;
@@ -11,13 +11,13 @@ export interface TelemetryConfig {
   otlpMetricsEndpoint?: string;
   sampleRate: number;
   enableHostMetrics: boolean;
-}
+};
 
 export const TELEMETRY_CONFIG_KEY = 'telemetry';
 
 export default registerAs<TelemetryConfig>(TELEMETRY_CONFIG_KEY, () => ({
   enabled: process.env.OTEL_ENABLED === 'true',
-  serviceName: process.env.OTEL_SERVICE_NAME || 'nestjs-app',
+  serviceName: process.env.OTEL_SERVICE_NAME || 'ai-running-tutor-backend',
   serviceVersion: process.env.OTEL_SERVICE_VERSION || '1.0.0',
   environment: process.env.NODE_ENV || 'development',
   otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,

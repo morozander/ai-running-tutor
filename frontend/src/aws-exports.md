@@ -10,7 +10,7 @@ Amplify v6 (Gen 2) expects a `ResourcesConfig` object with nested keys (`Auth.Co
 
 ## Approach 1 — Manual config (current)
 
-All values are read from Vite environment variables at build time (`import.meta.env.VITE_*`). Set them in your `.env` (see `.env.example`):
+All values come from the validated `env` object in `src/shared/config/env.ts` (Zod-parsed `env.VITE_*`, inlined at build time). Set them in your `.env` (see `.env.example`):
 
 ```
 VITE_AWS_REGION=eu-central-1
@@ -25,14 +25,14 @@ The exported config uses the Gen 2 `ResourcesConfig` shape:
 const amplifyConfig = {
   Auth: {
     Cognito: {
-      userPoolId: import.meta.env.VITE_AWS_USER_POOL_ID,
-      userPoolClientId: import.meta.env.VITE_AWS_USER_POOL_WEB_CLIENT_ID,
+      userPoolId: env.VITE_AWS_USER_POOL_ID,
+      userPoolClientId: env.VITE_AWS_USER_POOL_WEB_CLIENT_ID,
     },
   },
   API: {
     GraphQL: {
-      endpoint: import.meta.env.VITE_APP_API_URL,
-      region: import.meta.env.VITE_AWS_REGION,
+      endpoint: env.VITE_APP_API_URL,
+      region: env.VITE_AWS_REGION,
       defaultAuthMode: "userPool",
     },
   },

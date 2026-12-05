@@ -9,8 +9,10 @@ import { fetchAuthSession } from "aws-amplify/auth"
 import { from } from "rxjs"
 import { switchMap } from "rxjs/operators"
 
+import { env } from "@/shared/config/env"
+
 const httpLink = new HttpLink({
-  uri: import.meta.env.VITE_APP_API_URL,
+  uri: env.VITE_APP_API_URL,
 })
 
 const authLink = new SetContextLink(async prevContext => {

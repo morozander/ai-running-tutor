@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-export interface CognitoConfig {
+export type CognitoConfig = {
   userPoolId: string;
   clientId: string;
   clientSecret?: string;
@@ -12,7 +12,7 @@ export interface CognitoConfig {
    * verification — absence of config fails closed.
    */
   webhookAllowUnverified: boolean;
-}
+};
 
 export const COGNITO_CONFIG_KEY = 'cognito';
 

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react"
 
-import useFormField from "@/components/form/hooks/useFormField"
+import useFormField from "@/components/form/hooks/use-form-field"
 import cn from "@/lib/cn/cn"
 
 type FormDescriptionProps = ComponentProps<"p">

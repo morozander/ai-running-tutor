@@ -2,13 +2,13 @@ import { createContext, type ReactNode, useEffect, useState } from "react"
 
 type Theme = "dark" | "light" | "system"
 
-interface ThemeProviderProps {
+type ThemeProviderProps = {
   children: ReactNode
   defaultTheme?: Theme
   storageKey?: string
 }
 
-interface ThemeProviderState {
+type ThemeProviderState = {
   theme: Theme
   setTheme: (theme: Theme) => void
 }

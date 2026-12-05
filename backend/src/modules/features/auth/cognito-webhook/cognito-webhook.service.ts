@@ -1,5 +1,6 @@
 import { EntityManager } from '@mikro-orm/postgresql';
 import { User, UserRole } from '@modules/domain/user/entities/user.entity';
+import { UserService } from '@modules/domain/user/services/user.service';
 import { Injectable, Logger } from '@nestjs/common';
 import type { UserConfirmedDto } from './dto/user-confirmed.dto';
 
@@ -10,7 +11,10 @@ import type { UserConfirmedDto } from './dto/user-confirmed.dto';
 export class CognitoWebhookService {
   private readonly logger = new Logger(CognitoWebhookService.name);
 
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly userService: UserService,
+  ) {}
 
   /**
    * Handle user confirmation from Cognito PostConfirmation trigger
@@ -22,9 +26,7 @@ export class CognitoWebhookService {
     const { userId, email, firstName, lastName } = dto;
 
     // Check if user already exists (idempotency)
-    const existingUser = await this.em.findOne(User, { id: userId });
-
-    if (existingUser) {
+    if (await this.userService.existsById(userId)) {
       this.logger.log(`User ${userId} already exists, skipping creation`);
       return { created: false };
     }

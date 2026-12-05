@@ -25,6 +25,14 @@ export class UserService {
   }
 
   /**
+   * Check whether a user with this ID exists
+   */
+  async existsById(id: string): Promise<boolean> {
+    const count = await this.em.count(User, { id });
+    return count > 0;
+  }
+
+  /**
    * Find user by email
    */
   async findByEmail(email: string): Promise<User | null> {

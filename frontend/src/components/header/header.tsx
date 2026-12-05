@@ -3,7 +3,7 @@ import { NavLink } from "react-router"
 import reactLogo from "@/assets/react.svg"
 import LoginButton from "@/components/header/components/login-button"
 import ThemeToggle from "@/components/header/components/theme-toggle"
-import useAuth from "@/context/auth-provider/useAuth"
+import useAuth from "@/context/auth-provider/use-auth"
 
 const navigation = [
   { link: "/form", name: "form", protected: true },

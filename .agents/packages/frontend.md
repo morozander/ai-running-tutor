@@ -28,6 +28,8 @@ frontend/src/
 ├── context/              # auth-provider/, theme-provider/
 ├── components/           # Shared components (ui/, form/, header/, icons/)
 ├── lib/                  # cn(), pure utilities
+├── shared/config/env.ts  # Zod-validated VITE_* env (only place that reads import.meta.env)
+├── features/<X>/hooks/   # GraphQL operations wrapped in hooks (e.g. features/user/hooks/use-me.ts)
 ├── pages/                # Route components
 ├── graphql/
 │   ├── client.ts         # ApolloClient w/ link chain

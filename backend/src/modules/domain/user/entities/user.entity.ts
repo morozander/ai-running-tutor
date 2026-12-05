@@ -197,25 +197,4 @@ export class User extends BaseEntity {
   isUser(): boolean {
     return this.role === UserRole.USER;
   }
-
-  /**
-   * Soft delete the entity
-   */
-  softDelete(): void {
-    this.deletedAt = new Date();
-  }
-
-  /**
-   * Restore a soft-deleted entity
-   */
-  restore(): void {
-    this.deletedAt = undefined;
-  }
-
-  /**
-   * Check if entity is soft-deleted
-   */
-  isDeleted(): boolean {
-    return this.deletedAt !== undefined;
-  }
 }

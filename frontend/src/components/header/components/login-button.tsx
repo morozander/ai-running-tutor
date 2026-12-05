@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 
 import Button from "@/components/ui/button"
-import useAuth from "@/context/auth-provider/useAuth"
+import useAuth from "@/context/auth-provider/use-auth"
 
 function LoginButton() {
   const { isAuthenticated, signOut } = useAuth()

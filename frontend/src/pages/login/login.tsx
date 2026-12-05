@@ -7,7 +7,7 @@ import InputField from "@/components/form/components/input-field"
 import Form from "@/components/form/form"
 import GoogleIcon from "@/components/icons/google-icon"
 import Button from "@/components/ui/button"
-import useAuth from "@/context/auth-provider/useAuth"
+import useAuth from "@/context/auth-provider/use-auth"
 import validation, { type SignInValues } from "@/pages/login/validation"
 
 function Login() {
