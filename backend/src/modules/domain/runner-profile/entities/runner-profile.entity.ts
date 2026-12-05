@@ -6,7 +6,9 @@ import { BaseEntity } from '@shared/database/base.entity';
 import { AvailabilityDay } from './availability-day.entity';
 import { addYears, isCalendarDate, toCalendarDate } from './calendar-date';
 import { aimsAtRace, aimsAtTime, GoalTrack } from './goal-track';
+import { InjuryHistory, type InjuryHistoryAnswer } from './injury-history.entity';
 import {
+  CurrentPain,
   DistanceUnit,
   MissingFact,
   OnboardingState,
@@ -40,36 +42,25 @@ type RequiredFact = { fact: MissingFact; isMissing: (profile: RunnerProfile) => 
 const isWithin = (value: number, max: number): boolean =>
   Number.isInteger(value) && value >= 0 && value <= max;
 
-/** Nothing records these facts yet, so every profile lacks them. */
-const notRecorded = (): boolean => true;
-
 /** In the order onboarding asks for them. */
 const REQUIRED_FACTS: readonly RequiredFact[] = [
   { fact: MissingFact.DATE_OF_BIRTH, isMissing: (profile) => !profile.dateOfBirth },
-
   {
     fact: MissingFact.WEEKLY_VOLUME,
     isMissing: (profile) => profile.weeklyDistanceMetres == null && profile.weeklyMinutes == null,
   },
-
   {
     fact: MissingFact.LONGEST_EASY_TIME,
     isMissing: (profile) => profile.longestEasyMinutes == null,
   },
-
   { fact: MissingFact.AVAILABILITY, isMissing: (profile) => !profile.availability?.length },
-
-  { fact: MissingFact.INJURY_HISTORY, isMissing: notRecorded },
-
-  { fact: MissingFact.CURRENT_PAIN, isMissing: notRecorded },
-
+  { fact: MissingFact.INJURY_HISTORY, isMissing: (profile) => !profile.injuryHistory },
+  { fact: MissingFact.CURRENT_PAIN, isMissing: (profile) => !profile.currentPain },
   { fact: MissingFact.GOAL_TRACK, isMissing: (profile) => !profile.goalTrack },
-
   {
     fact: MissingFact.RACE_DISTANCE,
     isMissing: (profile) => aimsAtRace(profile.goalTrack) && !profile.raceDistance,
   },
-
   {
     fact: MissingFact.TARGET_TIME,
     isMissing: (profile) => aimsAtTime(profile.goalTrack) && !profile.targetTimeSeconds,
@@ -118,6 +109,14 @@ export class RunnerProfile extends BaseEntity {
   @Embedded(() => AvailabilityDay, { array: true, nullable: true })
   availability?: AvailabilityDay[];
 
+  @Field(() => InjuryHistory, { nullable: true, description: 'Null while not given' })
+  @Embedded(() => InjuryHistory, { nullable: true, object: true })
+  injuryHistory?: InjuryHistory;
+
+  @Field(() => CurrentPain, { nullable: true })
+  @Enum({ items: () => CurrentPain, nullable: true })
+  currentPain?: CurrentPain;
+
   @Field(() => GoalTrack, { nullable: true })
   @Enum({ items: () => GoalTrack, nullable: true })
   goalTrack?: GoalTrack | null;
@@ -159,6 +158,7 @@ export class RunnerProfile extends BaseEntity {
   /** The first state that applies, in order of precedence. */
   onboardingState(now: Date): OnboardingState {
     if (this.isUnder18(now)) return OnboardingState.UNDER_18;
+    if (this.currentPain === CurrentPain.SHARP) return OnboardingState.SHARP_PAIN;
     return OnboardingState.IN_PROGRESS;
   }
 
@@ -192,6 +192,21 @@ export class RunnerProfile extends BaseEntity {
     this.availability = input.days
       .map(({ day, minutes }) => AvailabilityDay.of(day, minutes))
       .sort((a, b) => WEEK.indexOf(a.day) - WEEK.indexOf(b.day));
+  }
+
+  saveHealth(input: InjuryHistoryAnswer & { currentPain: CurrentPain }, now: Date): void {
+    this.assertAccepts(OnboardingStep.HEALTH, now);
+    this.injuryHistory = InjuryHistory.from(input);
+    this.currentPain = input.currentPain;
+  }
+
+  /**
+   * Ends the sharp-pain state. Without sharp pain it changes nothing, so it is safe to
+   * repeat and never answers for a runner who has not.
+   */
+  reportPainStopped(now: Date): void {
+    this.assertAccepts(OnboardingStep.PAIN_STOPPED, now);
+    if (this.currentPain === CurrentPain.SHARP) this.currentPain = CurrentPain.NONE;
   }
 
   /** Replaces the goal. Answers the chosen track does not use are dropped unread. */

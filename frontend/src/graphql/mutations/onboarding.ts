@@ -20,10 +20,28 @@ export const SAVE_RUNNING_NOW = gql`
   }
 `
 
+export const SAVE_HEALTH = gql`
+  ${ONBOARDING_FIELDS}
+  mutation SaveHealth($input: HealthInput!) {
+    saveHealth(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
+
 export const SAVE_AVAILABILITY = gql`
   ${ONBOARDING_FIELDS}
   mutation SaveAvailability($input: AvailabilityInput!) {
     saveAvailability(input: $input) {
+      ...OnboardingFields
+    }
+  }
+`
+
+export const REPORT_PAIN_STOPPED = gql`
+  ${ONBOARDING_FIELDS}
+  mutation ReportPainStopped {
+    reportPainStopped {
       ...OnboardingFields
     }
   }

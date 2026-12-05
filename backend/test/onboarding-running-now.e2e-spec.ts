@@ -14,6 +14,12 @@ const SAVE_RUNNING_NOW = `mutation SaveRunningNow($input: RunningNowInput!) {
   saveRunningNow(input: $input) { ${ONBOARDING_FIELDS} }
 }`;
 
+const SAVE_HEALTH = `mutation SaveHealth($input: HealthInput!) {
+  saveHealth(input: $input) { state }
+}`;
+
+const SHARP_PAIN = { noPastInjuries: true, injuries: [], currentPain: 'SHARP' };
+
 const SAVE_ABOUT_YOU = `mutation SaveAboutYou($input: AboutYouInput!) {
   saveAboutYou(input: $input) { state }
 }`;
@@ -187,6 +193,16 @@ describe('Onboarding, your running now (e2e)', () => {
     const body = await save(account, THIRTY_KM);
 
     expect(body.errors[0].extensions).toMatchObject({ code: 'ONBOARDING_UNDER_18' });
+    expect((await onboarding(account)).profile.longestEasyMinutes).toBeNull();
+  });
+
+  it('is refused while the runner reports sharp pain', async () => {
+    const account = await newAccount();
+    await send(account, SAVE_HEALTH, { input: SHARP_PAIN });
+
+    const body = await save(account, THIRTY_KM);
+
+    expect(body.errors[0].extensions).toMatchObject({ code: 'ONBOARDING_SHARP_PAIN' });
     expect((await onboarding(account)).profile.longestEasyMinutes).toBeNull();
   });
 

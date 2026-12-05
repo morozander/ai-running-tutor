@@ -19,6 +19,11 @@ export const ONBOARDING_FIELDS = gql`
         day
         minutes
       }
+      injuryHistory {
+        noPastInjuries
+        injuries
+      }
+      currentPain
       goalTrack
       raceDistance
       targetTimeSeconds

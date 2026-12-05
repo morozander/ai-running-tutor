@@ -39,6 +39,9 @@ export type AvailabilityInput = {
   days: Array<AvailabilityDayInput>
 }
 
+/** The pain a runner reports having now */
+export type CurrentPain = "NIGGLE" | "NONE" | "SHARP"
+
 /** The unit a runner reads distances in */
 export type DistanceUnit = "KILOMETRES" | "MILES"
 
@@ -52,6 +55,22 @@ export type GoalInput = {
 
 /** The runner's current intent */
 export type GoalTrack = "FINISH_LINE" | "LONGEVITY" | "PERFORMANCE"
+
+export type HealthInput = {
+  currentPain: CurrentPain
+  /** In the runner’s own words; empty when there are none */
+  injuries: Array<Scalars["String"]["input"]>
+  /** True only when the runner says they have had no injury */
+  noPastInjuries: Scalars["Boolean"]["input"]
+}
+
+export type InjuryHistory = {
+  __typename?: "InjuryHistory"
+  /** Empty when there are none */
+  injuries: Array<Scalars["String"]["output"]>
+  /** The runner said they have had none */
+  noPastInjuries: Scalars["Boolean"]["output"]
+}
 
 /** A required fact the runner has not given yet */
 export type MissingFact =
@@ -69,12 +88,16 @@ export type Mutation = {
   __typename?: "Mutation"
   /** Generate a presigned URL for uploading a file directly to S3 */
   getPresignedUploadUrl: PresignedUploadUrlResponse
+  /** Report that sharp pain has stopped */
+  reportPainStopped: Onboarding
   /** Save the About you step of onboarding */
   saveAboutYou: Onboarding
   /** Save the Availability step of onboarding */
   saveAvailability: Onboarding
   /** Save the Goal step of onboarding */
   saveGoal: Onboarding
+  /** Save the Health step of onboarding */
+  saveHealth: Onboarding
   /** Save the Your running now step of onboarding */
   saveRunningNow: Onboarding
 }
@@ -93,6 +116,10 @@ export type MutationsaveAvailabilityArgs = {
 
 export type MutationsaveGoalArgs = {
   input: GoalInput
+}
+
+export type MutationsaveHealthArgs = {
+  input: HealthInput
 }
 
 export type MutationsaveRunningNowArgs = {
@@ -159,6 +186,7 @@ export type RunnerProfile = {
   /** In week order */
   availability?: Maybe<Array<AvailabilityDay>>
   createdAt: Scalars["DateTime"]["output"]
+  currentPain?: Maybe<CurrentPain>
   /** YYYY-MM-DD */
   dateOfBirth?: Maybe<Scalars["String"]["output"]>
   distanceUnit?: Maybe<DistanceUnit>
@@ -166,6 +194,8 @@ export type RunnerProfile = {
   goalDate?: Maybe<Scalars["String"]["output"]>
   goalTrack?: Maybe<GoalTrack>
   id: Scalars["ID"]["output"]
+  /** Null while not given */
+  injuryHistory?: Maybe<InjuryHistory>
   /** The longest continuous easy running */
   longestEasyMinutes?: Maybe<Scalars["Int"]["output"]>
   raceDistance?: Maybe<RaceDistance>
@@ -219,11 +249,21 @@ export type SaveRunningNowMutationVariables = Exact<{
 
 export type SaveRunningNowMutation = { __typename?: "Mutation"; saveRunningNow: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
 
+export type SaveHealthMutationVariables = Exact<{
+  input: HealthInput
+}>
+
+export type SaveHealthMutation = { __typename?: "Mutation"; saveHealth: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
 export type SaveAvailabilityMutationVariables = Exact<{
   input: AvailabilityInput
 }>
 
 export type SaveAvailabilityMutation = { __typename?: "Mutation"; saveAvailability: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
+
+export type ReportPainStoppedMutationVariables = Exact<{ [key: string]: never }>
+
+export type ReportPainStoppedMutation = { __typename?: "Mutation"; reportPainStopped: { __typename?: "Onboarding" } & OnboardingFieldsFragment }
 
 export type SaveGoalMutationVariables = Exact<{
   input: GoalInput
@@ -243,11 +283,13 @@ export type OnboardingFieldsFragment = {
     weeklyDistanceMetres?: number | null
     weeklyMinutes?: number | null
     longestEasyMinutes?: number | null
+    currentPain?: CurrentPain | null
     goalTrack?: GoalTrack | null
     raceDistance?: RaceDistance | null
     targetTimeSeconds?: number | null
     goalDate?: string | null
     availability?: Array<{ __typename?: "AvailabilityDay"; day: Weekday; minutes: number }> | null
+    injuryHistory?: { __typename?: "InjuryHistory"; noPastInjuries: boolean; injuries: Array<string> } | null
   } | null
 }
 
@@ -295,6 +337,18 @@ export const OnboardingFieldsFragmentDoc = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
@@ -376,6 +430,18 @@ export const SaveAboutYouDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
@@ -446,6 +512,18 @@ export const SaveRunningNowDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
@@ -458,6 +536,88 @@ export const SaveRunningNowDocument = {
     },
   ],
 } as unknown as DocumentNode<SaveRunningNowMutation, SaveRunningNowMutationVariables>
+export const SaveHealthDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveHealth" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "HealthInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveHealth" },
+            arguments: [{ kind: "Argument", name: { kind: "Name", value: "input" }, value: { kind: "Variable", name: { kind: "Name", value: "input" } } }],
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SaveHealthMutation, SaveHealthMutationVariables>
 export const SaveAvailabilityDocument = {
   kind: "Document",
   definitions: [
@@ -516,6 +676,18 @@ export const SaveAvailabilityDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
@@ -528,6 +700,80 @@ export const SaveAvailabilityDocument = {
     },
   ],
 } as unknown as DocumentNode<SaveAvailabilityMutation, SaveAvailabilityMutationVariables>
+export const ReportPainStoppedDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ReportPainStopped" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "reportPainStopped" },
+            selectionSet: { kind: "SelectionSet", selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "OnboardingFields" } }] },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "OnboardingFields" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Onboarding" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "state" } },
+          { kind: "Field", name: { kind: "Name", value: "missingFacts" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "profile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "dateOfBirth" } },
+                { kind: "Field", name: { kind: "Name", value: "distanceUnit" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyDistanceMetres" } },
+                { kind: "Field", name: { kind: "Name", value: "weeklyMinutes" } },
+                { kind: "Field", name: { kind: "Name", value: "longestEasyMinutes" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "availability" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "day" } },
+                      { kind: "Field", name: { kind: "Name", value: "minutes" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
+                { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
+                { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
+                { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
+                { kind: "Field", name: { kind: "Name", value: "goalDate" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ReportPainStoppedMutation, ReportPainStoppedMutationVariables>
 export const SaveGoalDocument = {
   kind: "Document",
   definitions: [
@@ -586,6 +832,18 @@ export const SaveGoalDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },
@@ -664,6 +922,18 @@ export const MeDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "injuryHistory" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "noPastInjuries" } },
+                      { kind: "Field", name: { kind: "Name", value: "injuries" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "currentPain" } },
                 { kind: "Field", name: { kind: "Name", value: "goalTrack" } },
                 { kind: "Field", name: { kind: "Name", value: "raceDistance" } },
                 { kind: "Field", name: { kind: "Name", value: "targetTimeSeconds" } },

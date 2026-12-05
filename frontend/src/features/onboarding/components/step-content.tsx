@@ -3,6 +3,7 @@ import type { ComponentType } from "react"
 import { AboutYouForm } from "@/features/onboarding/components/about-you/about-you-form"
 import { AvailabilityForm } from "@/features/onboarding/components/availability/availability-form"
 import { GoalForm } from "@/features/onboarding/components/goal/goal-form"
+import { HealthForm } from "@/features/onboarding/components/health/health-form"
 import { RunningNowForm } from "@/features/onboarding/components/running-now/running-now-form"
 import { UpcomingStep } from "@/features/onboarding/components/upcoming-step"
 import type { OnboardingStepId } from "@/features/onboarding/model/steps"
@@ -18,12 +19,16 @@ function AboutYouStep(props: StepContentProps) {
   return <AboutYouForm {...props} submitLabel="Continue" />
 }
 
+function HealthStep(props: StepContentProps) {
+  return <HealthForm {...props} submitLabel="Continue" />
+}
+
 /** What each step shows inside the wizard's frame. */
 export const STEP_CONTENT: Record<OnboardingStepId, ComponentType<StepContentProps>> = {
   "about-you": AboutYouStep,
   "running-now": RunningNowForm,
   availability: AvailabilityForm,
-  health: UpcomingStep,
+  health: HealthStep,
   goal: GoalForm,
   extras: UpcomingStep,
 }

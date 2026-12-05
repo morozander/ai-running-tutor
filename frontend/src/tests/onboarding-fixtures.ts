@@ -1,4 +1,4 @@
-import type { GoalTrack, MissingFact, OnboardingState, RaceDistance, RunnerProfile } from "@/graphql/generated/graphql"
+import type { CurrentPain, GoalTrack, MissingFact, OnboardingState, RaceDistance, RunnerProfile } from "@/graphql/generated/graphql"
 
 export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "DATE_OF_BIRTH",
@@ -10,19 +10,30 @@ export const EVERY_REQUIRED_FACT: MissingFact[] = [
   "GOAL_TRACK",
 ]
 
+type HealthReply = {
+  injuryHistory: { __typename: "InjuryHistory"; noPastInjuries: boolean; injuries: string[] } | null
+  currentPain: CurrentPain | null
+}
+
+export const healthReply = (currentPain: CurrentPain, ...injuries: string[]): HealthReply => ({
+  injuryHistory: { __typename: "InjuryHistory", noPastInjuries: injuries.length === 0, injuries },
+  currentPain,
+})
+
 type ProfileFacts = Partial<
-  Pick<
-    RunnerProfile,
-    | "distanceUnit"
-    | "weeklyDistanceMetres"
-    | "weeklyMinutes"
-    | "longestEasyMinutes"
-    | "availability"
-    | "goalTrack"
-    | "raceDistance"
-    | "targetTimeSeconds"
-    | "goalDate"
-  >
+  HealthReply &
+    Pick<
+      RunnerProfile,
+      | "distanceUnit"
+      | "weeklyDistanceMetres"
+      | "weeklyMinutes"
+      | "longestEasyMinutes"
+      | "availability"
+      | "goalTrack"
+      | "raceDistance"
+      | "targetTimeSeconds"
+      | "goalDate"
+    >
 >
 
 export const profileReply = (dateOfBirth: string | null, facts: ProfileFacts = {}) => ({
@@ -38,6 +49,8 @@ export const profileReply = (dateOfBirth: string | null, facts: ProfileFacts = {
   raceDistance: null as RaceDistance | null,
   targetTimeSeconds: null as number | null,
   goalDate: null as string | null,
+  injuryHistory: null as HealthReply["injuryHistory"],
+  currentPain: null as CurrentPain | null,
   ...facts,
 })
 

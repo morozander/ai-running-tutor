@@ -13,7 +13,7 @@ export const ONBOARDING_REFUSALS: Partial<Record<OnboardingState, Refusal>> = {
   [OnboardingState.SHARP_PAIN]: {
     code: 'ONBOARDING_SHARP_PAIN',
     rule: 'Onboarding waits while sharp pain is reported',
-    accepts: [OnboardingStep.HEALTH],
+    accepts: [OnboardingStep.HEALTH, OnboardingStep.PAIN_STOPPED],
   },
   [OnboardingState.COMPLETE]: {
     code: 'ONBOARDING_COMPLETE',

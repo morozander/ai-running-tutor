@@ -12,10 +12,12 @@ Serializers _$serializers =
           ..add(GAboutYouInput.serializer)
           ..add(GAvailabilityDayInput.serializer)
           ..add(GAvailabilityInput.serializer)
+          ..add(GCurrentPain.serializer)
           ..add(GDateTime.serializer)
           ..add(GDistanceUnit.serializer)
           ..add(GGoalInput.serializer)
           ..add(GGoalTrack.serializer)
+          ..add(GHealthInput.serializer)
           ..add(GMeData.serializer)
           ..add(GMeData_me.serializer)
           ..add(GMeReq.serializer)
@@ -33,6 +35,10 @@ Serializers _$serializers =
               const FullType(GAvailabilityDayInput),
             ]),
             () => ListBuilder<GAvailabilityDayInput>(),
+          )
+          ..addBuilderFactory(
+            const FullType(BuiltList, const [const FullType(String)]),
+            () => ListBuilder<String>(),
           ))
         .build();
 

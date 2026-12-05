@@ -19,12 +19,12 @@ Spec: [Onboarding and the runner profile](../spec.md)
 
 ## Comments
 
-Built on `feat/onboarding-02`, with `feat/onboarding` (ticket 04) merged in.
+Built on `feat/onboarding-02`, with `feat/onboarding` (tickets 04 and 03) merged in.
 
 - The API takes weekly distance as `weeklyDistanceMetres`; the web form converts from km or miles. `DistanceUnit` is `KILOMETRES` or `MILES`, and the most miles the form accepts is 186.41.
 - A refused day limit is named by its place in the input (`days.<index>.minutes`); a missing or repeated day is named `days`. `useSaveFailure` now takes an optional translation from the server's field name to the form's.
 - Availability is stored in week order, as `AvailabilityDay` values. The web has the weekdays and their names in `model/weekdays.ts`.
 - For ticket 05: saving availability does not yet clear a long-run day, which no field records until then. `saveAvailability` is the place.
-- The sharp-pain refusal of these steps is not tested at the GraphQL seam: no mutation records sharp pain on this branch. The under-18 refusal is.
+- With every required fact now recorded, the `notRecorded` placeholder is gone from the entity.
 - The end-to-end app does not install the validation pipe, so the two inputs are also run through it in `step-inputs.spec.ts`.
 - The two screens were exercised through the web router seam only, not in a real browser.

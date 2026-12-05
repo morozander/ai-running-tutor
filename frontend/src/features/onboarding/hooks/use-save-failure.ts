@@ -14,9 +14,10 @@ const REFUSALS: Record<string, string> = {
  * What a step does with a save that failed. A refused field gets the server's message
  * beside it. A refused step means this screen is out of date, so `me` is asked again and
  * the gate moves the runner on. Where a form names its fields differently from the step's
- * input, `toFormField` translates the server's name.
+ * input, `toFormField` translates the server's name. A save without a form has no field to
+ * mark.
  */
-export function useSaveFailure<TValues extends FieldValues>(form: UseFormReturn<TValues>) {
+export function useSaveFailure<TValues extends FieldValues>(form?: UseFormReturn<TValues>) {
   const client = useApolloClient()
 
   return (error: unknown, toFormField: (serverField: string) => string = name => name) => {
@@ -24,7 +25,7 @@ export function useSaveFailure<TValues extends FieldValues>(form: UseFormReturn<
     const { code, field } = first?.extensions ?? {}
 
     const formField = typeof field === "string" ? (toFormField(field) as FieldPath<TValues>) : undefined
-    if (first && formField && form.getValues(formField) !== undefined) {
+    if (form && first && formField && form.getValues(formField) !== undefined) {
       form.setError(formField, { message: first.message })
       return
     }

@@ -73,6 +73,22 @@ abstract class GAvailabilityInput
       _i1.serializers.deserializeWith(GAvailabilityInput.serializer, json);
 }
 
+class GCurrentPain extends EnumClass {
+  const GCurrentPain._(String name) : super(name);
+
+  static const GCurrentPain NIGGLE = _$gCurrentPainNIGGLE;
+
+  static const GCurrentPain NONE = _$gCurrentPainNONE;
+
+  static const GCurrentPain SHARP = _$gCurrentPainSHARP;
+
+  static Serializer<GCurrentPain> get serializer => _$gCurrentPainSerializer;
+
+  static BuiltSet<GCurrentPain> get values => _$gCurrentPainValues;
+
+  static GCurrentPain valueOf(String name) => _$gCurrentPainValueOf(name);
+}
+
 abstract class GDateTime implements Built<GDateTime, GDateTimeBuilder> {
   GDateTime._();
 
@@ -135,6 +151,26 @@ class GGoalTrack extends EnumClass {
   static BuiltSet<GGoalTrack> get values => _$gGoalTrackValues;
 
   static GGoalTrack valueOf(String name) => _$gGoalTrackValueOf(name);
+}
+
+abstract class GHealthInput
+    implements Built<GHealthInput, GHealthInputBuilder> {
+  GHealthInput._();
+
+  factory GHealthInput([void Function(GHealthInputBuilder b) updates]) =
+      _$GHealthInput;
+
+  GCurrentPain get currentPain;
+  BuiltList<String> get injuries;
+  bool get noPastInjuries;
+  static Serializer<GHealthInput> get serializer => _$gHealthInputSerializer;
+
+  Map<String, dynamic> toJson() =>
+      (_i1.serializers.serializeWith(GHealthInput.serializer, this)
+          as Map<String, dynamic>);
+
+  static GHealthInput? fromJson(Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(GHealthInput.serializer, json);
 }
 
 class GMissingFact extends EnumClass {
