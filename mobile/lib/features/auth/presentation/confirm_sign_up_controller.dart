@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_repository.dart';
+import 'clears_error.dart';
 import 'pending_account.dart';
 
 /// The state of the code submission: idle, in flight or failed.
-class ConfirmSignUpController extends AsyncNotifier<void> {
+class ConfirmSignUpController extends AsyncNotifier<void> with ClearsError {
   @override
   FutureOr<void> build() {}
 
@@ -31,11 +32,6 @@ class ConfirmSignUpController extends AsyncNotifier<void> {
     if (ref.mounted) state = const AsyncData(null);
     return next;
   }
-
-  /// Forgets a failure once it no longer applies.
-  void clearError() {
-    if (state.hasError && !state.isLoading) state = const AsyncData(null);
-  }
 }
 
 final confirmSignUpControllerProvider =
@@ -44,7 +40,7 @@ final confirmSignUpControllerProvider =
     );
 
 /// The state of a request for a new code: idle, in flight or failed.
-class ResendCodeController extends AsyncNotifier<void> {
+class ResendCodeController extends AsyncNotifier<void> with ClearsError {
   @override
   FutureOr<void> build() {}
 
@@ -59,10 +55,6 @@ class ResendCodeController extends AsyncNotifier<void> {
     if (!ref.mounted) return false;
     state = result;
     return !result.hasError;
-  }
-
-  void clearError() {
-    if (state.hasError && !state.isLoading) state = const AsyncData(null);
   }
 }
 

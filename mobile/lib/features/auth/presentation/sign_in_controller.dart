@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_repository.dart';
+import 'clears_error.dart';
 import 'pending_account.dart';
 
 /// The state of the sign-in submission: idle, in flight or failed.
-class SignInController extends AsyncNotifier<void> {
+class SignInController extends AsyncNotifier<void> with ClearsError {
   @override
   FutureOr<void> build() {}
 
