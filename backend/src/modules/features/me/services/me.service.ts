@@ -7,6 +7,16 @@ import { UserService } from '@modules/domain/user/services/user.service';
 import { Injectable, Logger } from '@nestjs/common';
 import { Span } from 'nestjs-otel';
 
+/** The constraints a first-use insert can lose to: the primary key and the unique email. */
+const USER_UNIQUE_CONSTRAINTS = new Set(['users_pkey', 'users_email_unique']);
+
+/** The driver exception carries Postgres's constraint name; its class means SQLSTATE 23505. */
+function isTakenIdOrEmail(error: unknown): boolean {
+  if (!(error instanceof UniqueConstraintViolationException)) return false;
+  const { constraint } = error as UniqueConstraintViolationException & { constraint?: string };
+  return constraint !== undefined && USER_UNIQUE_CONSTRAINTS.has(constraint);
+}
+
 @Injectable()
 export class MeService {
   private readonly logger = new Logger(MeService.name);
@@ -37,7 +47,7 @@ export class MeService {
     try {
       await this.em.persistAndFlush(user);
     } catch (error) {
-      if (!(error instanceof UniqueConstraintViolationException)) {
+      if (!isTakenIdOrEmail(error)) {
         throw error;
       }
       // The failed insert is still queued in this unit of work.
@@ -46,7 +56,8 @@ export class MeService {
       if (!existing) {
         // Not our row: another account's, or a soft-deleted one, holds the id or email.
         this.logger.warn(`Cannot create user ${userId}: its id or email is already taken`);
-        throw new EntityAlreadyExistsException('User', user.email);
+        // Named by id: an email never goes into an error.
+        throw new EntityAlreadyExistsException('User', userId);
       }
       return existing;
     }

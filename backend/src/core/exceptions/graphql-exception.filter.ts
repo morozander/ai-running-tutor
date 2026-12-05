@@ -1,84 +1,56 @@
 import { type ArgumentsHost, Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
-import { GqlArgumentsHost, type GqlExceptionFilter } from '@nestjs/graphql';
+import { BaseExceptionFilter } from '@nestjs/core';
+import { GqlArgumentsHost, type GqlContextType } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { DomainException } from './domain.exceptions';
+import { redactEmails } from './redact-emails';
 
 /**
- * Global exception filter for GraphQL
+ * Global exception filter
  *
- * Maps domain exceptions and HTTP exceptions to GraphQL errors
- * with consistent error codes and messages.
+ * GraphQL: domain exceptions keep their code, HTTP exceptions are left to the
+ * module's `formatError`, and anything else is logged and answered with a generic
+ * error. Email addresses are masked in what this filter answers and logs.
+ * REST (webhooks): Nest's default handling.
  */
 @Catch()
-export class GraphQLExceptionFilter implements GqlExceptionFilter {
-  private readonly logger = new Logger('GraphQLExceptionFilter');
+export class GraphQLExceptionFilter extends BaseExceptionFilter {
+  private readonly logger = new Logger(GraphQLExceptionFilter.name);
 
-  catch(exception: unknown, host: ArgumentsHost): GraphQLError {
-    const gqlHost = GqlArgumentsHost.create(host);
-    const info = gqlHost.getInfo();
+  override catch(exception: unknown, host: ArgumentsHost): Error | undefined {
+    if (host.getType<GqlContextType>() !== 'graphql') {
+      super.catch(exception, host);
+      return undefined;
+    }
 
-    const fieldName = info?.fieldName || 'unknown';
-
-    // Handle Domain Exceptions
+    // The raising site logs what matters about a domain exception.
     if (exception instanceof DomainException) {
-      this.logger.warn(
-        `Domain exception in ${fieldName}: ${exception.message} [${exception.code}]`,
-      );
-
-      return new GraphQLError(exception.message, {
-        extensions: {
-          code: exception.code,
-          statusCode: exception.statusCode,
-        },
+      return new GraphQLError(redactEmails(exception.message), {
+        extensions: { code: exception.code, statusCode: exception.statusCode },
       });
     }
 
-    // Handle HTTP Exceptions
+    const fieldName = GqlArgumentsHost.create(host).getInfo()?.fieldName ?? 'unknown';
+
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      const response = exception.getResponse();
-      const message =
-        typeof response === 'string' ? response : (response as { message: string }).message;
-
-      this.logger.warn(`HTTP exception in ${fieldName}: ${message} [${status}]`);
-
-      return new GraphQLError(message, {
-        extensions: {
-          code: this.httpStatusToCode(status),
-          statusCode: status,
-        },
-      });
+      // Guards log their own unauthenticated rejections.
+      if (status !== HttpStatus.UNAUTHORIZED) {
+        this.logger.warn(
+          `HTTP exception in ${fieldName}: ${redactEmails(exception.message)} [${status}]`,
+        );
+      }
+      return exception;
     }
 
-    // Handle unknown errors
-    const errorMessage =
-      exception instanceof Error ? exception.message : 'An unexpected error occurred';
-    const stack = exception instanceof Error ? exception.stack : undefined;
+    const error = exception instanceof Error ? exception : new Error(String(exception));
+    this.logger.error(
+      `Unhandled exception in ${fieldName}: ${redactEmails(error.message)}`,
+      error.stack && redactEmails(error.stack),
+    );
 
-    this.logger.error(`Unhandled exception in ${fieldName}: ${errorMessage}`, stack);
-
-    // Don't expose internal errors in production
-    const isProduction = process.env.NODE_ENV === 'production';
-    return new GraphQLError(isProduction ? 'Internal server error' : errorMessage, {
-      extensions: {
-        code: 'INTERNAL_SERVER_ERROR',
-        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-      },
+    return new GraphQLError('Internal server error', {
+      extensions: { code: 'INTERNAL_SERVER_ERROR', statusCode: HttpStatus.INTERNAL_SERVER_ERROR },
     });
-  }
-
-  private httpStatusToCode(status: number): string {
-    const statusCodes: Record<number, string> = {
-      [HttpStatus.BAD_REQUEST]: 'BAD_REQUEST',
-      [HttpStatus.UNAUTHORIZED]: 'UNAUTHORIZED',
-      [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
-      [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
-      [HttpStatus.CONFLICT]: 'CONFLICT',
-      [HttpStatus.UNPROCESSABLE_ENTITY]: 'VALIDATION_ERROR',
-      [HttpStatus.TOO_MANY_REQUESTS]: 'RATE_LIMITED',
-      [HttpStatus.INTERNAL_SERVER_ERROR]: 'INTERNAL_SERVER_ERROR',
-    };
-
-    return statusCodes[status] || 'UNKNOWN_ERROR';
   }
 }

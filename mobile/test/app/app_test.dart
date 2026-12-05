@@ -591,6 +591,67 @@ void main() {
     expectNoRawText();
   });
 
+  for (final (email, password, message) in [
+    ('', 'Password1', 'Enter your email.'),
+    ('runner', 'Password1', 'Enter a valid email address.'),
+    ('runner@example.com', '', 'Enter your password.'),
+  ]) {
+    appTest('sign-in with "$email" / "$password" says: $message', (
+      tester,
+      auth,
+      api,
+    ) async {
+      await launch(tester, auth);
+      await fill(tester, 'Email', email);
+      await fill(tester, 'Password', password);
+      await press(tester, 'Sign in');
+
+      expect(
+        find.descendant(
+          of: find.byType(TextFormField),
+          matching: find.text(message),
+        ),
+        findsOneWidget,
+      );
+      expect(signInScreen, findsOneWidget);
+      expect(auth.signedIn, isFalse);
+    });
+  }
+
+  appTest('sign-in field errors wait for a submit, then follow the typing', (
+    tester,
+    auth,
+    api,
+  ) async {
+    await launch(tester, auth);
+    await fill(tester, 'Email', 'runner');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsNothing);
+
+    await press(tester, 'Sign in');
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+
+    await fill(tester, 'Email', 'runner@example.com');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsNothing);
+  });
+
+  appTest('a sign-in failure is forgotten once the form is edited', (
+    tester,
+    auth,
+    api,
+  ) async {
+    auth.signInError = const AuthNotAuthorizedException('secret internals');
+    await launch(tester, auth);
+    await submitSignIn(tester);
+    expect(find.text('Email or password is wrong.'), findsOneWidget);
+
+    await fill(tester, 'Password', 'Password2');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Email or password is wrong.'), findsNothing);
+  });
+
   appTest('every field is marked for autofill', (tester, auth, api) async {
     Iterable<String>? hints(String label) => tester
         .widget<TextField>(find.widgetWithText(TextField, label))

@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_repository.dart';
+import 'clears_error.dart';
 import 'pending_account.dart';
 
 /// The state of the sign-up submission: idle, in flight or failed.
-class SignUpController extends AsyncNotifier<void> {
+class SignUpController extends AsyncNotifier<void> with ClearsError {
   @override
   FutureOr<void> build() {}
 
@@ -35,11 +36,6 @@ class SignUpController extends AsyncNotifier<void> {
         state = result;
         return NewAccountStep.none;
     }
-  }
-
-  /// Forgets a failure once what caused it has been edited.
-  void clearError() {
-    if (state.hasError && !state.isLoading) state = const AsyncData(null);
   }
 }
 

@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { toast } from "sonner"
 
 import Loader from "@/components/ui/loader"
-import { useMe } from "@/features/user/hooks/use-me"
+import { useMe } from "@/features/user"
 
 const Dashboard = () => {
   const { me, error, isLoading } = useMe()

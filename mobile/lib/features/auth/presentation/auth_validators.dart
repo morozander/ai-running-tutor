@@ -28,5 +28,9 @@ String? validateNewPassword(String? value) {
   return null;
 }
 
+/// No password rules here: sign-in only needs something to check.
+String? validateCurrentPassword(String? value) =>
+    (value ?? '').isEmpty ? 'Enter your password.' : null;
+
 String? validateCode(String? value) =>
     (value?.trim() ?? '').isEmpty ? 'Enter the code from your email.' : null;

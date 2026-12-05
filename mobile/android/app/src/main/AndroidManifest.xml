@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need it to reach Cognito and the API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="running_tutor"
         android:name="${applicationName}"
