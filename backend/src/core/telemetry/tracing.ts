@@ -24,6 +24,7 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
+import { redactSqlLiterals } from './redact-sql';
 
 const isEnabled = process.env.OTEL_ENABLED === 'true';
 
@@ -73,6 +74,16 @@ if (isEnabled) {
         '@opentelemetry/instrumentation-fs': { enabled: false },
         '@opentelemetry/instrumentation-dns': { enabled: false },
         '@opentelemetry/instrumentation-net': { enabled: false },
+        // The ORM writes values into its SQL: the pg span keeps the statement without
+        // them, and the knex span, which would repeat it, is off.
+        '@opentelemetry/instrumentation-knex': { enabled: false },
+        '@opentelemetry/instrumentation-pg': {
+          requestHook: (span, { query }) => {
+            const statement = redactSqlLiterals(query.text);
+            span.setAttribute('db.statement', statement);
+            span.setAttribute('db.query.text', statement);
+          },
+        },
       }),
     ],
   });
