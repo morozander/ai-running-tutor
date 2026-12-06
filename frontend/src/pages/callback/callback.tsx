@@ -14,7 +14,9 @@ function Callback() {
   if (isLoading) {
     return (
       <section className="flex min-h-[80vh] items-center justify-center">
-        <p className="text-muted-foreground">Completing sign-in...</p>
+        <p role="status" className="text-muted-foreground">
+          Completing sign-in...
+        </p>
       </section>
     )
   }

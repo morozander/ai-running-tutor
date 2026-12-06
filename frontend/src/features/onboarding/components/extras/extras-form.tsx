@@ -31,7 +31,7 @@ export function ExtrasForm({ onboarding, onSaved }: ExtrasFormProps) {
         <SelectField control={control} name="hasCrossTrainingAccess" label="Access to cross-training" emptyLabel="No answer" options={YES_NO_OPTIONS} />
         <SelectField control={control} name="perceivedAerobicComfort" label="How your usual easy run feels" emptyLabel="No answer" options={COMFORT_OPTIONS} />
         <HeartRateFields control={control} hasMonitor={hasHeartRateMonitor} />
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Finish"}
         </Button>
       </form>

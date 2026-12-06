@@ -41,7 +41,7 @@ export function RunningNowForm({ onboarding, onSaved }: RunningNowFormProps) {
           description="Zero if you do not run yet."
         />
         <InputField control={control} name="longestEasyMinutes" label="Longest continuous easy time (minutes)" placeholder="0" inputMode="numeric" />
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

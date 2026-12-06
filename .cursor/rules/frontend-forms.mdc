@@ -76,7 +76,7 @@ const onSubmit = async (values: AdminFormValues) => {
 
 `noValidate` is always set — Zod owns validation, the browser doesn't.
 
-Use `formState.isSubmitting` for loading state — **never** a separate `useState`.
+Use `formState.isSubmitting` for loading state — **never** a separate `useState` — and pass it to the submit button as `isLoading`, with the label swap (see [ux.md](../../.agents/rules/frontend/ux.md) § Every request).
 
 ## FormProvider for child components
 
@@ -87,7 +87,9 @@ When form fields live in child components, wrap with `FormProvider` and let chil
 <FormProvider {...form}>
   <form onSubmit={handleSubmit(onSubmit)} noValidate>
     <AdminFormFields />
-    <Button type="submit" isLoading={formState.isSubmitting}>Save</Button>
+    <Button type="submit" isLoading={formState.isSubmitting}>
+      {formState.isSubmitting ? 'Saving...' : 'Save'}
+    </Button>
   </form>
 </FormProvider>
 

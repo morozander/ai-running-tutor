@@ -35,7 +35,7 @@ export function HealthForm({ onboarding, submitLabel, onSaved }: HealthFormProps
           <InjuryList control={control} list={injuryList} />
         </ChoiceField>
         <ChoiceField control={control} name="currentPain" legend="Pain now" choices={PAIN_CHOICES} />
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : submitLabel}
         </Button>
       </form>

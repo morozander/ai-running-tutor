@@ -33,7 +33,7 @@ export function GoalForm({ onboarding, onSaved }: GoalFormProps) {
             type="date"
           />
         )}
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

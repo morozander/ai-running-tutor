@@ -20,7 +20,7 @@ export function AboutYouForm({ onboarding, submitLabel, onSaved }: AboutYouFormP
     <Form {...form}>
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <InputField control={control} name="dateOfBirth" label="Date of birth" placeholder="YYYY-MM-DD" type="date" autoComplete="bday" />
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : submitLabel}
         </Button>
       </form>
