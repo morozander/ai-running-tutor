@@ -1,6 +1,6 @@
-// Import the AWS SDK and create a Lambda client
-const AWS = require('aws-sdk');
-const lambda = new AWS.Lambda();
+// Import the AWS SDK v3 Lambda client
+const { LambdaClient, InvokeCommand } = require('@aws-sdk/client-lambda');
+const lambda = new LambdaClient();
 
 
 
@@ -32,7 +32,7 @@ exports.handler = async (event) => {
         };
 
         // Invoke the Lambda function and add the promise to the array
-        const promise = lambda.invoke(params).promise();
+        const promise = lambda.send(new InvokeCommand(params));
         promises.push(promise);
     }
 
