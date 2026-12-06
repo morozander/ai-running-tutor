@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import '../../../core/graphql/__generated__/schema.schema.gql.dart';
+import 'choice_card.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
 import 'onboarding_validators.dart';
@@ -87,38 +88,47 @@ class _AvailabilityFormState extends State<AvailabilityForm> {
               children: [
                 for (final MapEntry(key: day, value: name)
                     in weekdayNames.entries) ...[
-                  CheckboxListTile(
-                    value: _chosen.contains(day),
-                    title: Text(name),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    onChanged: (ticked) {
-                      fields.changed();
-                      setState(
-                        () => ticked ?? false
-                            ? _chosen.add(day)
-                            : _chosen.remove(day),
-                      );
-                    },
-                  ),
-                  if (_chosen.contains(day))
-                    Padding(
-                      key: ValueKey(day),
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: TextFormField(
-                        controller: _minutes[day],
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: '$name time limit (minutes)',
-                          errorMaxLines: 3,
+                  ChoiceCard(
+                    selected: _chosen.contains(day),
+                    child: Column(
+                      children: [
+                        CheckboxListTile(
+                          value: _chosen.contains(day),
+                          title: Text(name),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
+                          onChanged: (ticked) {
+                            fields.changed();
+                            setState(
+                              () => ticked ?? false
+                                  ? _chosen.add(day)
+                                  : _chosen.remove(day),
+                            );
+                          },
                         ),
-                        validator: validateDayMinutes,
-                        forceErrorText: day == refusedDay
-                            ? refused!.message
-                            : null,
-                        onChanged: (_) => fields.changed(),
-                      ),
+                        if (_chosen.contains(day))
+                          Padding(
+                            key: ValueKey(day),
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                            child: TextFormField(
+                              controller: _minutes[day],
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: '$name time limit (minutes)',
+                                errorMaxLines: 3,
+                              ),
+                              validator: validateDayMinutes,
+                              forceErrorText: day == refusedDay
+                                  ? refused!.message
+                                  : null,
+                              onChanged: (_) => fields.changed(),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ],
             ),

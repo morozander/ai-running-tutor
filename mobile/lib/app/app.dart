@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth_repository.dart';
 import 'router.dart';
+import 'theme/app_theme.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -14,7 +15,7 @@ class App extends ConsumerWidget {
     );
     return MaterialApp.router(
       title: 'Running Tutor',
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      theme: appTheme,
       routerConfig: ref.watch(routerProvider),
       // No screen is built until we know who is asking, so a signed-out launch
       // never shows (or fetches for) a guarded one.

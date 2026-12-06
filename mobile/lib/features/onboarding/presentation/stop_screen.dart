@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/sign_out_button.dart';
 import '../../../core/widgets/form_error_text.dart';
 import '../../../core/widgets/submit_button.dart';
+import 'hold_icon.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
 import 'save_failure_listener.dart';
@@ -33,12 +34,15 @@ class StopScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const HoldIcon(Icons.warning_amber_rounded),
+            const SizedBox(height: 16),
             Text(
               'Stop running and see a clinician',
               style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            const Text('You reported sharp pain.'),
+            const Text('You reported sharp pain.', textAlign: TextAlign.center),
             if (failed) ...[
               const SizedBox(height: 16),
               const FormErrorText(saveFailedMessage),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'choice_card.dart';
 import 'question_group.dart';
 
 /// One question answered by picking one of a few choices, all on show.
@@ -43,10 +44,13 @@ class ChoiceField<T> extends StatelessWidget {
           errorText: field.errorText,
           children: [
             for (final MapEntry(:key, :value) in choices.entries)
-              RadioListTile<T>(
-                value: key,
-                title: Text(value),
-                contentPadding: EdgeInsets.zero,
+              ChoiceCard(
+                selected: field.value == key,
+                child: RadioListTile<T>(
+                  value: key,
+                  title: Text(value),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
               ),
           ],
         ),

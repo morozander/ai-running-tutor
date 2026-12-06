@@ -34,9 +34,20 @@ class WizardStepScreen extends ConsumerWidget {
         // Null only on the way out of the account.
         onboarding: onboarding,
         builder: (GOnboardingFields onboarding) => [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: position / total,
+              minHeight: 6,
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
             'Step $position of $total, ${total - position} to go',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 16),
           StepContent(
@@ -48,9 +59,10 @@ class WizardStepScreen extends ConsumerWidget {
           ),
           if (previous != null) ...[
             const SizedBox(height: 8),
-            OutlinedButton(
+            OutlinedButton.icon(
               onPressed: () => router.go(previous.path),
-              child: const Text('Back'),
+              icon: const Icon(Icons.chevron_left),
+              label: const Text('Back'),
             ),
           ],
         ],

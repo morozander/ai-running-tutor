@@ -25,7 +25,7 @@ class OnboardingScaffold extends StatelessWidget {
       body: switch (onboarding) {
         null => const Center(child: CircularProgressIndicator()),
         final onboarding => SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: builder(onboarding),
