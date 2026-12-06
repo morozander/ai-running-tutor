@@ -1,14 +1,13 @@
-import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
+import { onboardingApi } from "@/features/onboarding/api/onboarding"
 import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { type AboutYouValues, aboutYouSchema } from "@/features/onboarding/schemas/about-you-schema"
-import type { OnboardingFieldsFragment, SaveAboutYouMutation, SaveAboutYouMutationVariables } from "@/graphql/generated/graphql"
-import { SAVE_ABOUT_YOU } from "@/graphql/mutations/onboarding"
+import type { OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
 export function useAboutYouForm({ profile }: OnboardingFieldsFragment, onSaved?: (saved: OnboardingFieldsFragment) => void) {
-  const [saveAboutYou] = useMutation<SaveAboutYouMutation, SaveAboutYouMutationVariables>(SAVE_ABOUT_YOU)
+  const [saveAboutYou] = onboardingApi.useSaveAboutYou()
   const form = useForm<AboutYouValues>({
     resolver: zodResolver(aboutYouSchema),
     defaultValues: { dateOfBirth: profile?.dateOfBirth ?? "" },

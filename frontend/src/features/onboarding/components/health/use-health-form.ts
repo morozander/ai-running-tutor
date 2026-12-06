@@ -1,15 +1,14 @@
-import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
 
+import { onboardingApi } from "@/features/onboarding/api/onboarding"
 import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toHealthInput, toHealthValues } from "@/features/onboarding/model/health"
 import { type HealthValues, healthSchema } from "@/features/onboarding/schemas/health-schema"
-import type { OnboardingFieldsFragment, SaveHealthMutation, SaveHealthMutationVariables } from "@/graphql/generated/graphql"
-import { SAVE_HEALTH } from "@/graphql/mutations/onboarding"
+import type { OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
 export function useHealthForm({ profile }: OnboardingFieldsFragment, onSaved: (saved: OnboardingFieldsFragment) => void) {
-  const [saveHealth] = useMutation<SaveHealthMutation, SaveHealthMutationVariables>(SAVE_HEALTH)
+  const [saveHealth] = onboardingApi.useSaveHealth()
   const form = useForm<HealthValues>({
     resolver: zodResolver(healthSchema),
     defaultValues: toHealthValues(profile),

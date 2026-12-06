@@ -1,10 +1,10 @@
-import { gql } from "@apollo/client/core"
+import { graphql } from "@/graphql/generated"
 
 /**
- * An account's onboarding. `me` and every onboarding mutation select exactly this, so a
+ * An account's onboarding. `me` and every onboarding mutation spread this fragment by name, so a
  * mutation's answer updates what every screen reads.
  */
-export const ONBOARDING_FIELDS = gql`
+export const ONBOARDING_FIELDS = graphql(`
   fragment OnboardingFields on Onboarding {
     state
     missingFacts
@@ -48,4 +48,4 @@ export const ONBOARDING_FIELDS = gql`
       }
     }
   }
-`
+`)

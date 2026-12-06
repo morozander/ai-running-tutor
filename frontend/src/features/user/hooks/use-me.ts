@@ -1,9 +1,7 @@
 import type { ErrorLike } from "@apollo/client"
-import { useQuery } from "@apollo/client/react"
-
 import useAuth from "@/context/auth-provider/use-auth"
-import type { MeQuery, MeQueryVariables } from "@/graphql/generated/graphql"
-import { FIND_MY_USER } from "@/graphql/queries/user"
+import { meApi } from "@/features/user/api/me"
+import type { MeQuery } from "@/graphql/generated/graphql"
 
 type UseMeResult = {
   me: MeQuery["me"] | undefined
@@ -14,7 +12,7 @@ type UseMeResult = {
 
 export function useMe(): UseMeResult {
   const { isAuthenticated } = useAuth()
-  const { data, error, loading, refetch } = useQuery<MeQuery, MeQueryVariables>(FIND_MY_USER, { skip: !isAuthenticated })
+  const { data, error, loading, refetch } = meApi.useGetMe({ skip: !isAuthenticated })
 
   return {
     me: data?.me,
