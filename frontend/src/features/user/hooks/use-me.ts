@@ -5,7 +5,7 @@ import useAuth from "@/context/auth-provider/use-auth"
 import type { MeQuery, MeQueryVariables } from "@/graphql/generated/graphql"
 import { FIND_MY_USER } from "@/graphql/queries/user"
 
-export type UseMeResult = {
+type UseMeResult = {
   me: MeQuery["me"] | undefined
   error: ErrorLike | undefined
   isLoading: boolean

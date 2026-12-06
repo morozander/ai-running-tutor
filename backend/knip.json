@@ -20,6 +20,7 @@
     "src/core/exceptions/domain.exceptions.ts",
     "src/modules/domain/user/queries/get-user.query.ts",
     "src/core/auth/cognito/cognito.service.ts",
+    "src/core/aws/bedrock/bedrock.service.ts",
     "src/core/aws/s3/s3.service.ts",
     "src/core/aws/sqs/sqs.types.ts",
     "src/core/sendgrid/service/sendgrid.service.ts",

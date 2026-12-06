@@ -11,7 +11,7 @@ export const ONBOARDING_STEPS = [
   { id: "extras", title: "Optional extras", path: ROUTES.ONBOARDING_EXTRAS },
 ] as const
 
-export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
+type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 export type OnboardingStepId = OnboardingStep["id"]
 
 /** The step that asks for each required fact. The server decides which are missing. */

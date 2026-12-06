@@ -3,7 +3,7 @@ import { gql } from "@apollo/client/core"
 import { ONBOARDING_FIELDS } from "@/graphql/queries/onboarding"
 
 // Just an example query
-export const USER_FIELDS = gql`
+const USER_FIELDS = gql`
   fragment UserFields on User {
     id
   }
