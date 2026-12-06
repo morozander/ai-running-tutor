@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { type Control, type FieldPath, type FieldValues, useController } from "react-hook-form"
+import { ChoiceCard } from "@/features/onboarding/components/choice-card"
 
 export type Choice = { value: string; label: string }
 
@@ -22,22 +23,21 @@ export function ChoiceField<TValues extends FieldValues>({ control, name, legend
     <fieldset className="grid gap-2">
       <legend className="mb-2 font-medium text-sm">{legend}</legend>
       {choices.map((choice, index) => (
-        <label key={choice.value} className="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            ref={index === 0 ? field.ref : undefined}
-            type="radio"
-            name={field.name}
-            value={choice.value}
-            checked={field.value === choice.value}
-            aria-invalid={!!message}
-            onBlur={field.onBlur}
-            onChange={() => {
-              field.onChange(choice.value)
-              onChoose?.(choice.value)
-            }}
-          />
-          {choice.label}
-        </label>
+        <ChoiceCard
+          key={choice.value}
+          ref={index === 0 ? field.ref : undefined}
+          type="radio"
+          label={choice.label}
+          name={field.name}
+          value={choice.value}
+          checked={field.value === choice.value}
+          aria-invalid={!!message}
+          onBlur={field.onBlur}
+          onChange={() => {
+            field.onChange(choice.value)
+            onChoose?.(choice.value)
+          }}
+        />
       ))}
       {message && (
         <p role="alert" className="text-destructive text-sm">

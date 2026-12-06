@@ -20,6 +20,10 @@ type InputFieldProps<TFieldValues extends FieldValues = FieldValues, TName exten
   inputMode?: ComponentProps<"input">["inputMode"]
   className?: string
   description?: string
+  /** Keeps the label for screen readers only. */
+  hideLabel?: boolean
+  /** A unit shown inside the end of the input. */
+  suffix?: string
 }
 
 function InputField<TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>({
@@ -32,6 +36,8 @@ function InputField<TFieldValues extends FieldValues = FieldValues, TName extend
   inputMode,
   className,
   description,
+  hideLabel,
+  suffix,
 }: InputFieldProps<TFieldValues, TName>) {
   return (
     <FormField
@@ -39,10 +45,24 @@ function InputField<TFieldValues extends FieldValues = FieldValues, TName extend
       name={name}
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-            <Input type={type} autoComplete={autoComplete} inputMode={inputMode} placeholder={placeholder} {...field} />
-          </FormControl>
+          <FormLabel className={hideLabel ? "sr-only" : undefined}>{label}</FormLabel>
+          <div className="relative">
+            <FormControl>
+              <Input
+                className={suffix ? "pr-12" : undefined}
+                type={type}
+                autoComplete={autoComplete}
+                inputMode={inputMode}
+                placeholder={placeholder}
+                {...field}
+              />
+            </FormControl>
+            {suffix && (
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground text-sm">
+                {suffix}
+              </span>
+            )}
+          </div>
           {description && <FormDescription>{description}</FormDescription>}
           <FormMessage />
         </FormItem>

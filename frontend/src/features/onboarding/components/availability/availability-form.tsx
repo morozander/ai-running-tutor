@@ -17,9 +17,9 @@ export function AvailabilityForm({ onboarding, onSaved }: AvailabilityFormProps)
 
   return (
     <Form {...form}>
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <TrainingDaysField control={control} />
-        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
+        <Button className="mt-auto w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

@@ -29,7 +29,7 @@ export function RunningNowForm({ onboarding, onSaved }: RunningNowFormProps) {
 
   return (
     <Form {...form}>
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <RadioGroupField control={control} name="distanceUnit" legend="Distance unit" options={UNITS} />
         <RadioGroupField control={control} name="volumeMeasure" legend="Give your weekly running as" options={MEASURES} />
         <InputField
@@ -41,7 +41,7 @@ export function RunningNowForm({ onboarding, onSaved }: RunningNowFormProps) {
           description="Zero if you do not run yet."
         />
         <InputField control={control} name="longestEasyMinutes" label="Longest continuous easy time (minutes)" placeholder="0" inputMode="numeric" />
-        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
+        <Button className="mt-auto w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

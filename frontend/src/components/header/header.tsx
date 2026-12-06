@@ -1,6 +1,6 @@
 import { NavLink } from "react-router"
 
-import reactLogo from "@/assets/react.svg"
+import { Logo } from "@/components/brand/logo"
 import LoginButton from "@/components/header/components/login-button"
 import ThemeToggle from "@/components/header/components/theme-toggle"
 import useAuth from "@/context/auth-provider/use-auth"
@@ -18,7 +18,7 @@ function Header() {
   return (
     <header className="flex gap-4 p-2">
       <NavLink to={ROUTES.HOME}>
-        <img src={reactLogo} alt="logo" />
+        <Logo />
       </NavLink>
       <ul className="flex items-center gap-4">
         {navigation.map(navItem => {

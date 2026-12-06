@@ -20,7 +20,7 @@ export function GoalForm({ onboarding, onSaved }: GoalFormProps) {
 
   return (
     <Form {...form}>
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <GoalTrackField control={control} />
         {aimsAtRace(goalTrack) && <RaceDistanceField control={control} name="raceDistance" label="Race distance" />}
         {aimsAtTime(goalTrack) && <InputField control={control} name="targetTimeSeconds" label="Target time (h:mm:ss)" placeholder="0:55:00" />}
@@ -33,7 +33,7 @@ export function GoalForm({ onboarding, onSaved }: GoalFormProps) {
             type="date"
           />
         )}
-        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
+        <Button className="mt-auto w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

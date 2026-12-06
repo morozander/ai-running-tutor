@@ -23,7 +23,7 @@ export function ExtrasForm({ onboarding, onSaved }: ExtrasFormProps) {
 
   return (
     <Form {...form}>
-      <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-1 flex-col gap-6" onSubmit={handleSubmit(onSubmit)} noValidate>
         <p className="text-muted-foreground text-sm">Everything here is optional. Leave blank what you would rather skip.</p>
         <PastRaceFields control={control} />
         <InputField control={control} name="cooperResultMetres" label="Cooper test result (metres)" placeholder="2400" inputMode="numeric" />
@@ -31,7 +31,7 @@ export function ExtrasForm({ onboarding, onSaved }: ExtrasFormProps) {
         <SelectField control={control} name="hasCrossTrainingAccess" label="Access to cross-training" emptyLabel="No answer" options={YES_NO_OPTIONS} />
         <SelectField control={control} name="perceivedAerobicComfort" label="How your usual easy run feels" emptyLabel="No answer" options={COMFORT_OPTIONS} />
         <HeartRateFields control={control} hasMonitor={hasHeartRateMonitor} />
-        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
+        <Button className="mt-auto w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Finish"}
         </Button>
       </form>

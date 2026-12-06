@@ -30,12 +30,12 @@ export function HealthForm({ onboarding, submitLabel, onSaved }: HealthFormProps
 
   return (
     <Form {...form}>
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <ChoiceField control={control} name="injuryHistory" legend="Past injuries" choices={INJURY_HISTORY_CHOICES} onChoose={onHistoryChosen}>
           <InjuryList control={control} list={injuryList} />
         </ChoiceField>
         <ChoiceField control={control} name="currentPain" legend="Pain now" choices={PAIN_CHOICES} />
-        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
+        <Button className="mt-auto w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : submitLabel}
         </Button>
       </form>
