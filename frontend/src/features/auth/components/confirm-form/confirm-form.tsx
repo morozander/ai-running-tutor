@@ -24,13 +24,13 @@ export function ConfirmForm({ account }: ConfirmFormProps) {
       <Form {...form}>
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <InputField control={control} name="code" label="Confirmation code" placeholder="Enter code" autoComplete="one-time-code" inputMode="numeric" />
-          <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+          <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "Confirming..." : "Confirm"}
           </Button>
         </form>
       </Form>
       <div className="flex justify-center gap-2">
-        <Button type="button" variant="link" className="cursor-pointer" onClick={onResend} disabled={isResending || isSubmitting}>
+        <Button type="button" variant="link" className="cursor-pointer" onClick={onResend} isLoading={isResending} disabled={isSubmitting}>
           {isResending ? "Sending..." : "Send a new code"}
         </Button>
         <Button type="button" variant="link" className="cursor-pointer" onClick={() => setPendingAccount(undefined)} disabled={isSubmitting}>

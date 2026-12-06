@@ -19,7 +19,7 @@ export function AvailabilityForm({ onboarding, onSaved }: AvailabilityFormProps)
     <Form {...form}>
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <TrainingDaysField control={control} />
-        <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+        <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
           {isSubmitting ? "Saving..." : "Continue"}
         </Button>
       </form>

@@ -20,7 +20,7 @@ export function SignInForm() {
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <InputField control={control} name="email" label="Email" placeholder="you@example.com" type="email" autoComplete="email" />
           <InputField control={control} name="password" label="Password" placeholder="Enter password" type="password" autoComplete="current-password" />
-          <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+          <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "Signing in..." : "Sign In"}
           </Button>
         </form>
