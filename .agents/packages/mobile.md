@@ -17,7 +17,7 @@ Flutter app (iOS + Android), package `running_tutor`, app id `com.airunningtutor
 
 ```
 mobile/
-├── lib/{main.dart, app/, core/{config,auth,graphql}, features/<feature>/{data,presentation}}
+├── lib/{main.dart, app/, core/{config,auth,graphql}, features/<feature>/{data,model,presentation}}
 ├── test/
 ├── build.yaml               # ferry_generator config
 ├── .env.example.json        # copy to .env.json (gitignored), pass via --dart-define-from-file

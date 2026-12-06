@@ -2,7 +2,7 @@ import type { RouteObject } from "react-router"
 
 import { StopScreen } from "@/features/onboarding/components/stop-screen"
 import { Under18Screen } from "@/features/onboarding/components/under-18-screen"
-import { WizardStep } from "@/features/onboarding/components/wizard-step"
+import { WizardStep } from "@/features/onboarding/components/wizard-step/wizard-step"
 import { ONBOARDING_STEPS } from "@/features/onboarding/model/steps"
 import { ROUTES } from "@/shared/config/routes"
 

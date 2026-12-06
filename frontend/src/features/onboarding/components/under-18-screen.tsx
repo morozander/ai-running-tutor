@@ -1,4 +1,4 @@
-import { AboutYouForm } from "@/features/onboarding/components/about-you/about-you-form"
+import { AboutYouForm } from "@/features/onboarding/components/about-you-form/about-you-form"
 import { OnboardingScreen } from "@/features/onboarding/components/onboarding-screen"
 import { useMe } from "@/features/user"
 

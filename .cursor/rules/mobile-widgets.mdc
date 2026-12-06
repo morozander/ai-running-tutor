@@ -11,4 +11,4 @@ alwaysApply: false
 - Prefer `const` constructors; split widgets into classes, not helper methods returning `Widget`.
 - Lists use `ListView.builder` for anything unbounded; never `.map()` into a `Column` for long lists.
 - **Accessibility:** icon-only buttons need `tooltip`/`Semantics(label:)`; text inputs need a visible `labelText` and `autofillHints`; tap targets ≥ 48×48 dp; never convey state by color alone.
-- **Async UI:** every async screen handles loading, error and data. Never show raw exception text to users — map to a message (auth errors: `features/auth/presentation/auth_error_message.dart`).
+- **Async UI:** every async screen handles loading, error and data. Never show raw exception text to users — map to a message (auth errors: `features/auth/model/auth_error_message.dart`).

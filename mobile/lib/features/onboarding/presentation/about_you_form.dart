@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/account/__generated__/onboarding_fields.data.gql.dart';
 import 'onboarding_save_controller.dart';
 import 'onboarding_steps.dart';
-import 'onboarding_validators.dart';
+import '../model/onboarding_validators.dart';
 import 'step_form.dart';
 
 /// The About you step's one question, the date of birth.

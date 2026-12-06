@@ -28,15 +28,16 @@ frontend/src/
 ├── features/                  # One folder per domain feature, fully self-contained
 │   ├── auth/
 │   │   ├── api/<resource>/    # GraphQL: queries/, mutations/ (inline typed documents + thin hooks), index.ts
-│   │   ├── components/
+│   │   ├── components/        # nested: a component owns its private children (see below)
 │   │   ├── hooks/
+│   │   ├── model/             # pure, React-free logic
 │   │   ├── schemas/
 │   │   └── index.ts           # Public API — named re-exports only
 │   └── ...
 ├── pages/                     # Thin route components importing from features/
 │   ├── classes/classes.tsx
 │   ├── auth/sign-in/sign-in.tsx
-│   └── layout.tsx
+│   └── layout/layout.tsx      # + components/header/ (layout is the header's only user)
 ├── graphql/
 │   ├── client.ts              # ApolloClient factory (link chain)
 │   ├── provider.tsx           # ApolloProvider
@@ -111,15 +112,53 @@ export function ClassesPage() {
 }
 ```
 
+## Private child components — nest them
+
+A component that has children no other component uses owns them in a nested `components/` folder. The tree then shows who uses what.
+
+**Placement test — ask "who imports it?":**
+
+| Importers | The component lives in |
+|---|---|
+| One component | That component's `components/` folder — at any depth |
+| Two or more components inside one parent | The lowest common parent's `components/` folder |
+| Two or more top-level components of a feature | `features/<x>/components/` |
+| Two or more features | `src/components/` |
+
+**Shape:**
+
+- A component with no private children and no co-located files is one flat file.
+- A component with private children or a `use-<name>.ts` hook gets a folder named after it. The file and the folder share a name; there is no per-folder `index.ts` (the feature barrel is the only public surface).
+- Design-system primitives (`components/ui/`, `components/icons/`) stay where they are, whatever their importer count.
+
+```
+features/onboarding/components/
+├── onboarding-gate.tsx
+├── about-you-form/                  # used by step-content and under-18-screen → feature level
+│   ├── about-you-form.tsx
+│   └── use-about-you-form.ts
+└── wizard-step/
+    ├── wizard-step.tsx
+    └── components/step-content/
+        ├── step-content.tsx
+        └── components/
+            ├── select-field.tsx     # used by several forms inside step-content → lifted here
+            └── extras-form/
+                ├── extras-form.tsx
+                ├── use-extras-form.ts
+                └── components/heart-rate-fields.tsx
+```
+
+**Usage changes, the folder follows:** when a second component starts using a child, lift it to the lowest common parent's `components/`; when the last outside user goes away, push it down into its only user. Move with `git mv` and update imports in the same change.
+
 ## Co-located logic hooks
 
-Logic that's specific to one component but non-trivial lives in `use-<component>.ts` next to the component file:
+Logic that's specific to one component but non-trivial lives in `use-<component>.ts` next to the component file, inside that component's folder:
 
 ```
 features/classes/components/class-card/
 ├── class-card.tsx
-├── use-class-card.ts        # all hooks, data, handlers, derived values
-└── index.ts
+└── use-class-card.ts        # all hooks, data, handlers, derived values
 ```
 
 The component file becomes purely declarative. The hook returns named values for destructuring.
@@ -141,5 +180,6 @@ features/classes/
 ## Hard limits
 
 - One component per file — splitting saves more than it costs
+- No private child sitting flat beside its parent when only that parent uses it — nest it under the parent's `components/`
 - 500 lines max per component file — past that, extract sub-components or hooks
 - Constants outside component bodies — never define a `LABELS` object inside a function (re-created every render)
