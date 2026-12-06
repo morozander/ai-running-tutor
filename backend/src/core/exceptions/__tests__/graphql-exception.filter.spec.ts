@@ -1,4 +1,6 @@
 import { type ArgumentsHost, Logger } from '@nestjs/common';
+import type { GraphQLError } from 'graphql';
+import { DomainValidationException } from '../domain.exceptions';
 import { GraphQLExceptionFilter } from '../graphql-exception.filter';
 
 describe('GraphQLExceptionFilter', () => {
@@ -20,6 +22,19 @@ describe('GraphQLExceptionFilter', () => {
       expect(logged).toContain('insert failed: Key (email)=([email]) is taken');
       expect(logged).not.toContain('example.co.uk');
       log.mockRestore();
+    });
+
+    it('names the field at fault in a validation error', () => {
+      const answer = new GraphQLExceptionFilter().catch(
+        new DomainValidationException('Date of birth must be a date', 'dateOfBirth'),
+        graphqlHost,
+      );
+
+      expect((answer as GraphQLError).extensions).toEqual({
+        code: 'DOMAIN_VALIDATION_ERROR',
+        statusCode: 400,
+        field: 'dateOfBirth',
+      });
     });
   });
 });

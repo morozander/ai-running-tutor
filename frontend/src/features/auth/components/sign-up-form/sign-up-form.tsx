@@ -29,7 +29,7 @@ export function SignUpForm() {
             autoComplete="new-password"
             description={PASSWORD_RULE}
           />
-          <Button className="w-full cursor-pointer" type="submit" disabled={isSubmitting}>
+          <Button className="w-full cursor-pointer" type="submit" isLoading={isSubmitting}>
             {isSubmitting ? "Creating account..." : "Sign Up"}
           </Button>
         </form>

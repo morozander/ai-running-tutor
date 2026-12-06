@@ -53,6 +53,14 @@ export class EntityAlreadyExistsException extends DomainException {
 export class DomainValidationException extends DomainException {
   readonly code = 'DOMAIN_VALIDATION_ERROR';
   readonly statusCode = 400;
+
+  /** @param field - the input field at fault, which clients show the message beside */
+  constructor(
+    message: string,
+    readonly field?: string,
+  ) {
+    super(message);
+  }
 }
 
 /**
@@ -71,10 +79,12 @@ export class UnauthorizedOperationException extends DomainException {
  * Business rule violation exception
  */
 export class BusinessRuleViolationException extends DomainException {
-  readonly code = 'BUSINESS_RULE_VIOLATION';
+  readonly code: string;
   readonly statusCode = 422;
 
-  constructor(rule: string, details?: string) {
+  /** @param code - a stable code of its own, for a refusal clients tell apart */
+  constructor(rule: string, details?: string, code = 'BUSINESS_RULE_VIOLATION') {
     super(details ? `${rule}: ${details}` : rule);
+    this.code = code;
   }
 }

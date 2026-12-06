@@ -2,14 +2,180 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AboutYouInput {
+  """YYYY-MM-DD"""
+  dateOfBirth: String!
+}
+
+type AvailabilityDay {
+  day: Weekday!
+
+  """The time limit of a session on this day"""
+  minutes: Int!
+}
+
+input AvailabilityDayInput {
+  day: Weekday!
+  minutes: Int!
+}
+
+input AvailabilityInput {
+  days: [AvailabilityDayInput!]!
+}
+
+"""The pain a runner reports having now"""
+enum CurrentPain {
+  NIGGLE
+  NONE
+  SHARP
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
 
+"""The unit a runner reads distances in"""
+enum DistanceUnit {
+  KILOMETRES
+  MILES
+}
+
+input ExtrasInput {
+  cooperResultMetres: Int
+  hasCrossTrainingAccess: Boolean
+  hasHeartRateMonitor: Boolean
+  lactateThresholdHeartRate: HeartRateInput
+
+  """One of the available days"""
+  longRunDay: Weekday
+  measuredMaxHeartRate: HeartRateInput
+  pastRace: PastRaceInput
+
+  """From 1 to 5"""
+  perceivedAerobicComfort: Int
+}
+
+input GoalInput {
+  """YYYY-MM-DD, after today"""
+  goalDate: String
+  goalTrack: GoalTrack!
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
+}
+
+"""The runner's current intent"""
+enum GoalTrack {
+  FINISH_LINE
+  LONGEVITY
+  PERFORMANCE
+}
+
+input HealthInput {
+  currentPain: CurrentPain!
+
+  """In the runner’s own words; empty when there are none"""
+  injuries: [String!]!
+
+  """True only when the runner says they have had no injury"""
+  noPastInjuries: Boolean!
+}
+
+input HeartRateInput {
+  """Beats per minute"""
+  bpm: Int!
+
+  """YYYY-MM-DD, today or earlier"""
+  measuredOn: String!
+}
+
+type HeartRateMeasurement {
+  """Beats per minute"""
+  bpm: Int!
+
+  """YYYY-MM-DD"""
+  measuredOn: String!
+}
+
+type InjuryHistory {
+  """Empty when there are none"""
+  injuries: [String!]!
+
+  """The runner said they have had none"""
+  noPastInjuries: Boolean!
+}
+
+"""A required fact the runner has not given yet"""
+enum MissingFact {
+  AVAILABILITY
+  CURRENT_PAIN
+  DATE_OF_BIRTH
+  GOAL_TRACK
+  INJURY_HISTORY
+  LONGEST_EASY_TIME
+  RACE_DISTANCE
+  TARGET_TIME
+  WEEKLY_VOLUME
+}
+
 type Mutation {
+  """Press Finish, which completes onboarding"""
+  finishOnboarding: Onboarding!
+
   """Generate a presigned URL for uploading a file directly to S3"""
   getPresignedUploadUrl(input: PresignedUploadUrlInput!): PresignedUploadUrlResponse!
+
+  """Report that sharp pain has stopped"""
+  reportPainStopped: Onboarding!
+
+  """Save the About you step of onboarding"""
+  saveAboutYou(input: AboutYouInput!): Onboarding!
+
+  """Save the Availability step of onboarding"""
+  saveAvailability(input: AvailabilityInput!): Onboarding!
+
+  """Save the Optional extras step of onboarding"""
+  saveExtras(input: ExtrasInput!): Onboarding!
+
+  """Save the Goal step of onboarding"""
+  saveGoal(input: GoalInput!): Onboarding!
+
+  """Save the Health step of onboarding"""
+  saveHealth(input: HealthInput!): Onboarding!
+
+  """Save the Your running now step of onboarding"""
+  saveRunningNow(input: RunningNowInput!): Onboarding!
+}
+
+type Onboarding {
+  missingFacts: [MissingFact!]!
+
+  """Null while not started"""
+  profile: RunnerProfile
+  state: OnboardingState!
+}
+
+"""Where an account stands in onboarding"""
+enum OnboardingState {
+  COMPLETE
+  IN_PROGRESS
+  NOT_STARTED
+  SHARP_PAIN
+  UNDER_18
+}
+
+type PastRace {
+  """YYYY-MM-DD"""
+  date: String!
+  distance: RaceDistance!
+  timeSeconds: Int!
+}
+
+input PastRaceInput {
+  """YYYY-MM-DD, today or earlier"""
+  date: String!
+  distance: RaceDistance!
+  timeSeconds: Int!
 }
 
 input PresignedDownloadUrlInput {
@@ -44,6 +210,70 @@ type Query {
   user(id: ID!): User!
 }
 
+"""A race distance"""
+enum RaceDistance {
+  FIVE_K
+  HALF_MARATHON
+  MARATHON
+  TEN_K
+}
+
+type RunnerProfile {
+  """In week order"""
+  availability: [AvailabilityDay!]
+
+  """The distance covered in a Cooper test"""
+  cooperResultMetres: Int
+  createdAt: DateTime!
+  currentPain: CurrentPain
+
+  """YYYY-MM-DD"""
+  dateOfBirth: String
+  distanceUnit: DistanceUnit
+
+  """YYYY-MM-DD"""
+  goalDate: String
+  goalTrack: GoalTrack
+  hasCrossTrainingAccess: Boolean
+  hasHeartRateMonitor: Boolean
+  id: ID!
+
+  """Null while not given"""
+  injuryHistory: InjuryHistory
+  lactateThresholdHeartRate: HeartRateMeasurement
+
+  """One of the available days"""
+  longRunDay: Weekday
+
+  """The longest continuous easy running"""
+  longestEasyMinutes: Int
+  measuredMaxHeartRate: HeartRateMeasurement
+  pastRace: PastRace
+
+  """How the usual easy run feels, from 1 (could chat all day) to 5"""
+  perceivedAerobicComfort: Int
+  raceDistance: RaceDistance
+  targetTimeSeconds: Int
+  updatedAt: DateTime!
+
+  """Null when weekly running is given as time"""
+  weeklyDistanceMetres: Int
+
+  """Null when weekly running is given as distance"""
+  weeklyMinutes: Int
+}
+
+input RunningNowInput {
+  distanceUnit: DistanceUnit!
+  longestEasyMinutes: Int!
+
+  """Give this or weeklyMinutes"""
+  weeklyDistanceMetres: Int
+
+  """Give this or weeklyDistanceMetres"""
+  weeklyMinutes: Int
+}
+
 type User {
   createdAt: DateTime!
   email: String!
@@ -52,6 +282,9 @@ type User {
   id: ID!
   lastLoginAt: DateTime
   lastName: String
+
+  """Readable by the account itself only"""
+  onboarding: Onboarding!
   role: UserRole!
   updatedAt: DateTime!
 }
@@ -60,4 +293,15 @@ type User {
 enum UserRole {
   ADMIN
   USER
+}
+
+"""A day of the week"""
+enum Weekday {
+  FRIDAY
+  MONDAY
+  SATURDAY
+  SUNDAY
+  THURSDAY
+  TUESDAY
+  WEDNESDAY
 }

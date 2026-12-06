@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from "react-router"
 import { AuthGuard, GuestLayout } from "@/features/auth"
+import { OnboardingGate, onboardingRoutes } from "@/features/onboarding"
 import NoAccess from "@/pages/403"
 import NotFound from "@/pages/404"
 import Blog from "@/pages/blog/blog"
@@ -24,35 +25,44 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       {
-        path: ROUTES.HOME,
-        Component: Home,
-      },
-      {
-        path: ROUTES.HOME,
         Component: AuthGuard,
         children: [
           {
-            path: ROUTES.DASHBOARD,
-            Component: Dashboard,
-          },
-          {
-            path: ROUTES.FORM,
-            Component: FormDemo,
-          },
-          {
-            path: ROUTES.PDF,
-            Component: MyDocument,
+            Component: OnboardingGate,
+            children: [
+              {
+                path: ROUTES.DASHBOARD,
+                Component: Dashboard,
+              },
+              {
+                path: ROUTES.FORM,
+                Component: FormDemo,
+              },
+              {
+                path: ROUTES.PDF,
+                Component: MyDocument,
+              },
+              ...onboardingRoutes,
+            ],
           },
         ],
       },
       {
-        path: ROUTES.BLOG,
-        Component: Blog,
-      },
-
-      {
-        path: ROUTES.BLOG_POST,
-        Component: Post,
+        element: <OnboardingGate isPublicPage />,
+        children: [
+          {
+            path: ROUTES.HOME,
+            Component: Home,
+          },
+          {
+            path: ROUTES.BLOG,
+            Component: Blog,
+          },
+          {
+            path: ROUTES.BLOG_POST,
+            Component: Post,
+          },
+        ],
       },
       {
         Component: GuestLayout,
@@ -74,12 +84,17 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    path: ROUTES.FORBIDDEN,
-    Component: NoAccess,
-  },
-  {
-    path: ROUTES.NOT_FOUND,
-    Component: NotFound,
+    element: <OnboardingGate isPublicPage />,
+    children: [
+      {
+        path: ROUTES.FORBIDDEN,
+        Component: NoAccess,
+      },
+      {
+        path: ROUTES.NOT_FOUND,
+        Component: NotFound,
+      },
+    ],
   },
 ]
 

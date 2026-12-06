@@ -10,8 +10,10 @@ import {
 } from "aws-amplify/auth"
 import { Hub } from "aws-amplify/utils"
 import { createContext, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
 import { isSessionDead } from "@/context/auth-provider/is-session-dead"
+import { notifySessionEnded } from "@/context/auth-provider/session-ended"
 import { env } from "@/shared/config/env"
 
 type AuthUser = {
@@ -99,7 +101,14 @@ function AuthProvider({ children }: { children: ReactNode }) {
           break
         case "tokenRefresh_failure":
           // Signing out ends in "signedOut", handled above.
-          if (isSessionDead(payload.data?.error)) void amplifySignOut()
+          if (isSessionDead(payload.data?.error)) {
+            notifySessionEnded()
+            void amplifySignOut()
+          }
+          break
+        case "signInWithRedirect_failure":
+          // The callback page then moves on to sign-in; this says why.
+          toast.error("Google sign-in failed. Try again.", { id: "google-sign-in" })
           break
       }
     })

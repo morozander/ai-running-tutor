@@ -1,5 +1,6 @@
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 import type { ComponentProps } from "react"
 
 import cn from "@/lib/cn/cn"
@@ -18,7 +19,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        default: "h-10 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         icon: "size-9",
@@ -34,12 +35,33 @@ const buttonVariants = cva(
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    /** A request from this button is running: it is disabled, marked busy and shows a spinner. Keep the label swap ("Saving...") beside it. */
+    isLoading?: boolean
   }
 
-function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+function Button({ className, variant, size, asChild = false, isLoading = false, disabled, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot : "button"
 
-  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+  // Slot clones a single child, so a spinner cannot sit beside it: asChild buttons take no isLoading.
+  if (asChild)
+    return (
+      <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} disabled={disabled} {...props}>
+        {children}
+      </Comp>
+    )
+
+  return (
+    <Comp
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      {...props}
+    >
+      {isLoading && <Loader2 aria-hidden className="animate-spin" />}
+      {children}
+    </Comp>
+  )
 }
 
 export default Button

@@ -1,0 +1,7 @@
+# import '../../../core/account/onboarding_fields.graphql'
+
+mutation SaveAboutYou($input: AboutYouInput!) {
+  saveAboutYou(input: $input) {
+    ...OnboardingFields
+  }
+}

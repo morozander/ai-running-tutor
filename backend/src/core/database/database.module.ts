@@ -77,8 +77,12 @@ function getDriverOptions(
             warnWhenNoEntities: false,
           },
 
-          // Debug only in development
-          debug: configService.get('app.nodeEnv') === 'development',
+          // Debug only in development, and without 'query-params': statements carry
+          // health facts, which stay out of logs.
+          debug:
+            configService.get('app.nodeEnv') === 'development'
+              ? ['query', 'schema', 'discovery', 'info']
+              : false,
         };
       },
       inject: [ConfigService],

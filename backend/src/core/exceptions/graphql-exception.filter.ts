@@ -3,7 +3,7 @@ import { BaseExceptionFilter } from '@nestjs/core';
 import { GqlArgumentsHost, type GqlContextType } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TokenRejectedException } from '../auth/exceptions/token-rejected.exception';
-import { DomainException } from './domain.exceptions';
+import { DomainException, DomainValidationException } from './domain.exceptions';
 import { redactEmails } from './redact-emails';
 
 /**
@@ -27,7 +27,11 @@ export class GraphQLExceptionFilter extends BaseExceptionFilter {
     // The raising site logs what matters about a domain exception.
     if (exception instanceof DomainException) {
       return new GraphQLError(redactEmails(exception.message), {
-        extensions: { code: exception.code, statusCode: exception.statusCode },
+        extensions: {
+          code: exception.code,
+          statusCode: exception.statusCode,
+          ...(exception instanceof DomainValidationException && { field: exception.field }),
+        },
       });
     }
 

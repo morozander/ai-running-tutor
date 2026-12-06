@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { Hub } from "aws-amplify/utils"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { meData } from "@/tests/onboarding-fixtures"
 import renderApp from "@/tests/render-app"
 
 // Only Amplify's auth module (Cognito) and the network are faked.
@@ -23,7 +24,7 @@ const session = (idToken: string) => ({
 })
 
 const reply = (body: object) => Promise.resolve(new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } }))
-const meReply = () => reply({ data: { me: { __typename: "User", id: "account-1" } } })
+const meReply = () => reply({ data: meData() })
 const rejection = (code: string) => () => reply({ data: null, errors: [{ message: "Rejected", extensions: { code } }] })
 
 const sentTokens = () => fetchMock.mock.calls.map(([, init]) => new Headers(init?.headers).get("authorization"))
@@ -68,13 +69,13 @@ afterEach(() => {
 })
 
 describe("the dashboard's guarded API call", () => {
-  it("is sent with the id token and shows the account", async () => {
+  it("is sent with the id token and lets the account in", async () => {
     signedIn()
     fetchMock.mockImplementation(meReply)
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(sentTokens()).toEqual(["Bearer id-token"])
   })
 
@@ -88,7 +89,7 @@ describe("the dashboard's guarded API call", () => {
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(sentTokens()).toEqual(["Bearer stale-token", "Bearer fresh-token"])
     expect(amplify.signOut).not.toHaveBeenCalled()
   })
@@ -137,7 +138,7 @@ describe("the dashboard's guarded API call", () => {
     signedIn()
     fetchMock.mockImplementation(meReply)
     await renderApp("/dashboard")
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     reportRefreshFailure("UserNotFoundException")
 
@@ -170,8 +171,7 @@ describe("the dashboard's guarded API call", () => {
 
     await renderApp("/dashboard")
 
-    expect(await screen.findByText("Error occurred.")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Dashboard page" })).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't load your account.")
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(amplify.signOut).not.toHaveBeenCalled()
   })
@@ -215,33 +215,33 @@ describe("signing in", () => {
     await renderApp("/sign-in")
     await submitSignIn()
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     expect(amplify.signIn).toHaveBeenCalledWith({ username: "test@ai-running-tutor.local", password: "Test1234!" })
   })
 
   it("asks the API who the account is after every sign-in, not once per page load", async () => {
     await renderApp("/sign-in")
     await submitSignIn()
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
     await submitSignIn()
 
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
     await waitFor(() => expect(sentOperations()).toEqual(["Me", "Me"]))
   })
 
   it("forgets what the previous session was told once it signs out", async () => {
     await renderApp("/sign-in")
     await submitSignIn()
-    expect(await screen.findByText("id: account-1")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Your plan is being prepared" })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: "Log Out" }))
     // The next session's answer never arrives, so anything shown comes from the cache.
     fetchMock.mockImplementation(() => new Promise<Response>(() => {}))
     await submitSignIn()
 
-    expect(await screen.findByRole("heading", { name: "Dashboard page" })).toBeInTheDocument()
+    expect(await screen.findByRole("img", { name: "Loading" })).toBeInTheDocument()
     expect(screen.queryByText("id: account-1")).not.toBeInTheDocument()
   })
 

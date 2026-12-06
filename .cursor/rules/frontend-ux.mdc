@@ -1,78 +1,46 @@
 ---
-description: Loading, empty, and error state patterns — Loader, Skeleton, EmptyState, toast
+description: Pending and failure feedback for every request; loading, empty and error states — Loader, Button isLoading, EmptyState, toast
 globs: "frontend/src/**/*.tsx"
 alwaysApply: false
 ---
 
 # Frontend UX Patterns
 
+## Every request: pending and failure
+
+**Every request the UI sends needs two things the user can see: a pending state while it runs, and a failure when it does not work.** A silent request, or one that fails silently, is a bug even when the code "works" on the happy path. Check each request against this table when you add or change it:
+
+| Request kind | Pending (while it runs) | Failure (when it does not work) |
+|---|---|---|
+| Form submit / step save | `<Button isLoading={isSubmitting}>` plus the label swap (`"Saving..."`) | Field error via `setError` (server `extensions.field`), else a sanitized toast. Reuse `useStepSave` + `useSaveFailure` (`features/onboarding/hooks/`) |
+| Action button (sign out, report, resend) | `isLoading` on that button, label swap, via `useTransition` or the mutation's `loading` | `toast.error` with copy that says what to do next, and the button is enabled again |
+| Data a screen needs (query) | `<Loader />` (or a skeleton when the layout is predictable) | An inline `role="alert"` message **with a retry button**, never the empty state — see `OnboardingGate` |
+| Redirect hand-offs (OAuth, callback) | A busy button, or a `role="status"` message while the page waits | A toast on the failure event (`signInWithRedirect_failure`), then move on |
+| Session ended without the user asking | — | A toast saying why (`notifySessionEnded`): the user must never land on sign-in unexplained |
+
+- **No bare `.catch(() => {})`, no un-awaited rejecting promise.** The one exception is a fire-and-forget request whose failure another surface already reports; the comment must name that surface (see `use-me-on-sign-in.ts`).
+- **A trigger is busy, not just disabled.** Disabling alone leaves the user guessing; `isLoading` also marks `aria-busy` and shows a spinner. Never leave a trigger clickable while its request runs (double submit).
+- **Failure copy comes from `getErrorMessage` / `getAuthErrorMessage`**, never `error.message` (see "never show raw error messages" below), and the failed trigger becomes usable again so the user can retry.
+- A test per request kind asserts both states: the pending button (`aria-busy`, label) using a held `fetch` promise, and the failure text — see `src/tests/request-feedback.test.tsx`.
+
 ## Loading states
 
-Three primitives, used at different scales:
+Two primitives exist; add a third only when a screen needs it.
 
 | Primitive | Use case |
 |---|---|
-| `<Loader />` | Full-section or full-page loading |
-| `<Spinner />` | Inline (inside buttons, beside content) |
-| `<Skeleton />` | Content-shaped placeholder during data load |
-
-### Loader
+| `<Loader />` (`components/ui/loader.tsx`) | A whole route or section is loading and no skeleton fits. Announces itself (`role="status"`, `aria-live="polite"`) |
+| `<Button isLoading>` (`components/ui/button.tsx`) | A request started by this button is running: sets `disabled` and `aria-busy`, shows a spinner |
 
 ```tsx
-// shared/ui/loader/loader.tsx
-export function Loader() {
-  return (
-    <div className="flex h-full w-full items-center justify-center p-8">
-      <Loader2 className="size-10 animate-spin text-primary" aria-label="Loading" role="status" />
-    </div>
-  );
-}
+<Button type="submit" isLoading={isSubmitting}>
+  {isSubmitting ? 'Saving...' : 'Continue'}
+</Button>
 ```
 
-Use when an entire route or section is loading and no skeleton fits.
+Keep the label swap beside `isLoading`: it is the accessible name the user and the tests hear while the request runs. `isLoading` is not available with `asChild`.
 
-### Spinner (inline)
-
-```tsx
-// shared/ui/spinner/spinner.tsx
-export function Spinner({ className }: { className?: string }) {
-  return (
-    <Loader2
-      role="status"
-      aria-label="Loading"
-      className={cn('size-4 animate-spin', className)}
-    />
-  );
-}
-```
-
-Built into `<Button isLoading>`:
-
-```tsx
-<Button isLoading={isPending}>Save</Button>
-```
-
-### Skeleton
-
-```tsx
-// shared/ui/skeleton/skeleton.tsx
-export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-medium bg-bg-surface', className)} />;
-}
-
-// Composition for list/card skeletons
-export function ListSkeleton({ count = 5 }: { count?: number }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} className="h-20 w-full" />
-      ))}
-    </div>
-  );
-}
-```
-
-Use skeletons when you can predict layout (lists, cards, table rows). Skip for arbitrary content.
+WHEN a list or card layout is predictable, prefer a skeleton (`animate-pulse` blocks shaped like the loaded content) over `<Loader />`; skip skeletons for arbitrary content. Add a shared `Skeleton` component when the first one lands, not before.
 
 ## Empty states
 
@@ -137,7 +105,7 @@ WHEN the repo gains a shared list/table primitive → it owns the four render st
 Three layers:
 
 1. **Inline form errors** — `FormMessage` / `helperText` from RHF (see [forms.md](../../.agents/rules/frontend/forms.md))
-2. **Mutation errors** — `toast.error()` from `sonner` in the `onError` callback
+2. **Mutation and action errors** — `toast.error()` from `sonner`, raised from the feature hook that owns the request
 3. **Uncaught render errors** — `<ErrorBoundary>` with a recovery page (use `react-error-boundary`)
 
 ### Toasts
@@ -158,20 +126,15 @@ import { Toaster } from 'sonner';
 <Toaster position="bottom-right" richColors />
 ```
 
-### Centralized error surface — default on, explicit opt-out
+### Who owns a request's failure UX
 
-WHEN 3+ mutations carry the same `toast.error(getErrorMessage(...))` body → that default belongs in the client, not in every callsite. An `ErrorLink` in the chain (see [data.md](../../.agents/rules/frontend/data.md)) toasts the sanitized message for any operation that hasn't claimed its own error UX; an operation that owns a custom UX opts out via operation context:
+The Apollo `ErrorLink` (`graphql/client.ts`) handles **auth only**: it refreshes an expired token, and when the session must end it calls `notifySessionEnded()` (a toast) before signing out. It shows no other toast; **the caller owns the failure of its own request**:
 
-```ts
-useMutation(CREATE_ADMIN, {
-  context: { skipGlobalErrorToast: true }, // this mutation renders its own error state
-});
-// ErrorLink side: if (operation.getContext().skipGlobalErrorToast) return; // stay silent
-```
+- Step saves and other mutations: a feature hook (`useStepSave` → `useSaveFailure`) maps the error to a field message or a toast.
+- Queries a screen depends on: the screen renders the alert-and-retry state (`OnboardingGate`).
+- Auth calls: `getAuthErrorMessage(error, fallback)` for the copy, then a field error or toast in the form hook.
 
-Default is safe (every error surfaces something), customization is explicit and greppable. Keep per-mutation `onError`/`catch` only for genuinely custom UX — field-level `setError`, inline retry.
-
-Anti-pattern: branching on full message text (`error.message === 'Case number must be unique'`) — copy edits break it silently. Match on `extensions.code` only.
+WHEN 3+ mutations carry the same `toast.error(getErrorMessage(...))` body → move that default into a shared hook like `useSaveFailure`, not into every callsite and not into the link. Match on `extensions.code`, never on message text — copy edits break the match silently.
 
 ### Error boundary
 
@@ -243,7 +206,10 @@ Two refinements the helper owes users:
 
 ## Hard rules
 
+- ❌ A request with no visible pending state, or no visible failure
 - ❌ Never raw API error messages — sanitize first
 - ❌ Never `alert()` for user feedback — use toast
-- ❌ Never block UI on optimistic actions — use `isLoading` on the trigger
+- ❌ Never leave a trigger enabled while its request runs — use `isLoading` on it
+- ❌ Never `.catch(() => {})` without a comment naming who reports the failure
+- ❌ Never the empty state on a failed fetch
 - ❌ Skeletons that look nothing like the loaded content — feels worse than a spinner

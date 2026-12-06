@@ -10,6 +10,7 @@ import { Hub } from "aws-amplify/utils"
 import { from, of } from "rxjs"
 import { mergeMap, tap } from "rxjs/operators"
 
+import { notifySessionEnded } from "@/context/auth-provider/session-ended"
 import { env } from "@/shared/config/env"
 
 const httpLink = new HttpLink({
@@ -38,8 +39,11 @@ type ErrorCodeCarrier = { extensions?: Record<string, unknown> }
 const authErrorCode = (errors: ReadonlyArray<ErrorCodeCarrier> | undefined) =>
   errors?.map(error => error.extensions?.code).find(code => AUTH_ERROR_CODES.has(code))
 
-// Fire and forget: AuthProvider hears Amplify's "signedOut" and the guard redirects.
-const endSession = () => void signOut()
+// Fire and forget: AuthProvider hears Amplify's "signedOut" and the guard redirects. The toast says why.
+const endSession = () => {
+  notifySessionEnded()
+  void signOut()
+}
 
 // An expired token gets one forced refresh and replay; every other auth rejection
 // ends the session. Network errors are not GraphQL errors, so they never do.
@@ -72,7 +76,13 @@ const errorLink = new ErrorLink(({ error, result, forward, operation }) => {
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, httpLink]),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      // Only ever the signed-in account's own, and it has no id: one entry, so a
+      // mutation's answer is what `me` reads next.
+      Onboarding: { keyFields: [] },
+    },
+  }),
 })
 
 // Nothing one account was told may answer for the next one.

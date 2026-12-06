@@ -35,3 +35,4 @@ The product does not ask for biological sex or resting heart rate. A race date, 
 ## Comments
 
 - 2026-10-15: [How the three goal tracks differ](03-goal-tracks.md) and [How injury history and current pain constrain a run](07-injury-and-pain.md) are resolved. [Which training system sets the guardrails](09-training-guardrails.md) is resolved, so this ticket is unblocked.
+- 2026-12-05: Changed by [How heart-rate zones and a lactate-threshold test enter the plan](12-heart-rate-zones.md). The optional facts add a heart-rate monitor (yes or no) and a lactate-threshold or measured maximum heart rate with its date. Resting heart rate and biological sex are still not asked.

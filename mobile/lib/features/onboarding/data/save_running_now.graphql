@@ -1,0 +1,7 @@
+# import '../../../core/account/onboarding_fields.graphql'
+
+mutation SaveRunningNow($input: RunningNowInput!) {
+  saveRunningNow(input: $input) {
+    ...OnboardingFields
+  }
+}

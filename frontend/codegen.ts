@@ -5,7 +5,8 @@ const config: CodegenConfig = {
   hooks: { afterAllFileWrite: ["pnpm exec biome check --write"] },
   // Generated from backend resolvers by `pnpm -C ../backend schema:generate`.
   schema: "../backend/schema.graphql",
-  documents: ["src/graphql/**/*.{ts,tsx}"],
+  documents: ["src/**/*.{ts,tsx}", "!src/graphql/generated/**"],
+  ignoreNoDocuments: true,
   generates: {
     "src/graphql/generated/": {
       preset: "client",
@@ -14,9 +15,6 @@ const config: CodegenConfig = {
       },
       config: {
         namingConvention: "keep",
-        operationResultSuffix: "",
-        omitOperationSuffix: true,
-        dedupeOperationSuffix: true,
 
         exportFragmentSpreadSubTypes: true,
 
@@ -24,7 +22,6 @@ const config: CodegenConfig = {
         unnestFragmentTypes: true,
         extractAllFieldsToTypes: true,
 
-        fragmentSuffix: "",
         inlineFragmentTypes: "combine",
 
         enumsAsTypes: true,
