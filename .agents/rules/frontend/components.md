@@ -11,6 +11,8 @@ priority: normal
 
 **All components are functional.** No class components.
 
+Where a component's file lives (nested `components/` folders for private children): [architecture.md](architecture.md#private-child-components--nest-them).
+
 ## Props typing
 
 ```tsx

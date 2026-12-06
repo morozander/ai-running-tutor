@@ -4,15 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/account/me_provider.dart';
 import '../core/auth/auth_repository.dart';
-import '../features/auth/presentation/confirm_sign_up_screen.dart';
+import '../features/auth/presentation/confirm_sign_up_screen/confirm_sign_up_screen.dart';
 import '../features/auth/presentation/pending_account.dart';
-import '../features/auth/presentation/sign_in_screen.dart';
-import '../features/auth/presentation/sign_up_screen.dart';
+import '../features/auth/presentation/sign_in_screen/sign_in_screen.dart';
+import '../features/auth/presentation/sign_up_screen/sign_up_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/onboarding_steps.dart';
 import '../features/onboarding/presentation/stop_screen.dart';
 import '../features/onboarding/presentation/under_18_screen.dart';
-import '../features/onboarding/presentation/wizard_step_screen.dart';
+import '../features/onboarding/presentation/wizard_step_screen/wizard_step_screen.dart';
 
 abstract final class Routes {
   static const signIn = '/sign-in';

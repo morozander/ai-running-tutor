@@ -10,7 +10,7 @@ import ErrorPage from "@/pages/error-page"
 
 import FormDemo from "@/pages/form-demo/form-demo"
 import Home from "@/pages/home/home"
-import Layout from "@/pages/layout"
+import Layout from "@/pages/layout/layout"
 import MyDocument from "@/pages/pdf-document/pdf-document"
 import Post from "@/pages/post/post"
 import SignInPage from "@/pages/sign-in/sign-in"

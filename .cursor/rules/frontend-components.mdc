@@ -8,6 +8,8 @@ alwaysApply: false
 
 **All components are functional.** No class components.
 
+Where a component's file lives (nested `components/` folders for private children): [architecture.md](../../.agents/rules/frontend/architecture.md#private-child-components--nest-them).
+
 ## Props typing
 
 ```tsx

@@ -26,11 +26,11 @@ frontend/src/
 ├── aws-exports.js        # Amplify config (Cognito)
 ├── router/router.tsx     # createBrowserRouter config
 ├── context/              # auth-provider/, theme-provider/
-├── components/           # Shared components (ui/, form/, header/, icons/)
+├── components/           # Shared components (ui/, form/, icons/)
 ├── lib/                  # cn(), pure utilities
 ├── shared/config/        # env.ts (Zod-validated VITE_* env, only place that reads import.meta.env), routes.ts (ROUTES)
 ├── features/<X>/         # auth/ (forms, schemas, route guards), user/; GraphQL operations wrapped in hooks (e.g. features/user/hooks/use-me.ts)
-├── pages/                # Route components
+├── pages/                # Route components (layout/ owns its header/); private children nest under components/
 ├── graphql/
 │   ├── client.ts         # ApolloClient w/ link chain
 │   ├── queries/, mutations/
