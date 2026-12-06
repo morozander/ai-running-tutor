@@ -24,6 +24,7 @@ frontend/src/
 │   └── ...
 ├── features/                  # One folder per domain feature, fully self-contained
 │   ├── auth/
+│   │   ├── api/<resource>/    # GraphQL: queries/, mutations/ (inline typed documents + thin hooks), index.ts
 │   │   ├── components/
 │   │   ├── hooks/
 │   │   ├── schemas/
@@ -35,9 +36,9 @@ frontend/src/
 │   └── layout.tsx
 ├── graphql/
 │   ├── client.ts              # ApolloClient factory (link chain)
-│   ├── generated/             # codegen output: graphql.ts, gql.ts, index.ts
-│   ├── queries/               # Tagged gql operations per domain
-│   └── mutations/
+│   ├── provider.tsx           # ApolloProvider
+│   ├── fragments/             # Shared fragments, one file per domain (graphql() from generated)
+│   └── generated/             # codegen output: graphql.ts, gql.ts, index.ts (committed)
 └── assets/
 ```
 
@@ -65,6 +66,16 @@ import { useClasses } from '@/features/classes/hooks/use-classes';
 ```
 
 The barrel is the only stable surface; everything else is implementation detail.
+
+## GraphQL in features
+
+Operations are written inline, with the generated `graphql()` function, in thin hook files under `features/<name>/api/<resource>/{queries,mutations}/`; the resource `index.ts` exports a `<resource>Api` object of hooks and a `<RESOURCE>_QUERIES` object of documents. Logic hooks call `<resource>Api.useX()`; components call the logic hooks. Shared fragments live in `graphql/fragments/`. Details and examples: [data.md](../../.agents/rules/frontend/data.md).
+
+```
+features/user/api/me/
+├── queries/use-get-me.ts   # GET_ME = graphql(`query Me {...}`) + useGetMe
+└── index.ts                # meApi = { useGetMe }, ME_QUERIES = { GET_ME }
+```
 
 ## Path alias
 

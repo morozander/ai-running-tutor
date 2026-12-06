@@ -1,22 +1,15 @@
-import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
+import { onboardingApi } from "@/features/onboarding/api/onboarding"
 import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { toExtrasInput, toExtrasValues } from "@/features/onboarding/model/extras"
 import { type ExtrasValues, extrasSchema } from "@/features/onboarding/schemas/extras-schema"
-import type {
-  FinishOnboardingMutation,
-  FinishOnboardingMutationVariables,
-  OnboardingFieldsFragment,
-  SaveExtrasMutation,
-  SaveExtrasMutationVariables,
-} from "@/graphql/generated/graphql"
-import { FINISH_ONBOARDING, SAVE_EXTRAS } from "@/graphql/mutations/onboarding"
+import type { OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
 export function useExtrasForm({ profile }: OnboardingFieldsFragment, onSaved: (saved: OnboardingFieldsFragment) => void) {
-  const [saveExtras] = useMutation<SaveExtrasMutation, SaveExtrasMutationVariables>(SAVE_EXTRAS)
-  const [finishOnboarding] = useMutation<FinishOnboardingMutation, FinishOnboardingMutationVariables>(FINISH_ONBOARDING)
+  const [saveExtras] = onboardingApi.useSaveExtras()
+  const [finishOnboarding] = onboardingApi.useFinishOnboarding()
   const form = useForm<ExtrasValues>({
     resolver: zodResolver(extrasSchema),
     defaultValues: toExtrasValues(profile),

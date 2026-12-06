@@ -1,5 +1,5 @@
 ---
-description: Apollo Client 4 + GraphQL Codegen — link chain, hook wrapping, cache invalidation
+description: Apollo Client 4 + GraphQL Codegen — typed inline documents, api hooks per resource, link chain, cache invalidation
 globs: "frontend/src/graphql/**/*,frontend/src/features/**/hooks/**/*,frontend/src/features/**/api/**/*"
 alwaysApply: false
 ---
@@ -9,7 +9,7 @@ alwaysApply: false
 ## Stack
 
 - **Apollo Client 4** — all GraphQL operations
-- **graphql-codegen** with `client` preset — `gql.ts`, `graphql.ts`, `fragment-masking.ts` output to `src/graphql/generated/`
+- **graphql-codegen** with the `client` preset (`TypedDocumentNode`, no generated hooks, fragment masking off) — `gql.ts`, `graphql.ts`, `index.ts` output to `src/graphql/generated/`, committed
 
 ## Apollo client setup — auth is owned by Amplify
 
@@ -66,49 +66,50 @@ The backend `AuthGuard` accepts **exactly** `Authorization: Bearer <id token>` (
 
 Note Apollo 4 entry points: core classes from `@apollo/client`/deep entry points, errors from `@apollo/client/errors`, links from `@apollo/client/link/*` — and React hooks from `@apollo/client/react` (see below).
 
-## All operations wrapped in hooks
+## Operations live in feature `api/` hooks
 
-**Components never call `useQuery` / `useMutation` directly.** Wrap in feature-scoped hooks.
+**Components never call `useQuery` / `useMutation` directly.** Each operation is written inline, with the generated `graphql()` function, in a thin hook file inside its feature. Types come from the document, so **no generics are passed** (untyped Apollo calls and `gql` strings are forbidden).
 
-```ts
-// src/features/admins/hooks/use-get-admins.ts
-import { useQuery } from '@apollo/client/react'; // Apollo 4: hooks live in /react, not the root entry
-import { GET_ALL_ADMINS } from '@/graphql/queries/admins';
-import type { GetAllAdminsQuery, GetAllAdminsQueryVariables } from '@/graphql/generated/graphql';
-
-export type UseGetAdminsResult = {
-  admins: AdminListItem[];
-  total: number;
-  isLoading: boolean;
-  refetch: () => Promise<unknown>;
-};
-
-export function useGetAdmins({ page, pageSize }: UseGetAdminsParams): UseGetAdminsResult {
-  const { data, loading, refetch } = useQuery<GetAllAdminsQuery, GetAllAdminsQueryVariables>(
-    GET_ALL_ADMINS,
-    { variables: { input: { page, pageSize } }, fetchPolicy: 'cache-and-network' },
-  );
-
-  return {
-    admins: data?.getAllAdmins.admins ?? [],
-    total: data?.getAllAdmins.total ?? 0,
-    isLoading: loading,
-    refetch,
-  };
-}
+```
+features/<feature>/api/<resource>/
+├── queries/use-get-<thing>.ts     # GET_<THING> = graphql(`query ...`) + useGet<Thing>
+├── mutations/use-<action>.ts      # <ACTION> = graphql(`mutation ...`) + use<Action>
+└── index.ts                       # <resource>Api = { hooks }, <RESOURCE>_QUERIES = { documents }
 ```
 
-**Always pass `<TData, TVariables>` generics.** Untyped Apollo calls are forbidden.
+```ts
+// src/features/user/api/me/queries/use-get-me.ts
+import { useQuery } from '@apollo/client/react'; // Apollo 4: hooks live in /react, not the root entry
+import { graphql } from '@/graphql/generated';
+import type { MeQuery, MeQueryVariables } from '@/graphql/generated/graphql';
+
+export const GET_ME = graphql(`
+  query Me {
+    me { id onboarding { ...OnboardingFields } }
+  }
+`);
+
+export const useGetMe = (options?: useQuery.Options<MeQuery, MeQueryVariables>) => useQuery(GET_ME, options);
+
+// src/features/user/api/me/index.ts
+export const ME_QUERIES = { GET_ME };   // raw documents: client.query, cache work
+export const meApi = { useGetMe };      // hooks: what feature logic hooks call
+```
+
+- Query hooks accept the Apollo options (`skip`, `fetchPolicy`, `variables`) and return the `useQuery` result; mutation hooks return the `useMutation` tuple. Keep them thin — no business logic.
+- The `<resource>Api` object and the `<RESOURCE>_QUERIES` object are the only things the rest of the feature (and other features, through the feature barrel) import. Only export a document that something uses.
+- Feature **logic hooks** (`use-<component>.ts`, `hooks/use-*.ts`) call `meApi.useGetMe(...)` / `onboardingApi.useSaveGoal()`, derive the values the component needs, and own error handling. Components call those logic hooks.
+- **Shared fragments** live in `src/graphql/fragments/<domain>.ts` as ``graphql(`fragment ...`)``. Operations spread them by name (`...OnboardingFields`) without importing them; codegen resolves spreads across all documents. Because nothing imports a fragment file, `frontend/knip.json` ignores that folder.
+- Operation names are PascalCase and unique across the app (`Me`, `SaveGoal`); document constants are SCREAMING_SNAKE; hook files are kebab-case.
 
 ## Refetch without flashing — `previousData`
 
 WHEN a watched query refetches because its variables changed (page, filter, debounced search) → render `data ?? previousData` so the list keeps its rows during the refetch; reserve the skeleton for the true first load:
 
 ```ts
-const { data, previousData, loading } = useQuery<GetAllAdminsQuery, GetAllAdminsQueryVariables>(
-  GET_ALL_ADMINS,
-  { variables: { input: { page, pageSize } } },
-);
+const { data, previousData, loading } = adminsApi.useGetAllAdmins({
+  variables: { input: { page, pageSize } },
+});
 
 return {
   admins: (data ?? previousData)?.getAllAdmins.admins ?? [],
@@ -122,31 +123,27 @@ A table that collapses to a skeleton on every page/filter change is the violatio
 
 WHEN a feature must call an external REST API (third-party service, non-GraphQL endpoint) → give it a real data layer with caching/retry/dedup behind a feature hook, exactly like the GraphQL side. Never fetch-in-`useEffect` with hand-rolled loading flags, and never tunnel REST through Apollo link hacks. The feature-hook boundary is identical on both sides — components can't tell which client served them. (THIS repo) is pure GraphQL today — add nothing until the first real REST integration lands; when it does, the company's credible REST projects converge on TanStack Query with one shared `QueryClient` at the app root (a tagged example, not a mandate — pick what fits the integration).
 
-## Document organization
+## Shared GraphQL folder
 
 ```
 src/graphql/
-├── queries/
-│   ├── admins.ts        # export const GET_ALL_ADMINS = gql`...`
-│   ├── users.ts
-│   └── index.ts
-├── mutations/
-│   ├── admins.ts
-│   └── index.ts
-└── generated/           # codegen output — never edit
-    ├── graphql.ts
-    ├── gql.ts
-    └── fragment-masking.ts
+├── client.ts, provider.tsx   # Apollo client (link chain, cache) and its React provider
+├── fragments/                # shared fragments, one file per domain
+└── generated/                # codegen output (graphql.ts, gql.ts, index.ts) — committed, never edit
 ```
 
-**Never** inline `gql` strings in a hook or component file.
+Operations are not kept here: they sit next to the hooks that use them, in `features/<feature>/api/`.
 
 ## Cache invalidation — prefer `cache.evict`
 
 After a mutation, evict the affected fields and let dependent queries refetch on their own. **Avoid `refetchQueries`** — it silently fails when the query is unmounted or variables don't match.
 
 ```ts
-useMutation(CREATE_ADMIN, {
+// in a feature logic hook
+const [createAdmin] = adminsApi.useCreateAdmin();
+
+await createAdmin({
+  variables: { input },
   update: (cache) => {
     cache.evict({ fieldName: 'getAllAdmins' });
     cache.evict({ fieldName: 'getAdminStats' });
@@ -179,15 +176,15 @@ new InMemoryCache({
 
 ## Codegen
 
-Run the codegen script after backend schema changes — the script name is owned by `frontend/package.json` (e.g. (THIS repo): `pnpm codegen`, which runs `graphql-codegen --config codegen.ts`). Output lands in `src/graphql/generated/` and is excluded from typecheck-strict but included in build.
+Run the codegen script after backend schema changes **or whenever an inline `graphql()` document changes** — the script name is owned by `frontend/package.json` (e.g. (THIS repo): `pnpm codegen`, which runs `graphql-codegen --config codegen.ts`). Codegen reads the schema from `backend/schema.graphql` and the documents from every `src/**/*.{ts,tsx}` file except `src/graphql/generated/`. Output lands in `src/graphql/generated/`; CI fails if it is stale, so commit it.
 
-**Never hand-write a type that codegen produces.** If a type is missing, add the query to a `.ts` file under `src/graphql/queries/` or `mutations/` and regenerate.
+**Never hand-write a type that codegen produces.** If a type is missing, write the operation in a feature `api/` hook (or the fragment in `src/graphql/fragments/`) and regenerate. Import result and variable types from `@/graphql/generated/graphql` (`MeQuery`, `SaveGoalMutationVariables`, `OnboardingFieldsFragment`) — the document's own type already covers the hook call.
 
 ## Hard rules
 
 - ❌ Components never call `useQuery` / `useMutation` directly
-- ❌ Never write raw `gql` template literals in hook or component files
-- ❌ Never edit files in `src/graphql/generated/`
+- ❌ Never write `gql` template literals — use the generated `graphql()` function, inline in an `api/` hook (or `src/graphql/fragments/`)
+- ❌ Never pass `<TData, TVariables>` generics to Apollo hooks — the typed document carries them
+- ❌ Never edit files in `src/graphql/generated/`; regenerate them
 - ❌ Never use `refetchQueries` — use `cache.evict` + `cache.gc()`
-- ❌ Never call Apollo with untyped generics
 - ❌ Never store server data in `useState` — Apollo cache is the source of truth

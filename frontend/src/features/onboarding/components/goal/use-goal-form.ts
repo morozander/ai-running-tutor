@@ -1,13 +1,12 @@
-import { useMutation } from "@apollo/client/react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
+import { onboardingApi } from "@/features/onboarding/api/onboarding"
 import { useStepSave } from "@/features/onboarding/hooks/use-step-save"
 import { aimsAtRace, aimsAtTime } from "@/features/onboarding/model/goal-track"
 import { formatRaceTime, parseRaceTime } from "@/features/onboarding/model/race"
 import { type GoalValues, goalSchema } from "@/features/onboarding/schemas/goal-schema"
-import type { GoalInput, OnboardingFieldsFragment, SaveGoalMutation, SaveGoalMutationVariables } from "@/graphql/generated/graphql"
-import { SAVE_GOAL } from "@/graphql/mutations/onboarding"
+import type { GoalInput, OnboardingFieldsFragment } from "@/graphql/generated/graphql"
 
 /** The answers the chosen track uses. The rest are sent empty, which clears them. */
 function toGoalInput({ goalTrack, raceDistance, targetTimeSeconds, goalDate }: GoalValues): GoalInput | null {
@@ -23,7 +22,7 @@ function toGoalInput({ goalTrack, raceDistance, targetTimeSeconds, goalDate }: G
 }
 
 export function useGoalForm({ profile }: OnboardingFieldsFragment, onSaved: (saved: OnboardingFieldsFragment) => void) {
-  const [saveGoal] = useMutation<SaveGoalMutation, SaveGoalMutationVariables>(SAVE_GOAL)
+  const [saveGoal] = onboardingApi.useSaveGoal()
   const form = useForm<GoalValues>({
     resolver: zodResolver(goalSchema),
     defaultValues: {

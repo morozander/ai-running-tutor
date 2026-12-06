@@ -2,8 +2,7 @@ import { useApolloClient } from "@apollo/client/react"
 import { Hub } from "aws-amplify/utils"
 import { useEffect } from "react"
 
-import type { MeQuery, MeQueryVariables } from "@/graphql/generated/graphql"
-import { FIND_MY_USER } from "@/graphql/queries/user"
+import { ME_QUERIES } from "@/features/user/api/me"
 
 /**
  * Asks the API who the account is right after every sign-in, wherever the user
@@ -18,7 +17,7 @@ export function useMeOnSignIn(): void {
       Hub.listen("auth", ({ payload }) => {
         if (payload.event !== "signedIn") return
 
-        client.query<MeQuery, MeQueryVariables>({ query: FIND_MY_USER, fetchPolicy: "network-only" }).catch(() => {
+        client.query({ query: ME_QUERIES.GET_ME, fetchPolicy: "network-only" }).catch(() => {
           // Nothing to add here: the link chain ends the session on an auth
           // rejection, and a screen that needs the account reports its own error.
         })
